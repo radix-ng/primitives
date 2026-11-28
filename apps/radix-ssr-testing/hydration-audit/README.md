@@ -104,14 +104,28 @@ distinguishes an omitted orientation from explicit `undefined`, and that clearin
 node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-separator
 ```
 
-The `eager-scroll-area` and `eager-scroll-area-no-style` cases hold the client bundle and check
-the first paint of fitting and overflowing areas under a nonce-only policy for style elements.
-They check head stylesheet deduplication, the `disableStyleElements` opt-out, track and corner
-visibility, server node reuse, and preservation of native scroll offsets and focus.
+The Scroll Area cases run under a nonce-only policy for style elements. They check the original
+head stylesheet and server nodes, stable part IDs, focus and native scroll offsets.
+
+- `eager-scroll-area` and `eager-scroll-area-no-style` check first paint, fitting and overflowing
+  areas, stylesheet deduplication and the `disableStyleElements` opt-out.
+- `eager-scroll-area-resize` crosses a media-query breakpoint while client modules are blocked.
+  The browser clamps the horizontal offset and preserves vertical scroll. Hydration measures
+  the new layout, shows only the vertical track and sets the current overflow distances.
+- `eager-scroll-area-stream` performs the same resize after laying out the first HTTP part while
+  the response is still open. The audit releases a second part containing Angular transfer
+  state, then unblocks client modules. The server splits the HTML string produced by
+  [`renderApplication`](https://angular.dev/api/platform-server/renderApplication).
+- `interaction-scroll-area` holds the `@defer (hydrate on interaction)` chunk after app bootstrap.
+  The original viewport keeps its native scroll during the wait. After the chunk is released,
+  the activation replays once and the original trigger keeps focus.
 
 ```sh
 node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-scroll-area
 node apps/radix-ssr-testing/hydration-audit/audit.mjs --skip-build --case=eager-scroll-area-no-style
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --skip-build --case=eager-scroll-area-resize
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --skip-build --case=eager-scroll-area-stream
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --skip-build --case=interaction-scroll-area
 ```
 
 The `eager-slider` case blocks the Angular bundle while checking `edge` geometry for horizontal,

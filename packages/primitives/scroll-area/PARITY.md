@@ -42,22 +42,29 @@ the tab list role and arrow navigation.
   inheritance, as in the pin. The paired suite checks Viewport values, the direct-child
   `inherit` override and an inheriting alias. Storybook checks the vertical fade and the mask
   on a composed Tabs list.
-- Angular emits one scrollbar-hiding style element in the document head on the server. The
-  [hydration audit](../../../apps/radix-ssr-testing/hydration-audit/README.md) verifies first paint under CSP,
-  the opt-out, fitting and overflowing cases, and preservation of DOM nodes, focus and native
-  scroll offsets after hydration. The pin emits its stylesheet during Root rendering. The
-  hydration audit runs the Angular fixtures.
+- Angular emits one scrollbar-hiding style element in the document head on the server. The pin
+  emits its stylesheet during Root rendering. The Angular-only
+  [hydration audit](../../../apps/radix-ssr-testing/hydration-audit/README.md) verifies first paint
+  under CSP, the opt-out, and reuse of the style and part nodes.
+- A responsive resize before client modules load clamps only the horizontal offset and
+  preserves focus and vertical scroll. Hydration measures the current size and updates the
+  tracks, Corner and overflow distances. A streamed HTTP case sends the serialized view first
+  and holds transfer state until after the browser has laid out and resized the view.
+- A `hydrate on interaction` case keeps the server viewport and offsets while the island
+  chunk is held. The activation replays exactly once after hydration and retains focus on
+  the original trigger.
 
 ## Open work
 
 - Verify multi-touch, momentum capture and native rubber-band overscroll on physical devices.
   The paired fixtures supply synthetic secondary pointer events and out-of-range offsets.
-- Extend hydration coverage to streamed and deferred views and resize before hydration.
 
 ## Verification
 
 - [Paired Playwright suite](../../../apps/parity-testing/primitives/scroll-area/README.md) covers
   ten cases against the pin and one Angular-only regression in Chromium, Firefox and WebKit.
+- The five Scroll Area [hydration cases](../../../apps/radix-ssr-testing/hydration-audit/README.md)
+  run in Chromium, Firefox and WebKit.
 - [Vitest](__tests__/scroll-area-root.spec.ts) covers host attributes, touch-modality scroll,
   programmatic scroll and CSP. [Storybook behavior tests](../../../apps/visual-regression/tests/scroll-area.behavior.spec.ts)
-  exercise layout and Tabs composition in Chromium.
+  exercise layout, masks and Tabs composition in the same three engines.

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, firefox, webkit, type Page } from 'playwright';
@@ -11,6 +12,7 @@ const baseURL = process.env.PORTAL_AUDIT_URL ?? 'http://127.0.0.1:4491';
 const output = resolve('dist/portal-hydration-audit/results');
 const toastAuditHost = 'app-toast, audit-anchored-toast-view';
 const deferredToastChunk = '/deferred-toast-view-';
+const deferredScrollAreaChunk = '/deferred-scroll-area-view-';
 
 async function frames(page: Page) {
     await page.evaluate(
@@ -49,6 +51,7 @@ async function snapshot(page: Page) {
         const scrollAudit = document.querySelector('audit-scroll-area-view');
         const viewport = scrollAudit?.querySelector<HTMLElement>('[data-audit-scroll="overflow-viewport"]');
         const styles = [...document.head.querySelectorAll<HTMLStyleElement>('style[data-rdx-scroll-area]')];
+        const scrollActivation = document.querySelector('[data-audit-scroll-activations]');
         return {
             ready: window.portalHydrationAudit?.ready ?? false,
             stable: window.portalHydrationAudit?.stable,
@@ -66,18 +69,33 @@ async function snapshot(page: Page) {
                                           node.getClientRects().length !== 0 &&
                                           getComputedStyle(node).visibility === 'visible',
                                       reused:
-                                          window.auditServerNodes?.['scroll-area:' + node.dataset.auditScroll] === node
+                                          window.auditServerNodes?.['scroll-area:' + node.dataset.auditScroll] === node,
+                                      id: node.getAttribute('data-id')
                                   }
                               ])
                           ),
                           styles: styles.map((style) => style.nonce),
+                          styleReused:
+                              styles.length === 1 && styles[0] === window.auditServerNodes?.['scroll-area:style'],
+                          transferState: !!document.getElementById('portal-audit-state'),
+                          parsing: document.readyState === 'loading',
+                          activations: scrollActivation?.getAttribute('data-audit-scroll-activations'),
+                          activationFocused: !!scrollActivation && scrollActivation === active,
+                          activationReused:
+                              !!scrollActivation &&
+                              scrollActivation === window.auditServerNodes?.['scroll-area:activation'],
                           scrollbarWidth: getComputedStyle(viewport).getPropertyValue('scrollbar-width'),
                           focus: active === viewport,
                           tabIndex: viewport.tabIndex,
                           fitTabIndex: scrollAudit.querySelector<HTMLElement>('[data-audit-scroll="fit-viewport"]')
                               ?.tabIndex,
                           position: [viewport.scrollLeft, viewport.scrollTop],
-                          overflow: ['x', 'y'].map((axis) => viewport.hasAttribute('data-has-overflow-' + axis))
+                          size: [viewport.clientWidth, viewport.clientHeight],
+                          scrollSize: [viewport.scrollWidth, viewport.scrollHeight],
+                          overflow: ['x', 'y'].map((axis) => viewport.hasAttribute('data-has-overflow-' + axis)),
+                          distances: ['x-start', 'x-end', 'y-start', 'y-end'].map((edge) =>
+                              viewport.style.getPropertyValue('--scroll-area-overflow-' + edge)
+                          )
                       }
                     : undefined,
             toast: toastPage
@@ -642,13 +660,23 @@ async function checkScrollAreaHydration(
     observation: Observation,
     record: (label: string) => Promise<Snapshot>,
     release: () => void,
-    disableStyles: boolean
+    releaseChunk: () => void,
+    finishDocument?: () => Promise<void>
 ) {
-    const { checks } = observation;
+    const { checks, name } = observation;
+    const disableStyles = name === 'eager-scroll-area-no-style';
+    const defer = name === 'interaction-scroll-area';
+    const resize = name === 'eager-scroll-area-resize' || !!finishDocument;
+
     await page.evaluate(() => {
+        const nodes = window.auditServerNodes!;
         for (const node of document.querySelectorAll<HTMLElement>('[data-audit-scroll]')) {
-            window.auditServerNodes!['scroll-area:' + node.dataset.auditScroll] = node;
+            nodes['scroll-area:' + node.dataset.auditScroll] = node;
         }
+        const style = document.head.querySelector('style[data-rdx-scroll-area]');
+        if (style) nodes['scroll-area:style'] = style;
+        const activation = document.querySelector('[data-audit-scroll-activations]');
+        if (activation) nodes['scroll-area:activation'] = activation;
     });
     const viewport = page.locator('[data-audit-scroll="overflow-viewport"]');
     await viewport.focus();
@@ -657,7 +685,14 @@ async function checkScrollAreaHydration(
     const cssMatches = (state: Snapshot['scrollArea']) =>
         disableStyles
             ? state?.styles.length === 0
-            : state?.styles.join() === 'scroll-area-audit' && state.scrollbarWidth === 'none';
+            : state?.styles.join() === 'scroll-area-audit' && state.scrollbarWidth === 'none' && state.styleReused;
+    const claimedNodes = (state: Snapshot['scrollArea']) =>
+        !!server &&
+        !!state &&
+        Object.entries(server.nodes).every(
+            ([key, node]) => state.nodes[key]?.reused && state.nodes[key].id === node.id
+        );
+    const hasPosition = (state: Snapshot['scrollArea'], x: number) => state?.position.join() === `${x},80`;
     checks.stylesBeforeBootstrap = cssMatches(server);
     checks.serverFirstPaint =
         !!server &&
@@ -668,25 +703,93 @@ async function checkScrollAreaHydration(
         !server.nodes['overflow-corner'].rendered &&
         server.nodes['fit-vertical'].rendered &&
         !server.nodes['fit-thumb'].rendered;
-    checks.serverNativeScroll = server?.focus === true && server.position.join() === '60,80';
+    checks.serverNativeScroll = server?.focus === true && hasPosition(server, 60);
+
+    if (resize) {
+        await page.setViewportSize({ width: 1440, height: 720 });
+        const resized = (await record('responsive layout changes while client modules are held')).scrollArea;
+        checks.serverResizeClampsOnlyHorizontal =
+            resized?.size.join() === '480,100' &&
+            hasPosition(resized, 0) &&
+            resized.focus &&
+            claimedNodes(resized) &&
+            cssMatches(resized) &&
+            !resized.nodes['overflow-vertical'].rendered;
+        if (finishDocument) {
+            checks.firstChunkSupportsLayoutBeforeTransferState =
+                server?.parsing === true &&
+                !server.transferState &&
+                resized?.parsing === true &&
+                !resized.transferState;
+            await finishDocument();
+            const complete = await record('final response part supplies Angular transfer state');
+            checks.finalChunkPreservesViewport =
+                !complete.ready &&
+                !!complete.scrollArea?.transferState &&
+                claimedNodes(complete.scrollArea) &&
+                hasPosition(complete.scrollArea, 0) &&
+                cssMatches(complete.scrollArea) &&
+                complete.scrollArea.focus;
+        }
+    }
 
     release();
     await page.waitForFunction(() => window.portalHydrationAudit?.ready, undefined, { timeout: 5000 });
-    await page.locator('[data-audit-scroll="overflow-corner"]').waitFor({ state: 'visible' });
+    if (defer) {
+        const boot = (await record('app bootstraps while Scroll Area stays dehydrated')).scrollArea;
+        const isUnmeasured = (state: Snapshot['scrollArea']) =>
+            !!state &&
+            state.tabIndex === -1 &&
+            !state.overflow.some(Boolean) &&
+            !state.nodes['overflow-vertical'].rendered &&
+            state.activations === '0' &&
+            state.activationReused &&
+            cssMatches(state) &&
+            claimedNodes(state) &&
+            hasPosition(state, 60);
+        checks.staysDehydrated =
+            isUnmeasured(boot) &&
+            boot?.focus === true &&
+            !observation.scriptRequests.some((path) => path.includes(deferredScrollAreaChunk));
+
+        await page.getByRole('button', { name: 'Activate scroll area' }).focus();
+        await Promise.all([
+            page.waitForRequest((request) => request.url().includes(deferredScrollAreaChunk), { timeout: 5000 }),
+            page.keyboard.press('Enter')
+        ]);
+        const pending = (await record('activation requests the held Scroll Area island chunk')).scrollArea;
+        checks.activationWaitsForHydration = isUnmeasured(pending) && pending?.activationFocused === true;
+        releaseChunk();
+        await page.locator('[data-audit-scroll-activations="1"]').waitFor({ timeout: 5000 });
+    }
+    await page.locator('[data-audit-scroll="overflow-vertical"]').waitFor({ state: 'visible', timeout: 5000 });
     const hydrated = (await record('hydration measures the same viewport and tracks')).scrollArea;
     checks.stylesAfterBootstrap = cssMatches(hydrated);
-    checks.claimedScrollAreaNodes = !!hydrated && Object.values(hydrated.nodes).every((node) => node.reused);
+    checks.claimedScrollAreaNodes = claimedNodes(hydrated);
     checks.hydratedOverflow =
         !!hydrated &&
-        hydrated.overflow.every(Boolean) &&
+        hydrated.overflow.join() === (resize ? 'false,true' : 'true,true') &&
         hydrated.nodes['overflow-vertical'].rendered &&
-        hydrated.nodes['overflow-horizontal'].rendered &&
-        hydrated.nodes['overflow-corner'].rendered &&
+        hydrated.nodes['overflow-horizontal'].rendered === !resize &&
+        hydrated.nodes['overflow-corner'].rendered === !resize &&
         hydrated.nodes['fit-vertical'].rendered &&
         !hydrated.nodes['fit-horizontal'].rendered &&
         hydrated.tabIndex === 0 &&
         hydrated.fitTabIndex === -1;
-    checks.preservedFocusAndScroll = hydrated?.focus === true && hydrated.position.join() === '60,80';
+    checks.preservedFocusAndScroll =
+        hasPosition(hydrated, resize ? 0 : 60) &&
+        (defer ? hydrated?.activationFocused === true : hydrated?.focus === true);
+    if (hydrated) {
+        const [x, y] = hydrated.position;
+        const [width, height] = hydrated.size;
+        const [scrollWidth, scrollHeight] = hydrated.scrollSize;
+        const expectedDistances = [x, scrollWidth - width - x, y, scrollHeight - height - y];
+        checks.measuredCurrentOverflowDistances =
+            hydrated.distances.join() === expectedDistances.map((value) => `${value}px`).join();
+    } else {
+        checks.measuredCurrentOverflowDistances = false;
+    }
+    if (defer) checks.activationReplayedOnce = hydrated?.activations === '1' && hydrated.activationReused;
 }
 
 async function checkSeparatorHydration(
@@ -1636,15 +1739,29 @@ try {
         page.on('console', (message) => {
             if (message.type() === 'error') observation.errors.push(message.text());
         });
+        const streamed = name === 'eager-scroll-area-stream';
+        let clientReleased = false;
         let release!: () => void;
-        const gate = new Promise<void>((done) => (release = done));
+        const gate = new Promise<void>((done) => {
+            release = () => {
+                clientReleased = true;
+                done();
+            };
+        });
         let releaseLazy!: () => void;
         const lazyGate = new Promise<void>((done) => (releaseLazy = done));
         let lazyRequested!: () => void;
         const lazyRequest = new Promise<void>((done) => (lazyRequested = done));
         const pendingLazy = settings.placement.startsWith('pending-lazy');
         const deferredToast = settings.placement === 'deferred-toast';
-        const gatedChunk = pendingLazy ? 'lazy-view' : deferredToast ? deferredToastChunk : undefined;
+        const deferredScrollArea = settings.placement === 'deferred-scroll-area';
+        const gatedChunk = pendingLazy
+            ? 'lazy-view'
+            : deferredToast
+              ? deferredToastChunk
+              : deferredScrollArea
+                ? deferredScrollAreaChunk
+                : undefined;
         const disposesPending = settings.placement === 'pending-lazy-dispose';
         const closesPending = pendingLazy && (settings.placement.endsWith('-close') || disposesPending);
         await page.route('**/assets/*.js', async (route) => {
@@ -1657,7 +1774,8 @@ try {
             await route.continue();
         });
         const record = async (label: string) => {
-            await frames(page);
+            // WebKit may defer animation frames during a streamed navigation with modules held.
+            if (!streamed || clientReleased) await frames(page);
             const current = await snapshot(page);
             observation.errors.push(...current.errors);
             observation.checkpoints.push({ name: label, snapshot: current });
@@ -1683,10 +1801,21 @@ try {
             // Warm a long-lived SSR process before the browser uses a fresh application injector.
             const warmup = await page.request.get(`${baseURL}/?case=${name}`);
             if (!warmup.ok()) throw new Error(await warmup.text());
-            const response = await page.goto(`${baseURL}/?case=${name}`, { waitUntil: 'commit' });
-            observation.document = await response?.text();
+            const streamId = streamed ? randomUUID() : undefined;
+            const streamQuery = streamId ? `&stream=${streamId}` : '';
+            const response = await page.goto(`${baseURL}/?case=${name}${streamQuery}`, { waitUntil: 'commit' });
+            const finishDocument = streamId
+                ? async () => {
+                      const result = await page.request.post(`${baseURL}/release-stream?stream=${streamId}`, {
+                          timeout: 5000
+                      });
+                      if (!result.ok()) throw new Error(`Could not finish streamed response: ${result.status()}`);
+                      observation.document = await response?.text();
+                  }
+                : undefined;
+            if (!finishDocument) observation.document = await response?.text();
             await page.locator('[data-ssr-end]').waitFor();
-            await frames(page);
+            if (!streamed) await frames(page);
             observation.checks.clientInitiallyBlocked = !(await page.evaluate(() => window.portalHydrationAudit));
             await page.evaluate(() => {
                 window.auditServerNodes = {};
@@ -1724,13 +1853,7 @@ try {
                 continue;
             }
             if (settings.kind === 'scroll-area') {
-                await checkScrollAreaHydration(
-                    page,
-                    observation,
-                    record,
-                    release,
-                    name === 'eager-scroll-area-no-style'
-                );
+                await checkScrollAreaHydration(page, observation, record, release, releaseLazy, finishDocument);
                 continue;
             }
             if (settings.kind === 'separator') {

@@ -10,6 +10,7 @@ The resize case covers visibility, `keepMounted`, offset clamping on the axis th
 and preservation on the other axis. The two reviewed differences record Angular's retained hidden
 default track and Corner hosts when the pin omits them. The overflow CSS case checks direct reads,
 explicit inheritance, and aliases in all three engines. The [Angular hydration audit](../../../radix-ssr-testing/hydration-audit/README.md)
-covers server HTML, CSP, and native offset and focus retention.
+covers server HTML and CSP, resize before bootstrap, streamed HTML delivery, and native offset and
+focus retention during eager and deferred hydration.
 
 See the [Scroll Area matrix](../../../../packages/primitives/scroll-area/PARITY.md).

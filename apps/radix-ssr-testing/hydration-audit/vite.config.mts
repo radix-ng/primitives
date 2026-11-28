@@ -105,6 +105,7 @@ export default defineConfig({
                     'app.ts',
                     'anchored-toast-view.ts',
                     'deferred-toast-view.ts',
+                    'deferred-scroll-area-view.ts',
                     'lazy-view.ts',
                     'radio-view.ts',
                     'checkbox-view.ts',
@@ -138,20 +139,40 @@ export default defineConfig({
                 });
             },
             configurePreviewServer(server) {
+                const pendingStreams = new Map<string, () => void>();
                 server.middlewares.use(async (request, response, next) => {
                     const url = new URL(request.url ?? '/', `http://${request.headers.host}`);
+                    const streamId = url.searchParams.get('stream');
+                    if (url.pathname === '/release-stream' && request.method === 'POST' && streamId) {
+                        const finish = pendingStreams.get(streamId);
+                        response.statusCode = finish ? 204 : 404;
+                        pendingStreams.delete(streamId);
+                        finish?.();
+                        return response.end();
+                    }
                     if (url.pathname !== '/') return next();
                     try {
                         const document = await readFile(resolve(output, 'browser/index.html'), 'utf8');
                         const { renderAudit } = await import(pathToFileURL(resolve(output, 'server/server.mjs')).href);
                         response.setHeader('Content-Type', 'text/html; charset=utf-8');
-                        if (url.searchParams.get('case')?.startsWith('eager-scroll-area')) {
+                        const name = url.searchParams.get('case');
+                        if (name?.startsWith('eager-scroll-area') || name === 'interaction-scroll-area') {
                             response.setHeader(
                                 'Content-Security-Policy',
                                 "style-src 'nonce-scroll-area-audit'; style-src-attr 'unsafe-inline'"
                             );
                         }
-                        response.end(await renderAudit(document, url.href));
+                        const html: string = await renderAudit(document, url.href);
+                        if (name !== 'eager-scroll-area-stream' || !streamId) return response.end(html);
+
+                        // Send the rendered view before the Angular transfer state in the last part.
+                        const closingTag = '</portal-hydration-audit>';
+                        const endOfView = html.indexOf(closingTag);
+                        if (endOfView < 0) throw new Error('Missing audit view in the rendered document');
+                        const split = endOfView + closingTag.length;
+                        pendingStreams.set(streamId, () => response.end(html.slice(split)));
+                        response.once('close', () => pendingStreams.delete(streamId));
+                        response.write(html.slice(0, split));
                     } catch (error) {
                         next(error);
                     }

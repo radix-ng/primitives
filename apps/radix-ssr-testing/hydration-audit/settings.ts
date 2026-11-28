@@ -7,6 +7,9 @@ export const cases = {
     'eager-meter': { kind: 'meter', placement: 'eager' },
     'eager-separator': { kind: 'separator', placement: 'eager' },
     'eager-scroll-area': { kind: 'scroll-area', placement: 'eager' },
+    'eager-scroll-area-resize': { kind: 'scroll-area', placement: 'eager' },
+    'eager-scroll-area-stream': { kind: 'scroll-area', placement: 'eager' },
+    'interaction-scroll-area': { kind: 'scroll-area', placement: 'deferred-scroll-area' },
     'eager-scroll-area-no-style': { kind: 'scroll-area', placement: 'eager' },
     'eager-slider': { kind: 'slider', placement: 'eager' },
     'eager-tooltip': { kind: 'tooltip', placement: 'eager' },
@@ -101,6 +104,7 @@ export interface Settings {
         | 'inside-interaction'
         | 'interaction'
         | 'deferred-toast'
+        | 'deferred-scroll-area'
         | 'client'
         | 'reverse'
         | 'client-before-islands'
