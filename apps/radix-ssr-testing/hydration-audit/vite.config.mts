@@ -96,6 +96,7 @@ export default defineConfig({
                 const fixture = [
                     'app.ts',
                     'anchored-toast-view.ts',
+                    'deferred-toast-view.ts',
                     'lazy-view.ts',
                     'radio-view.ts',
                     'checkbox-view.ts',

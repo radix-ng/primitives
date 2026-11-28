@@ -61,6 +61,7 @@ import LabelPage from '../src/app/components/label/page';
 import ToastPage from '../src/app/components/toast/page';
 import { AnchoredToastAuditView } from './anchored-toast-view';
 import { CheckboxAuditView } from './checkbox-view';
+import { DeferredToastAuditView } from './deferred-toast-view';
 import { FieldAuditView } from './field-view';
 import { LazyPortalView } from './lazy-view';
 import { MeterAuditView } from './meter-view';
@@ -399,6 +400,7 @@ export class DetachedDialogView {
         PortalView,
         HydrationProbe,
         LazyPortalView,
+        DeferredToastAuditView,
         DetachedDialogView
     ],
     providers: [provideRdxPresenceContext(() => ({ present: inject(AuditState).present }))],
@@ -425,6 +427,11 @@ export class DetachedDialogView {
             }
             @case ('detached-trigger') {
                 <audit-detached-dialog />
+            }
+            @case ('deferred-toast') {
+                @defer (hydrate on interaction) {
+                    <audit-deferred-toast-view />
+                }
             }
             @case ('pending-lazy-dispose') {
                 @if (state.visible()) {

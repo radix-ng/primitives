@@ -17,14 +17,16 @@ import {
     template: `
         <input aria-label="Notification focus origin" data-toast-node="origin" />
         <button (click)="addNotification('New notification')" type="button">Add notification</button>
-        <output data-toast-events>{{ events().join(',') }}</output>
+        <output [attr.data-toast-close-clicks]="closeClicks()" data-toast-events>{{ events().join(',') }}</output>
         <div rdxToastPortal data-toast-node="portal">
             <div rdxToastViewport data-toast-node="viewport">
                 @for (toast of manager.toasts(); track toast.id) {
                     <div [toast]="toast" [attr.data-toast-entry]="toast.id" rdxToastRoot data-toast-node="root">
                         <h2 rdxToastTitle data-toast-node="title">{{ toast.title }}</h2>
                         <p rdxToastDescription data-toast-node="description">{{ toast.description }}</p>
-                        <button rdxToastClose data-toast-node="close">Dismiss notification</button>
+                        <button (click)="recordCloseClick()" rdxToastClose data-toast-node="close">
+                            Dismiss notification
+                        </button>
                     </div>
                 }
             </div>
@@ -34,9 +36,14 @@ import {
 export default class ToastPage {
     protected readonly manager = inject(RdxToastManager);
     protected readonly events = signal<string[]>([]);
+    protected readonly closeClicks = signal(0);
 
     constructor() {
         this.addNotification('Initial notification', 'initial');
+    }
+
+    protected recordCloseClick(): void {
+        this.closeClicks.update((clicks) => clicks + 1);
     }
 
     protected addNotification(title: string, id?: string): void {

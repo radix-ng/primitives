@@ -21,10 +21,11 @@
                 width: 10px;
                 height: 10px;
             }
-            .audit-radio-indicator[data-ending-style] {
-                animation: radio-audit-exit 1s linear both paused;
+            .audit-radio-indicator[data-ending-style],
+            body:has(audit-deferred-toast-view) [data-toast-entry='initial'][data-ending-style] {
+                animation: audit-exit 1s linear both paused;
             }
-            @keyframes radio-audit-exit {
+            @keyframes audit-exit {
                 to {
                     opacity: 0;
                 }

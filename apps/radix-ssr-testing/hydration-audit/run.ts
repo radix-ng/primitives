@@ -10,6 +10,7 @@ const selected = process.argv.find((arg) => arg.startsWith('--case='))?.split('=
 const baseURL = process.env.PORTAL_AUDIT_URL ?? 'http://127.0.0.1:4491';
 const output = resolve('dist/portal-hydration-audit/results');
 const toastAuditHost = 'app-toast, audit-anchored-toast-view';
+const deferredToastChunk = '/deferred-toast-view-';
 
 async function frames(page: Page) {
     await page.evaluate(
@@ -73,6 +74,13 @@ async function snapshot(page: Page) {
                       name: toastRoot?.getAttribute('aria-labelledby'),
                       description: toastRoot?.getAttribute('aria-describedby'),
                       starting: toastRoot?.hasAttribute('data-starting-style'),
+                      ending: toastRoot?.hasAttribute('data-ending-style'),
+                      deferredHydrated: toastPage
+                          .closest('audit-deferred-toast-view')
+                          ?.hasAttribute('data-toast-deferred-hydrated'),
+                      closeClicks: toastPage
+                          .querySelector('[data-toast-events]')
+                          ?.getAttribute('data-toast-close-clicks'),
                       firstPlacement: window.auditFirstToastPlacement,
                       positioner: toastPositioner && {
                           visible: getComputedStyle(toastPositioner).visibility === 'visible',
@@ -844,6 +852,92 @@ async function checkAnchoredToastHydration(
         closed?.entries.length === 0 && closed.events === 'close,remove' && closed.focus === 'second-anchor';
 }
 
+async function checkDeferredToastHydration(
+    page: Page,
+    observation: Observation,
+    record: (label: string) => Promise<Snapshot>,
+    release: () => void,
+    releaseChunk: () => void
+) {
+    const checks = observation.checks;
+    const root = page.locator('[data-toast-entry="initial"]');
+    await saveToastServerNodes(page);
+    const before = (await record('server notification at the deferred declaration')).toast;
+    const parts = ['portal', 'viewport', 'root', 'title', 'description', 'close'];
+    const originalToast = (toast: Snapshot['toast']) =>
+        !!toast &&
+        toast.portals === 1 &&
+        toast.entries.join() === 'initial' &&
+        toast.title === 'Initial notification' &&
+        parts.every((part) => toast.nodes[part]?.reused && toast.nodes[part].id === before?.nodes[part]?.id) &&
+        hasToastRelationships(toast);
+    const stillDehydrated = (toast: Snapshot['toast']) =>
+        originalToast(toast) &&
+        toast?.atDeclaration === true &&
+        toast.deferredHydrated === false &&
+        toast.closeClicks === '0' &&
+        toast.events === '' &&
+        !toast.ending;
+    checks.serverToast = stillDehydrated(before);
+
+    release();
+    await page.waitForFunction(() => window.portalHydrationAudit?.ready, undefined, { timeout: 5000 });
+    const boot = await record('application bootstraps without hydrating the Toast island');
+    checks.staysAtDeclaration =
+        stillDehydrated(boot.toast) && !observation.scriptRequests.some((path) => path.includes(deferredToastChunk));
+
+    await Promise.all([
+        page.waitForRequest((request) => request.url().includes(deferredToastChunk), { timeout: 5000 }),
+        page.getByRole('button', { name: 'Dismiss notification' }).click({ timeout: 5000 })
+    ]);
+    const pending = (await record('native Close click requests the held hydration chunk')).toast;
+    checks.clickWaitsForHydration = stillDehydrated(pending);
+    releaseChunk();
+
+    await root.and(page.locator('[data-ending-style]')).waitFor({ timeout: 5000 });
+    const replay = await record('first click replays on the original toast and starts exit in the body portal');
+    checks.relocatedAndReused =
+        originalToast(replay.toast) &&
+        replay.toast?.atBody === true &&
+        replay.toast.deferredHydrated === true &&
+        replay.duplicateIds.length === 0;
+    checks.eventReplayedOnce = replay.toast?.closeClicks === '1' && replay.toast.events === 'close';
+
+    await page.waitForFunction(
+        () =>
+            document
+                .querySelector('[data-toast-entry="initial"]')
+                ?.getAnimations()
+                .some((animation) => animation.playState === 'paused'),
+        undefined,
+        { timeout: 5000 }
+    );
+    await root.evaluate((element) => element.getAnimations().forEach((animation) => animation.finish()));
+    await root.waitFor({ state: 'detached', timeout: 5000 });
+    const closed = (await record('completed exit removes the initial notification once')).toast;
+    checks.closedOnce =
+        closed?.entries.length === 0 &&
+        closed.events === 'close,remove' &&
+        closed.closeClicks === '1' &&
+        closed.atBody &&
+        closed.portals === 1 &&
+        closed.nodes.portal.reused &&
+        closed.nodes.viewport.reused;
+
+    await page.getByRole('button', { name: 'Add notification' }).click();
+    await page.getByRole('dialog', { name: 'New notification' }).waitFor({ timeout: 5000 });
+    const added = await record('a fresh notification uses the same hydrated portal');
+    const next = added.toast;
+    checks.newToast =
+        next?.entries.length === 1 &&
+        next.nodes.portal.reused &&
+        next.nodes.viewport.reused &&
+        next.name !== before?.name &&
+        next.description !== before?.description &&
+        hasToastRelationships(next) &&
+        added.duplicateIds.length === 0;
+}
+
 async function checkSliderHydration(
     page: Page,
     observation: Observation,
@@ -1469,12 +1563,14 @@ try {
         let lazyRequested!: () => void;
         const lazyRequest = new Promise<void>((done) => (lazyRequested = done));
         const pendingLazy = settings.placement.startsWith('pending-lazy');
+        const deferredToast = settings.placement === 'deferred-toast';
+        const gatedChunk = pendingLazy ? 'lazy-view' : deferredToast ? deferredToastChunk : undefined;
         const disposesPending = settings.placement === 'pending-lazy-dispose';
         const closesPending = pendingLazy && (settings.placement.endsWith('-close') || disposesPending);
         await page.route('**/assets/*.js', async (route) => {
             observation.scriptRequests.push(new URL(route.request().url()).pathname);
             await gate;
-            if (pendingLazy && route.request().url().includes('lazy-view')) {
+            if (gatedChunk && route.request().url().includes(gatedChunk)) {
                 lazyRequested();
                 await lazyGate;
             }
@@ -1555,7 +1651,8 @@ try {
                 continue;
             }
             if (settings.kind === 'toast') {
-                await checkToastHydration(page, observation, record, release);
+                if (deferredToast) await checkDeferredToastHydration(page, observation, record, release, releaseLazy);
+                else await checkToastHydration(page, observation, record, release);
                 continue;
             }
             if (settings.kind === 'anchored-toast') {

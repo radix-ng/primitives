@@ -33,5 +33,6 @@ exposed to assistive technology while the stack is collapsed.
 
 The [Toast matrix](../../../../packages/primitives/toast/PARITY.md) links the Angular checks for exit
 motion, anchored position, and gestures. The [hydration audit](../../../radix-ssr-testing/hydration-audit/README.md)
-checks the initial notification, portal relocation and keyboard interaction. Its anchored case also
-measures the first visible placement and retargets the same notification after hydration.
+checks the initial notification, portal relocation and keyboard interaction. Its anchored case
+measures the first visible placement and retargets the same notification after hydration. The
+deferred case holds the hydration chunk and verifies replay of the Close click exactly once.

@@ -11,6 +11,7 @@ export const cases = {
     'detached-tooltip': { kind: 'tooltip', placement: 'eager' },
     'eager-toast': { kind: 'toast', placement: 'eager' },
     'eager-anchored-toast': { kind: 'anchored-toast', placement: 'eager' },
+    'interaction-toast': { kind: 'toast', placement: 'deferred-toast' },
     'reverse-accordion-presence': { kind: 'accordion', placement: 'reverse' },
     'eager-accordion-retained': { kind: 'accordion', placement: 'eager', retain: true },
     'eager-inline': { kind: 'inline', placement: 'eager' },
@@ -96,6 +97,7 @@ export interface Settings {
         | 'inside-client'
         | 'inside-interaction'
         | 'interaction'
+        | 'deferred-toast'
         | 'client'
         | 'reverse'
         | 'client-before-islands'

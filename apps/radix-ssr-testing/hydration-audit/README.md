@@ -142,3 +142,14 @@ verify keyboard entry, dismissal once and focus restoration to the second anchor
 ```bash
 node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-anchored-toast
 ```
+
+The `interaction-toast` case renders a notification inside `@defer (hydrate on interaction)`.
+The portal stays at its declaration after application bootstrap and while the first native Close
+click waits for the deferred chunk. Hydration relocates the original portal, viewport and toast to
+the body, preserving IDs and ARIA relationships. The replay calls the authored click handler and
+starts exit once. Completing the exit removes the toast once, and a new notification uses the same
+viewport with fresh label IDs.
+
+```bash
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=interaction-toast
+```
