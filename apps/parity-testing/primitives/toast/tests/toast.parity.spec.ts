@@ -3,6 +3,7 @@ import type { Checkpoint } from '../../../shared/compare.ts';
 import { createParityRunner } from '../../../shared/run-scenario.ts';
 import {
     controlsId,
+    positionedId,
     providerTimeout,
     requestId,
     resetTimeout,
@@ -16,6 +17,12 @@ const removed = (id: string): ToastEvent[] => [
     { id, phase: 'remove' }
 ];
 const swipeId = 'notice-1';
+type Placement = {
+    side: 'top' | 'right' | 'bottom' | 'left';
+    align: 'start' | 'center' | 'end';
+    gap: number;
+    offset: number;
+};
 
 class ToastDriver {
     readonly checkpoints: Checkpoint[] = [];
@@ -45,6 +52,7 @@ class ToastDriver {
         if (name.startsWith('request-')) query.set('requests', '');
         if (name.startsWith('swipe-')) query.set('swipe', '');
         if (name.startsWith('controls-')) query.set('controls', name.split('-')[1]);
+        if (name.startsWith('positioner-')) query.set('positioner', '');
         await this.page.goto('/' + this.framework + '.html?' + query);
         await expect(this.viewport).toBeVisible();
         this.metadata = await this.page.evaluate(() => window.toastParity.reference);
@@ -164,6 +172,50 @@ class ToastDriver {
         await toast.evaluate((root) => {
             for (const animation of root.getAnimations()) animation.finish();
         });
+    }
+
+    async retainPositionedNodes() {
+        for (const id of ['positioner', positionedId]) {
+            await this.page.getByTestId(id).evaluate((element) => element.setAttribute('data-retained', ''));
+        }
+    }
+
+    async placement(name: string, anchor: 'first' | 'second', expected: Placement, retained = false) {
+        await this.checkpoint(
+            name,
+            () =>
+                this.page.getByTestId('positioner').evaluate(
+                    (positioner, { anchor, expected }) => {
+                        const target = document.querySelector(`[data-testid="anchor-${anchor}"]`);
+                        const root = positioner.querySelector('[data-toast]');
+                        if (!target || !root) throw new Error('Anchored fixture has not rendered');
+
+                        const rect = positioner.getBoundingClientRect();
+                        const anchorRect = target.getBoundingClientRect();
+                        const gaps = {
+                            top: anchorRect.top - rect.bottom,
+                            right: rect.left - anchorRect.right,
+                            bottom: rect.top - anchorRect.bottom,
+                            left: anchorRect.left - rect.right
+                        };
+                        const vertical = expected.side === 'top' || expected.side === 'bottom';
+                        const start = vertical ? rect.left - anchorRect.left : rect.top - anchorRect.top;
+                        const end = vertical ? anchorRect.right - rect.right : anchorRect.bottom - rect.bottom;
+                        const offsets = { start, end, center: (start - end) / 2 };
+
+                        return {
+                            side: positioner.getAttribute('data-side'),
+                            align: positioner.getAttribute('data-align'),
+                            gap: Math.round(gaps[expected.side]),
+                            offset: Math.round(offsets[expected.align]),
+                            retained: positioner.hasAttribute('data-retained') && root.hasAttribute('data-retained'),
+                            events: window.toastParity.events
+                        };
+                    },
+                    { anchor, expected }
+                ),
+            { ...expected, retained, events: [] }
+        );
     }
 
     async controls(name: string, events: ControlEvent[]) {
@@ -715,6 +767,85 @@ const scenarios: { name: string; run(driver: ToastDriver): Promise<void> }[] = [
             }
         }
     ]),
+    {
+        name: 'positioner-model-updates',
+        async run(driver) {
+            await driver.action('Show anchored notification');
+            await driver.placement('model supplies initial placement', 'first', {
+                side: 'right',
+                align: 'start',
+                gap: 14,
+                offset: 8
+            });
+            await driver.retainPositionedNodes();
+
+            await driver.action('Retarget placement');
+            await driver.placement(
+                'updated model retargets the same toast and positioner',
+                'second',
+                {
+                    side: 'bottom',
+                    align: 'end',
+                    gap: 22,
+                    offset: 10
+                },
+                true
+            );
+
+            await driver.action('Reset placement');
+            await driver.placement(
+                'omitted placement values fall back to top, center and zero',
+                'second',
+                {
+                    side: 'top',
+                    align: 'center',
+                    gap: 0,
+                    offset: 0
+                },
+                true
+            );
+            await driver.page.getByTestId('close-positioned').click();
+            await driver.singleToast('retargeted notification dismisses once', null, removed(positionedId));
+        }
+    },
+    {
+        name: 'positioner-explicit-overrides',
+        async run(driver) {
+            await driver.action('Show anchored notification');
+            await driver.action('Retarget placement');
+            await driver.placement('the model targets the second anchor', 'second', {
+                side: 'bottom',
+                align: 'end',
+                gap: 22,
+                offset: 10
+            });
+            await driver.retainPositionedNodes();
+
+            await driver.action('Toggle explicit placement');
+            const override = { side: 'left', align: 'start', gap: 0, offset: 0 } as const;
+            await driver.placement(
+                'explicit anchor, placement and zero offsets override the model',
+                'first',
+                override,
+                true
+            );
+            await driver.action('Reset placement');
+            await driver.placement('a model update preserves explicit inputs', 'first', override, true);
+
+            await driver.action('Toggle explicit placement');
+            await driver.placement(
+                'cleared inputs use the latest model',
+                'second',
+                {
+                    side: 'top',
+                    align: 'center',
+                    gap: 0,
+                    offset: 0
+                },
+                true
+            );
+        }
+    },
     {
         name: 'portal-keyboard-restore',
         async run(driver) {

@@ -23,6 +23,7 @@ import {
     resetTimeout,
     saveNotification
 } from './contract';
+import { ToastPositionerFixture } from './positioner.angular';
 import './styles.css';
 
 installFixture();
@@ -190,14 +191,19 @@ class ToastFixture {
 
 @Component({
     selector: 'parity-toast',
-    imports: [RdxToastProvider, ToastFixture],
+    imports: [RdxToastProvider, ToastFixture, ToastPositionerFixture],
     template: `
         <div [limit]="limit()" [timeout]="timeout" rdxToastProvider data-testid="fixture">
-            <toast-fixture (limitChange)="limit.set($event)" />
+            @if (positioner) {
+                <positioner-fixture />
+            } @else {
+                <toast-fixture (limitChange)="limit.set($event)" />
+            }
         </div>
     `
 })
 class App {
+    protected readonly positioner = new URLSearchParams(location.search).has('positioner');
     protected readonly limit = signal(3);
     protected readonly timeout = providerTimeout;
 }

@@ -67,7 +67,7 @@ Wrap an anchored toast in `rdxToastPositioner` and put `rdxToastArrow` inside th
 decorative arrow. Import both directives from `@radix-ng/primitives/toast`.
 
 ```html
-<div rdxToastPositioner [anchor]="toast.positionerProps.anchor">
+<div rdxToastPositioner [toast]="toast">
     <div rdxToastRoot [toast]="toast">
         <span rdxToastArrow></span>
         <div rdxToastContent>

@@ -13,6 +13,7 @@ import {
     resetTimeout,
     saveNotification
 } from './contract';
+import { ToastPositionerFixture } from './positioner.react';
 import './styles.css';
 
 installFixture();
@@ -169,10 +170,11 @@ function ToastFixture({ setLimit }: { setLimit: (limit: number) => void }) {
 
 function App() {
     const [limit, setLimit] = useState(3);
+    const positioner = new URLSearchParams(location.search).has('positioner');
     return (
         <div data-testid="fixture">
             <Toast.Provider limit={limit} timeout={providerTimeout}>
-                <ToastFixture setLimit={setLimit} />
+                {positioner ? <ToastPositionerFixture /> : <ToastFixture setLimit={setLimit} />}
             </Toast.Provider>
         </div>
     );

@@ -1,19 +1,17 @@
-import { Directive } from '@angular/core';
+import { Directive, input } from '@angular/core';
 import {
     provideRdxPopperContentConfig,
     provideRdxPopperContentWrapper,
     RdxPopper,
+    type RdxPopperAnchorElement,
+    type RdxPopperContentConfig,
     RdxPopperContentWrapper
 } from '@radix-ng/primitives/popper';
+import type { RdxToastObject } from './toast.types';
 
 /**
- * Positions an anchored toast against an element — the Angular counterpart of `<Toast.Positioner>`.
- *
- * A "thin" positioner (ADR 0012): it inherits the popper positioning surface (inputs, `placed`
- * output, unified vars + placement attrs) from {@link RdxPopperContentWrapper}. Bind `anchor` (and
- * optionally `side`/`align`/offsets) — typically from a toast's `positionerProps`. It also composes
- * its own {@link RdxPopper} so it is self-contained (no surrounding `rdxPopperRoot` needed), and
- * mirrors the anchor width / transform origin as friendlier `--toast-*` CSS variables.
+ * Positions a toast using its model's `positionerProps` and the inherited Popper positioning inputs.
+ * Explicit inputs override the model. The positioner owns its own Popper instance.
  */
 @Directive({
     selector: '[rdxToastPositioner]',
@@ -37,4 +35,27 @@ import {
         '[style.--toast-transform-origin]': '"var(--radix-popper-transform-origin)"'
     }
 })
-export class RdxToastPositioner extends RdxPopperContentWrapper {}
+export class RdxToastPositioner extends RdxPopperContentWrapper {
+    /** The toast model that supplies the anchor and placement defaults. */
+    readonly toast = input<RdxToastObject>();
+
+    protected override getAnchor(): RdxPopperAnchorElement {
+        const anchor = super.getAnchor();
+        return anchor === undefined ? this.toast()?.positionerProps?.anchor : anchor;
+    }
+
+    protected override getPositioningDefaults(): RdxPopperContentConfig {
+        const defaults = super.getPositioningDefaults();
+        const toast = this.toast();
+        if (!toast) return defaults;
+
+        const placement = toast.positionerProps;
+        return {
+            ...defaults,
+            side: placement?.side ?? defaults.side,
+            align: placement?.align ?? defaults.align,
+            sideOffset: placement?.sideOffset ?? 0,
+            alignOffset: placement?.alignOffset ?? 0
+        };
+    }
+}

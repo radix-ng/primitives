@@ -8,6 +8,11 @@ export const requestOwners = ['first', 'second'] as const;
 type RequestOwner = (typeof requestOwners)[number];
 export const requestId = 'request';
 export const controlsId = 'controls';
+export const positionedId = 'positioned';
+
+export const initialPlacement = { side: 'right', align: 'start', sideOffset: 14, alignOffset: 8 } as const;
+export const nextPlacement = { side: 'bottom', align: 'end', sideOffset: 22, alignOffset: 10 } as const;
+export const explicitPlacement = { side: 'left', align: 'start', sideOffset: 0, alignOffset: 0 } as const;
 export type ControlEvent = 'action' | 'close' | 'submit' | 'dismissed';
 export interface RequestSettlement {
     owner: RequestOwner;

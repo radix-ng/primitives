@@ -120,6 +120,29 @@ test('Anchored Toast positions a decorative arrow and ignores swipe', async ({ p
     await expect(root).not.toHaveAttribute('data-ending-style');
 });
 
+test('Anchored Toast moves to a new anchor when its placement changes', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/iframe.html?id=primitives-toast--anchored&viewMode=story');
+
+    const nextAnchor = page.getByRole('button', { name: 'Move toast here' });
+    await expect(nextAnchor).toBeDisabled();
+    await page.getByRole('button', { name: 'Anchored toast' }).click();
+    const positioner = page.locator('[rdxToastPositioner]');
+    await expect(positioner).toHaveAttribute('data-side', 'top');
+    await nextAnchor.click();
+    await expect(positioner).toHaveAttribute('data-side', 'bottom');
+    await expect(positioner).toHaveAttribute('data-align', 'start');
+    await expect
+        .poll(async () => {
+            const [toast, anchor] = await Promise.all([positioner.boundingBox(), nextAnchor.boundingBox()]);
+            if (!toast || !anchor) return null;
+            return { gap: Math.round(toast.y - anchor.y - anchor.height), offset: Math.round(toast.x - anchor.x) };
+        })
+        .toEqual({ gap: 12, offset: 8 });
+    await expect(page.locator('[rdxToastRoot]')).toHaveCount(1);
+});
+
 test('Toast announces high-priority copy assertively and exposes its dialog on keyboard focus', async ({ page }) => {
     await page.goto('/iframe.html?id=primitives-toast--types&viewMode=story');
     const trigger = page.getByRole('button', { name: 'Error', exact: true });

@@ -32,6 +32,28 @@
     padding: 4px;
 }
 
+[data-testid='anchor-first'],
+[data-testid='anchor-second'] {
+    position: fixed;
+    left: 240px;
+    top: 220px;
+    width: 150px;
+    height: 56px;
+}
+
+[data-testid='anchor-second'] {
+    left: 455px;
+    top: 325px;
+    width: 100px;
+    height: 44px;
+}
+
+[data-testid='positioned'] {
+    box-sizing: border-box;
+    width: 128px;
+    height: 64px;
+}
+
 [data-testid='request'][data-ending-style],
 [data-testid='controls'][data-ending-style],
 [data-swipe-fixture] [data-ending-style] {

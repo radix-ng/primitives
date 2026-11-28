@@ -175,6 +175,11 @@ export class RdxPopperContentWrapper {
      */
     readonly anchor = input<RdxPopperAnchorElement>();
 
+    /** Lets a composing positioner supply a model anchor when its input is unset. */
+    protected getAnchor(): RdxPopperAnchorElement {
+        return this.anchor();
+    }
+
     /**
      * The preferred side of the anchor to render against when open.
      * Will be reversed when collisions occur and avoidCollisions is enabled.
@@ -438,7 +443,7 @@ export class RdxPopperContentWrapper {
     }));
 
     private readonly resolvedAnchor = computed<ReferenceElement | null>(() => {
-        const anchor = this.anchor();
+        const anchor = this.getAnchor();
         const resolvedAnchor = typeof anchor === 'function' ? anchor() : anchor;
 
         if (resolvedAnchor instanceof ElementRef) {

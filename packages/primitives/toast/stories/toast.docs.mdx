@@ -75,7 +75,7 @@ Wrap an anchored toast in `rdxToastPositioner` and put `rdxToastArrow` inside th
 decorative arrow. Import both directives from `@radix-ng/primitives/toast`.
 
 ```html
-<div rdxToastPositioner [anchor]="toast.positionerProps.anchor">
+<div rdxToastPositioner [toast]="toast">
     <div rdxToastRoot [toast]="toast">
         <span rdxToastArrow></span>
         <div rdxToastContent>
@@ -168,7 +168,8 @@ Measured heights feed `--toast-offset-y`, so the expanded stack lines up even wi
 ### Anchored
 
 Pin a toast to an element with `rdxToastPositioner`. A toast with `positionerProps.anchor` disables
-the stack's swipe gesture. Dismiss it with `Escape`, its close button, or a timer.
+the stack's swipe gesture. Click **Move toast here** to update the anchor and placement of the
+open notification. Dismiss it with `Escape`, its close button, or a timer.
 
 <Canvas of={Stories.Anchored} />
 
@@ -235,8 +236,13 @@ A single toast. Bind the toast model from the viewport's `@for`.
 
 ### RdxToastPositioner
 
-Anchors a toast to an element via popper. Forwards the popper positioning inputs (`anchor`, `side`,
-`sideOffset`, `align`, `alignOffset`, `arrowPadding`, `avoidCollisions`, `collisionPadding`, …).
+Anchors a toast to an element via Popper. Bind `[toast]` to read `anchor`, `side`, `align`, `sideOffset`
+and `alignOffset` from `toast.positionerProps`. Replace `positionerProps` through
+`manager.update(id, { positionerProps })` to move a mounted Positioner. For a bound toast, omitted
+placement values fall back to `top`, `center` and zero offsets.
+
+Explicit Positioner inputs take precedence, including zero offsets. A Positioner bound directly to
+`[anchor]` can be used on its own and defaults to an 8 px gap.
 
 <ArgTypes of={RdxToastPositioner} />
 

@@ -15,6 +15,7 @@ Both fixtures apply the same CSS to hide limited notifications.
 | `request-reuse-during-exit`                                          | Reuse of the native Root, cancellation of the first CSS exit, delivery of results to the active ID, and removal only after the replacement exits |
 | `controls-native-activation`, `controls-custom-activation`           | Native and custom host semantics, pointer and Enter/Space activation, form submit type, and cancellation in the authored Close handler           |
 | `controls-native-disabled`, `controls-custom-disabled`               | Native and ARIA disabled state, blocked activation, and recovery after enabling                                                                  |
+| `positioner-model-updates`, `positioner-explicit-overrides`          | Measured anchor, side, alignment and offset changes on retained nodes, explicit zero overrides, and restoration of defaults                      |
 | `portal-keyboard-restore`, `portal-focus-next`                       | Portal placement, region name and live policy, F6, Tab and Shift+Tab, Escape, next-toast focus and return to the original control                |
 
 `swipe-lock-right` and `swipe-lock-down` check the motion offsets and direction on diagonal drags.

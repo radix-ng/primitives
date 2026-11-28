@@ -5,10 +5,11 @@
 > Generated from `@radix-ng/primitives@1.4.1` — if the installed version differs, verify the API against the installed package.
 
 Pin a toast to an element with `rdxToastPositioner`. A toast with `positionerProps.anchor` disables
-the stack's swipe gesture. Dismiss it with `Escape`, its close button, or a timer.
+the stack's swipe gesture. Click **Move toast here** to update the anchor and placement of the
+open notification. Dismiss it with `Escape`, its close button, or a timer.
 
 ```typescript
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import {
     provideRdxToastManager,
     RdxToastArrow,
@@ -22,6 +23,8 @@ import {
     RdxToastTitle,
     RdxToastViewport
 } from '@radix-ng/primitives/toast';
+
+const anchoredId = 'anchored';
 
 /**
  * An anchored toast is positioned against an element with `rdxToastPositioner` (powered by popper)
@@ -44,7 +47,20 @@ import {
     ],
     providers: [provideRdxToastManager()],
     template: `
-        <button class="demo-button demo-button-primary h-9 px-4" (click)="show($event)">Anchored toast</button>
+        <div class="flex flex-wrap gap-3">
+            <button class="demo-button demo-button-primary h-9 px-4" #first (click)="show(first)" type="button">
+                Anchored toast
+            </button>
+            <button
+                class="demo-button demo-button-outline h-9 px-4"
+                #second
+                [disabled]="!canRetarget()"
+                (click)="retarget(second)"
+                type="button"
+            >
+                Move toast here
+            </button>
+        </div>
 
         <div rdxToastPortal>
             <div
@@ -52,8 +68,8 @@ import {
                 rdxToastViewport
             >
                 @for (toast of manager.toasts(); track toast.id) {
-                    @if (toast.positionerProps; as positioner) {
-                        <div [anchor]="positioner.anchor" [side]="positioner.side ?? 'top'" rdxToastPositioner>
+                    @if (toast.positionerProps) {
+                        <div [toast]="toast" rdxToastPositioner>
                             <div
                                 class="motion-safe:animate-popover-popup-in motion-safe:data-ending-style:animate-popover-popup-out w-72 origin-[var(--toast-transform-origin)] data-limited:hidden"
                                 [toast]="toast"
@@ -88,14 +104,23 @@ import {
 })
 export class ToastAnchoredExample {
     protected readonly manager = inject(RdxToastManager);
+    protected readonly canRetarget = computed(() =>
+        this.manager.toasts().some((toast) => toast.id === anchoredId && toast.transitionStatus !== 'ending')
+    );
 
-    show(event: MouseEvent): void {
+    show(anchor: HTMLElement): void {
         this.manager.add({
-            id: 'anchored',
+            id: anchoredId,
             title: 'Anchored toast',
-            description: 'Pinned to the button, with an arrow.',
+            description: 'Use the second button to move this notification.',
             timeout: 0,
-            positionerProps: { anchor: event.currentTarget as HTMLElement, side: 'top' }
+            positionerProps: { anchor, side: 'top', sideOffset: 8 }
+        });
+    }
+
+    retarget(anchor: HTMLElement): void {
+        this.manager.update(anchoredId, {
+            positionerProps: { anchor, side: 'bottom', align: 'start', sideOffset: 12, alignOffset: 8 }
         });
     }
 }

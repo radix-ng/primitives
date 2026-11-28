@@ -122,11 +122,16 @@
       "directive": "RdxToastPositioner",
       "selector": "[rdxToastPositioner]",
       "exportAs": "rdxToastPositioner",
-      "description": "Positions an anchored toast against an element — the Angular counterpart of `<Toast.Positioner>`.\n\nA \"thin\" positioner (ADR 0012): it inherits the popper positioning surface (inputs, `placed`\noutput, unified vars + placement attrs) from {@link RdxPopperContentWrapper}. Bind `anchor` (and\noptionally `side`/`align`/offsets) — typically from a toast's `positionerProps`. It also composes\nits own {@link RdxPopper} so it is self-contained (no surrounding `rdxPopperRoot` needed), and\nmirrors the anchor width / transform origin as friendlier `--toast-*` CSS variables.",
+      "description": "Positions a toast using its model's `positionerProps` and the inherited Popper positioning inputs.\nExplicit inputs override the model. The positioner owns its own Popper instance.",
       "hostDirectives": [
         "RdxPopper"
       ],
       "inputs": [
+        {
+          "name": "toast",
+          "type": "RdxToastObject",
+          "description": "The toast model that supplies the anchor and placement defaults."
+        },
         {
           "name": "align",
           "type": "Align | undefined",
