@@ -1,4 +1,3 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
     afterNextRender,
     afterRenderEffect,
@@ -8,13 +7,17 @@ import {
     effect,
     ElementRef,
     inject,
-    PLATFORM_ID,
     untracked
 } from '@angular/core';
 import { clamp, createContext } from '@radix-ng/primitives/core';
-import { MIN_THUMB_SIZE, SCROLL_END_TIMEOUT } from './constants';
+import { MIN_THUMB_SIZE, OVERFLOW_DISTANCE_PROPERTIES, SCROLL_END_TIMEOUT } from './constants';
 import { HiddenState, injectScrollAreaRootContext } from './scroll-area-root';
-import { getOffset, injectScrollbarHideStyles, normalizeScrollOffset } from './utils';
+import {
+    getOffset,
+    injectScrollbarHideStyles,
+    normalizeScrollOffset,
+    registerOverflowDistanceProperties
+} from './utils';
 
 export interface ScrollAreaViewportContext {
     /** Re-measures the viewport and repositions the thumbs. Called by the content's ResizeObserver. */
@@ -64,7 +67,6 @@ export class RdxScrollAreaViewport {
 
     private readonly element: HTMLElement = inject(ElementRef).nativeElement;
     private readonly destroyRef = inject(DestroyRef);
-    private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
     private readonly cspNonce = inject(CSP_NONCE, { optional: true });
 
     private programmaticScroll = true;
@@ -75,13 +77,11 @@ export class RdxScrollAreaViewport {
     constructor() {
         this.rootContext.viewportRef.current = this.element;
 
-        if (this.isBrowser) {
-            effect(() => {
-                if (!this.rootContext.disableStyleElements()) {
-                    injectScrollbarHideStyles(this.element.ownerDocument, this.cspNonce);
-                }
-            });
-        }
+        effect(() => {
+            if (!this.rootContext.disableStyleElements()) {
+                injectScrollbarHideStyles(this.element.ownerDocument, this.cspNonce);
+            }
+        });
 
         // Track dimensions reflect the new visibility and corner size after Angular applies host styles.
         afterRenderEffect(() => {
@@ -93,6 +93,7 @@ export class RdxScrollAreaViewport {
         });
 
         afterNextRender(() => {
+            registerOverflowDistanceProperties(this.element.ownerDocument);
             this.computeThumbPosition();
             this.observeViewport();
 
@@ -229,10 +230,10 @@ export class RdxScrollAreaViewport {
             thumbXEl.style.transform = `translate3d(${sign * offset}px,0,0)`;
         }
 
-        viewportEl.style.setProperty('--scroll-area-overflow-x-start', `${scrollLeftFromStart}px`);
-        viewportEl.style.setProperty('--scroll-area-overflow-x-end', `${scrollLeftFromEnd}px`);
-        viewportEl.style.setProperty('--scroll-area-overflow-y-start', `${scrollTopFromStart}px`);
-        viewportEl.style.setProperty('--scroll-area-overflow-y-end', `${scrollTopFromEnd}px`);
+        viewportEl.style.setProperty(OVERFLOW_DISTANCE_PROPERTIES.xStart, `${scrollLeftFromStart}px`);
+        viewportEl.style.setProperty(OVERFLOW_DISTANCE_PROPERTIES.xEnd, `${scrollLeftFromEnd}px`);
+        viewportEl.style.setProperty(OVERFLOW_DISTANCE_PROPERTIES.yStart, `${scrollTopFromStart}px`);
+        viewportEl.style.setProperty(OVERFLOW_DISTANCE_PROPERTIES.yEnd, `${scrollTopFromEnd}px`);
 
         if (cornerEl) {
             if (scrollbarXHidden || scrollbarYHidden) {

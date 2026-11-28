@@ -84,6 +84,7 @@ test('hydration fixtures and shared lifetimes select real SSR browser checks', (
         'packages/primitives/field/src/field-validity.ts',
         'packages/primitives/progress/src/progress-root.directive.ts',
         'packages/primitives/meter/src/meter-root.directive.ts',
+        'packages/primitives/scroll-area/src/scroll-area-viewport.ts',
         'packages/primitives/presence/src/use-presence.ts',
         'packages/primitives/floating-focus-manager/src/trigger-interaction.ts',
         'packages/primitives/popover/src/popover-root.ts',
@@ -99,6 +100,18 @@ test('hydration fixtures and shared lifetimes select real SSR browser checks', (
     assert.deepEqual(fixture.suites, []);
     assert.equal(plan(['packages/primitives/button/src/button.ts']).hydration, false);
     assert.equal(plan([], { full: true }).hydration, true);
+});
+
+test('Scroll Area changes select its pinned suite, masks and hydration', () => {
+    const file = spec('scroll-area');
+    assert.equal(isFloatingSpec(file), true);
+    const result = plan(['packages/primitives/scroll-area/src/scroll-area-viewport.ts'], {
+        suites: ['scroll-area'],
+        specs: [file]
+    });
+    assert.deepEqual(result.suites, ['scroll-area']);
+    assert.deepEqual(result.floating, [file]);
+    assert.equal(result.hydration, true);
 });
 
 test('Presence, Tabs and Accordion motion regressions participate in affected and full browser runs', () => {

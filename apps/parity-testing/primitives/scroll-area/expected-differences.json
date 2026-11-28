@@ -1,1 +1,18 @@
-[]
+[
+    {
+        "scenario": "resize",
+        "checkpoint": "DOM lifetime while content fits",
+        "field": "verticalTrack",
+        "angular": true,
+        "react": false,
+        "category": "retained-angular-host"
+    },
+    {
+        "scenario": "resize",
+        "checkpoint": "DOM lifetime while content fits",
+        "field": "corner",
+        "angular": true,
+        "react": false,
+        "category": "retained-angular-host"
+    }
+]

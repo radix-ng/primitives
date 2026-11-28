@@ -79,6 +79,14 @@ export default defineConfig({
                     'packages/primitives/toast/src/toast-root.ts',
                     'packages/primitives/toast/src/toast-swipe.ts',
                     'packages/primitives/toast/src/toast-title.ts',
+                    'packages/primitives/scroll-area/src/constants.ts',
+                    'packages/primitives/scroll-area/src/utils.ts',
+                    'packages/primitives/scroll-area/src/scroll-area-root.ts',
+                    'packages/primitives/scroll-area/src/scroll-area-viewport.ts',
+                    'packages/primitives/scroll-area/src/scroll-area-content.ts',
+                    'packages/primitives/scroll-area/src/scroll-area-scrollbar.ts',
+                    'packages/primitives/scroll-area/src/scroll-area-thumb.ts',
+                    'packages/primitives/scroll-area/src/scroll-area-corner.ts',
                     'packages/primitives/toast/src/toast-viewport.ts',
                     'packages/primitives/popper/src/popper-arrow.ts',
                     'packages/primitives/popper/src/popper-content-wrapper.ts',
@@ -103,6 +111,7 @@ export default defineConfig({
                     'field-view.ts',
                     'progress-view.ts',
                     'separator-view.ts',
+                    'scroll-area-view.ts',
                     'settings.ts',
                     'client.ts',
                     'server.ts',
@@ -136,6 +145,12 @@ export default defineConfig({
                         const document = await readFile(resolve(output, 'browser/index.html'), 'utf8');
                         const { renderAudit } = await import(pathToFileURL(resolve(output, 'server/server.mjs')).href);
                         response.setHeader('Content-Type', 'text/html; charset=utf-8');
+                        if (url.searchParams.get('case')?.startsWith('eager-scroll-area')) {
+                            response.setHeader(
+                                'Content-Security-Policy',
+                                "style-src 'nonce-scroll-area-audit'; style-src-attr 'unsafe-inline'"
+                            );
+                        }
                         response.end(await renderAudit(document, url.href));
                     } catch (error) {
                         next(error);

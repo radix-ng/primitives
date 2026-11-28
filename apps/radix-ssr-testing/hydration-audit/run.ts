@@ -46,12 +46,40 @@ async function snapshot(page: Page) {
         const rangeKind = document.querySelector('audit-meter-view') ? 'meter' : 'progress';
         const rangeAttribute = 'data-' + rangeKind + '-node';
         const rangeRoot = document.querySelector('[' + rangeAttribute + '="root"]');
+        const scrollAudit = document.querySelector('audit-scroll-area-view');
+        const viewport = scrollAudit?.querySelector<HTMLElement>('[data-audit-scroll="overflow-viewport"]');
+        const styles = [...document.head.querySelectorAll<HTMLStyleElement>('style[data-rdx-scroll-area]')];
         return {
             ready: window.portalHydrationAudit?.ready ?? false,
             stable: window.portalHydrationAudit?.stable,
             errors: window.portalHydrationAudit?.errors ?? [],
             constructed: window.portalHydrationAudit?.constructed ?? [],
             duplicateIds: ids.filter((id, index) => ids.indexOf(id) !== index),
+            scrollArea:
+                scrollAudit && viewport
+                    ? {
+                          nodes: Object.fromEntries(
+                              [...scrollAudit.querySelectorAll<HTMLElement>('[data-audit-scroll]')].map((node) => [
+                                  node.dataset.auditScroll!,
+                                  {
+                                      rendered:
+                                          node.getClientRects().length !== 0 &&
+                                          getComputedStyle(node).visibility === 'visible',
+                                      reused:
+                                          window.auditServerNodes?.['scroll-area:' + node.dataset.auditScroll] === node
+                                  }
+                              ])
+                          ),
+                          styles: styles.map((style) => style.nonce),
+                          scrollbarWidth: getComputedStyle(viewport).getPropertyValue('scrollbar-width'),
+                          focus: active === viewport,
+                          tabIndex: viewport.tabIndex,
+                          fitTabIndex: scrollAudit.querySelector<HTMLElement>('[data-audit-scroll="fit-viewport"]')
+                              ?.tabIndex,
+                          position: [viewport.scrollLeft, viewport.scrollTop],
+                          overflow: ['x', 'y'].map((axis) => viewport.hasAttribute('data-has-overflow-' + axis))
+                      }
+                    : undefined,
             toast: toastPage
                 ? {
                       nodes: Object.fromEntries(
@@ -607,6 +635,58 @@ async function checkTooltipHydration(
         closed.tooltip.description === null &&
         closed.tooltip.triggerOpen === false &&
         closed.tooltip.triggerReused;
+}
+
+async function checkScrollAreaHydration(
+    page: Page,
+    observation: Observation,
+    record: (label: string) => Promise<Snapshot>,
+    release: () => void,
+    disableStyles: boolean
+) {
+    const { checks } = observation;
+    await page.evaluate(() => {
+        for (const node of document.querySelectorAll<HTMLElement>('[data-audit-scroll]')) {
+            window.auditServerNodes!['scroll-area:' + node.dataset.auditScroll] = node;
+        }
+    });
+    const viewport = page.locator('[data-audit-scroll="overflow-viewport"]');
+    await viewport.focus();
+    await viewport.evaluate((node) => node.scrollTo(60, 80));
+    const server = (await record('native scroll before client modules load')).scrollArea;
+    const cssMatches = (state: Snapshot['scrollArea']) =>
+        disableStyles
+            ? state?.styles.length === 0
+            : state?.styles.join() === 'scroll-area-audit' && state.scrollbarWidth === 'none';
+    checks.stylesBeforeBootstrap = cssMatches(server);
+    checks.serverFirstPaint =
+        !!server &&
+        server.tabIndex === -1 &&
+        server.fitTabIndex === -1 &&
+        server.nodes['overflow-content'].rendered &&
+        !server.nodes['overflow-vertical'].rendered &&
+        !server.nodes['overflow-corner'].rendered &&
+        server.nodes['fit-vertical'].rendered &&
+        !server.nodes['fit-thumb'].rendered;
+    checks.serverNativeScroll = server?.focus === true && server.position.join() === '60,80';
+
+    release();
+    await page.waitForFunction(() => window.portalHydrationAudit?.ready, undefined, { timeout: 5000 });
+    await page.locator('[data-audit-scroll="overflow-corner"]').waitFor({ state: 'visible' });
+    const hydrated = (await record('hydration measures the same viewport and tracks')).scrollArea;
+    checks.stylesAfterBootstrap = cssMatches(hydrated);
+    checks.claimedScrollAreaNodes = !!hydrated && Object.values(hydrated.nodes).every((node) => node.reused);
+    checks.hydratedOverflow =
+        !!hydrated &&
+        hydrated.overflow.every(Boolean) &&
+        hydrated.nodes['overflow-vertical'].rendered &&
+        hydrated.nodes['overflow-horizontal'].rendered &&
+        hydrated.nodes['overflow-corner'].rendered &&
+        hydrated.nodes['fit-vertical'].rendered &&
+        !hydrated.nodes['fit-horizontal'].rendered &&
+        hydrated.tabIndex === 0 &&
+        hydrated.fitTabIndex === -1;
+    checks.preservedFocusAndScroll = hydrated?.focus === true && hydrated.position.join() === '60,80';
 }
 
 async function checkSeparatorHydration(
@@ -1595,6 +1675,11 @@ try {
                 .catch(() => observation.errors.push(`Timed out hydrating ${target}`));
         };
         try {
+            if (name === 'eager-scroll-area-no-style') {
+                const enabled = await page.request.get(`${baseURL}/?case=eager-scroll-area`);
+                observation.checks.previousRequestEmittedStyles =
+                    enabled.ok() && (await enabled.text()).includes('<style data-rdx-scroll-area');
+            }
             // Warm a long-lived SSR process before the browser uses a fresh application injector.
             const warmup = await page.request.get(`${baseURL}/?case=${name}`);
             if (!warmup.ok()) throw new Error(await warmup.text());
@@ -1636,6 +1721,16 @@ try {
             }
             if (settings.kind === 'progress' || settings.kind === 'meter') {
                 await checkRangeHydration(page, settings.kind, observation, record, release);
+                continue;
+            }
+            if (settings.kind === 'scroll-area') {
+                await checkScrollAreaHydration(
+                    page,
+                    observation,
+                    record,
+                    release,
+                    name === 'eager-scroll-area-no-style'
+                );
                 continue;
             }
             if (settings.kind === 'separator') {

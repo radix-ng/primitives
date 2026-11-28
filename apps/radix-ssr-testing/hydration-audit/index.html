@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <title>Portal and defer hydration audit</title>
         <link rel="icon" href="data:," />
-        <style>
+        <style nonce="scroll-area-audit">
             .audit-accordion-panel {
                 animation: accordion-audit-enter 400ms linear;
             }
@@ -58,6 +58,23 @@
             [data-toast-node='arrow'] {
                 width: 8px;
                 height: 8px;
+            }
+            .audit-scroll-frame {
+                width: 140px;
+            }
+            .audit-scroll-viewport {
+                width: 100%;
+                height: 100px;
+            }
+            .audit-scroll-large {
+                width: 420px;
+                height: 400px;
+            }
+            .audit-scroll-y {
+                width: 12px;
+            }
+            .audit-scroll-x {
+                height: 12px;
             }
         </style>
     </head>

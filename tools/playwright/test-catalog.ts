@@ -2,6 +2,7 @@ const names = [
     'storybook-styles',
     'presence-waapi',
     'tabs',
+    'scroll-area',
     'accordion',
     'composite',
     'floating-consumers',

@@ -31961,10 +31961,10 @@ Exposes the shared overflow attributes above.
 The actual scrollable container (`overflow: scroll` with the native scrollbar hidden). Wrap your
 `Content` in it. Reads everything from context — no inputs.
 
-The viewport injects a small stylesheet to hide native scrollbars in browsers that cannot express
-that rule inline. If your app provides Angular's `CSP_NONCE` token, that nonce is applied to the
-style element. Set `disableStyleElements` on `Root` when you want to ship the scrollbar-hiding CSS
-yourself.
+The Viewport adds a shared stylesheet to the document head to hide native scrollbars, including
+in server-rendered HTML. Hydration reuses the stylesheet. It takes its nonce from Angular's
+`CSP_NONCE`. To provide your own scrollbar-hiding CSS, set `disableStyleElements` on every
+Scroll Area Root in the document. Overflow and tab order are measured in the browser.
 
 Exposes the shared overflow attributes and `tabindex` (`0` while it overflows, `-1` otherwise).
 The Viewport has no default ARIA role. Supply a role and accessible name when the Viewport
@@ -31980,6 +31980,12 @@ serves a named region or another widget such as a tab list.
 | ------------------------------------------------------------------- | ------------------------------------------ |
 | `--scroll-area-overflow-x-start` / `-x-end` / `-y-start` / `-y-end` | Distance of hidden content past each edge. |
 
+Apply masks directly to the Viewport. On browsers that support registering non-inheriting CSS
+properties, the overflow distances start at `0px` on descendants. A direct child can opt in
+with a declaration such as `--scroll-area-overflow-y-end: inherit`. For deeper descendants,
+set an inheriting alias on the Viewport, for example `--fade-distance: var(--scroll-area-overflow-y-end)`.
+WebKit retains normal inheritance for these properties.
+
 ### Content
 
 A wrapper around the scrollable content that observes size changes to keep the thumb in sync. Reads
@@ -31989,7 +31995,8 @@ everything from context — no inputs. Exposes the shared overflow attributes.
 
 A vertical or horizontal scrollbar track. Hosts the `Thumb` and defaults to
 `aria-hidden="true"`. Pressing the track or thumb preserves focus. A drag suspends CSS scroll
-snap on the Viewport until it ends.
+snap on the Viewport until it ends. The track and its children stay in the DOM and are hidden
+when the axis fits. Set `keepMounted` to keep the track visible even when the axis fits.
 
 Exposes the shared overflow attributes and these additional hooks:
 
@@ -32021,8 +32028,8 @@ and shrinks against the active edge.
 
 ### Corner
 
-A small box at the intersection of the two scrollbars; sized automatically and hidden when either
-scrollbar is hidden. Defaults to `aria-hidden="true"` and reads state from context.
+A small box at the intersection of the two scrollbars. The element stays in the DOM and is hidden
+unless content overflows on both axes. Defaults to `aria-hidden="true"` and reads state from context.
 
 ---
 

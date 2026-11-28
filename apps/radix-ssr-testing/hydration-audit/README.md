@@ -104,6 +104,16 @@ distinguishes an omitted orientation from explicit `undefined`, and that clearin
 node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-separator
 ```
 
+The `eager-scroll-area` and `eager-scroll-area-no-style` cases hold the client bundle and check
+the first paint of fitting and overflowing areas under a nonce-only policy for style elements.
+They check head stylesheet deduplication, the `disableStyleElements` opt-out, track and corner
+visibility, server node reuse, and preservation of native scroll offsets and focus.
+
+```sh
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-scroll-area
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --skip-build --case=eager-scroll-area-no-style
+```
+
 The `eager-slider` case blocks the Angular bundle while checking `edge` geometry for horizontal,
 vertical and RTL range sliders. It includes bordered Controls with asymmetric padding and narrower
 Tracks. It checks that `edge-client-only` first becomes visible after Angular measures it. After

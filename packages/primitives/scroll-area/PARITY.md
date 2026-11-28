@@ -32,18 +32,32 @@ removed. An unrelated track press cannot reposition an active drag. These cases 
 browser coverage. The Storybook smoke tests cover Viewport and Tabs composition, including
 the tab list role and arrow navigation.
 
+## Resize, CSS and server rendering
+
+- The resize comparison checks `keepMounted`, track and Corner visibility, tab order and the
+  native scroll position. On the axis that stops overflowing the browser clamps the offset. The
+  other axis keeps its position. Angular keeps consumer-declared Scrollbar and Corner hosts
+  hidden in the DOM. The pin omits them by default. These are the two reviewed DOM differences.
+- Chromium and Firefox use registered non-inheriting overflow distances. WebKit keeps ordinary
+  inheritance, as in the pin. The paired suite checks Viewport values, the direct-child
+  `inherit` override and an inheriting alias. Storybook checks the vertical fade and the mask
+  on a composed Tabs list.
+- Angular emits one scrollbar-hiding style element in the document head on the server. The
+  [hydration audit](../../../apps/radix-ssr-testing/hydration-audit/README.md) verifies first paint under CSP,
+  the opt-out, fitting and overflowing cases, and preservation of DOM nodes, focus and native
+  scroll offsets after hydration. The pin emits its stylesheet during Root rendering. The
+  hydration audit runs the Angular fixtures.
+
 ## Open work
 
-| Priority | Area                  | Follow-up                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P2       | SSR and DOM lifetime  | Compare first paint and hydration with and without overflow. Angular injects the default scrollbar-hiding stylesheet in the browser and preserves hidden tracks and Corner through `display:none`. Base UI includes the stylesheet in Root's render and omits hidden parts by default. Verify CSP, `keepMounted`, live content and viewport resize, and preserved scroll position before deciding the Angular contract. |
-| P2       | Overflow distance CSS | Base UI registers these variables as non-inheriting outside WebKit. Angular custom properties inherit. Check descendant masks and composed consumers before changing inheritance.                                                                                                                                                                                                                                       |
-| P3       | Real input            | Verify multi-touch, momentum capture and native rubber-band overscroll on physical devices. Browser fixtures use synthetic secondary pointer and overscroll inputs.                                                                                                                                                                                                                                                     |
+- Verify multi-touch, momentum capture and native rubber-band overscroll on physical devices.
+  The paired fixtures supply synthetic secondary pointer events and out-of-range offsets.
+- Extend hydration coverage to streamed and deferred views and resize before hydration.
 
 ## Verification
 
 - [Paired Playwright suite](../../../apps/parity-testing/primitives/scroll-area/README.md) covers
-  eight cases against the pin and one Angular-only regression in Chromium, Firefox and WebKit.
+  ten cases against the pin and one Angular-only regression in Chromium, Firefox and WebKit.
 - [Vitest](__tests__/scroll-area-root.spec.ts) covers host attributes, touch-modality scroll,
   programmatic scroll and CSP. [Storybook behavior tests](../../../apps/visual-regression/tests/scroll-area.behavior.spec.ts)
   exercise layout and Tabs composition in Chromium.

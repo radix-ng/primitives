@@ -153,7 +153,8 @@ export function selectChecks(input: {
         'label',
         'field',
         'progress',
-        'meter'
+        'meter',
+        'scroll-area'
     ].some((family) => affected.has(family));
     // Public Agents reference fixtures cover these four families (tsconfig.agents.json).
     docs ||= ['field', 'select', 'menu', 'tabs'].some((family) => affected.has(family));

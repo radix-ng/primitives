@@ -67,6 +67,7 @@ import { LazyPortalView } from './lazy-view';
 import { MeterAuditView } from './meter-view';
 import { ProgressAuditView } from './progress-view';
 import { RadioAuditView } from './radio-view';
+import { ScrollAreaAuditView } from './scroll-area-view';
 import { SeparatorAuditView } from './separator-view';
 import { AuditProbe, Settings } from './settings';
 import { SliderAuditView } from './slider-view';
@@ -174,6 +175,7 @@ export class HydrationProbe {
         ProgressAuditView,
         MeterAuditView,
         SeparatorAuditView,
+        ScrollAreaAuditView,
         SliderAuditView,
         TooltipAuditView,
         ToastPage,
@@ -203,6 +205,9 @@ export class HydrationProbe {
             }
             @case ('separator') {
                 <audit-separator-view />
+            }
+            @case ('scroll-area') {
+                <audit-scroll-area-view [disableStyles]="state.settings.name === 'eager-scroll-area-no-style'" />
             }
             @case ('slider') {
                 <audit-slider-view />

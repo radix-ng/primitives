@@ -29,7 +29,11 @@ class ScrollAreaDriver {
 
     async goto(name: string) {
         await this.page.goto('/' + this.framework + '.html?case=' + name);
-        await expect(this.verticalThumb).toBeVisible();
+        if (name === 'resize') {
+            await expect(this.page.getByTestId('horizontal-thumb')).toBeVisible();
+        } else {
+            await expect(this.verticalThumb).toBeVisible();
+        }
         this.metadata = await this.page.evaluate(() => window.scrollAreaReference);
     }
 
@@ -288,6 +292,109 @@ const scenarios: { name: string; run(driver: ScrollAreaDriver): Promise<void> }[
                     pageScrolled: (await pagePosition()) > 0
                 }),
                 { reachedLimit: true, pageScrolled: true }
+            );
+        }
+    },
+    {
+        name: 'resize',
+        async run(driver) {
+            const { page, viewport, verticalTrack } = driver;
+            const horizontalTrack = page.getByTestId('horizontal-track');
+            const corner = page.getByTestId('corner');
+            const keptTrack = await horizontalTrack.elementHandle();
+            const size = page.getByRole('button', { name: 'Toggle content size' });
+            const width = page.getByRole('button', { name: 'Toggle viewport width' });
+            const state = async () => ({
+                ...(await viewport.evaluate((node) => ({
+                    x: node.hasAttribute('data-has-overflow-x'),
+                    y: node.hasAttribute('data-has-overflow-y'),
+                    tabIndex: node.tabIndex,
+                    position: [node.scrollLeft, node.scrollTop]
+                }))),
+                vertical: await verticalTrack.isVisible(),
+                horizontal: await horizontalTrack.isVisible(),
+                corner: await corner.isVisible()
+            });
+            const fits = {
+                x: false,
+                y: false,
+                tabIndex: -1,
+                position: [0, 0],
+                vertical: false,
+                horizontal: true,
+                corner: false
+            };
+            await driver.check(
+                'fitting content hides unused tracks and removes the viewport from tab order',
+                state,
+                fits
+            );
+            driver.checkpoints.push({
+                name: 'DOM lifetime while content fits',
+                state: { verticalTrack: (await verticalTrack.count()) > 0, corner: (await corner.count()) > 0 }
+            });
+
+            await size.click();
+            const overflowing = {
+                x: true,
+                y: true,
+                tabIndex: 0,
+                position: [0, 0],
+                vertical: true,
+                horizontal: true,
+                corner: true
+            };
+            await driver.check('resized content gains tracks, corner and tab stop', state, overflowing);
+
+            await viewport.evaluate((node) => node.scrollTo(90, 120));
+            await driver.check('native scrolling sets both offsets', state, { ...overflowing, position: [90, 120] });
+            await width.click();
+            await driver.check('wider viewport preserves vertical scroll and clamps the fitting axis', state, {
+                ...overflowing,
+                x: false,
+                position: [0, 120],
+                corner: false
+            });
+
+            await size.click();
+            await driver.check('smaller content returns to its fitting state', state, fits);
+            await driver.check(
+                'keepMounted preserves the original track',
+                () => horizontalTrack.evaluate((node, original) => node === original, keptTrack),
+                true
+            );
+        }
+    },
+    {
+        name: 'overflow-css',
+        async run(driver) {
+            const { page, viewport } = driver;
+            const start = '--scroll-area-overflow-y-start';
+            const distance = (testId: string, name: string) =>
+                page
+                    .getByTestId(testId)
+                    .evaluate((node, name) => getComputedStyle(node).getPropertyValue(name).trim(), name);
+            await viewport.evaluate((node) => node.scrollTo(90, 120));
+            await driver.check(
+                'overflow values belong to the viewport and explicit inheritance works',
+                async () => ({
+                    distances: await viewport.evaluate((node) =>
+                        ['x-start', 'x-end', 'y-start', 'y-end'].map((edge) =>
+                            getComputedStyle(node)
+                                .getPropertyValue('--scroll-area-overflow-' + edge)
+                                .trim()
+                        )
+                    ),
+                    explicit: await distance('explicit-distance', start),
+                    alias: await distance('default-distance', '--audit-overflow'),
+                    descendant: await distance('default-distance', start)
+                }),
+                {
+                    distances: ['90px', '510px', '120px', '520px'],
+                    explicit: '120px',
+                    alias: '120px',
+                    descendant: page.context().browser()?.browserType().name() === 'webkit' ? '120px' : '0px'
+                }
             );
         }
     },

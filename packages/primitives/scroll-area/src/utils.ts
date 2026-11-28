@@ -1,5 +1,5 @@
-import { clamp } from '@radix-ng/primitives/core';
-import { SCROLL_EDGE_TOLERANCE_PX } from './constants';
+import { clamp, rdxPlatform } from '@radix-ng/primitives/core';
+import { OVERFLOW_DISTANCE_PROPERTIES, SCROLL_EDGE_TOLERANCE_PX } from './constants';
 
 /**
  * Returns the combined start/end `margin` or `padding` of an element along an axis,
@@ -66,8 +66,30 @@ export function injectScrollbarHideStyles(document: Document, nonce?: string | n
     const style = document.createElement('style');
     style.setAttribute('data-rdx-scroll-area', '');
     if (nonce) {
-        style.nonce = nonce;
+        style.setAttribute('nonce', nonce);
     }
     style.textContent = `[rdxScrollAreaViewport]{scrollbar-width:none;-ms-overflow-style:none}[rdxScrollAreaViewport]::-webkit-scrollbar{display:none}`;
     document.head.appendChild(style);
+}
+
+const registeredOverflowProperties = new WeakSet<Document>();
+
+export function registerOverflowDistanceProperties(document: Document): void {
+    const css = document.defaultView?.CSS;
+    // WebKit does not reliably resolve explicit inheritance for non-inheriting properties.
+    if (rdxPlatform.engine.webkit || !css?.registerProperty || registeredOverflowProperties.has(document)) {
+        return;
+    }
+
+    for (const name of Object.values(OVERFLOW_DISTANCE_PROPERTIES)) {
+        try {
+            css.registerProperty({ name, syntax: '<length>', initialValue: '0px', inherits: false });
+        } catch (error) {
+            // The application or another library instance may already have registered the name.
+            if ((error as DOMException).name !== 'InvalidModificationError') {
+                throw error;
+            }
+        }
+    }
+    registeredOverflowProperties.add(document);
 }

@@ -73,4 +73,22 @@ test.describe('Scroll Area behavior', () => {
         await expect(list.getByRole('tab', { name: 'Activity' })).toBeFocused();
         expect(errors).toEqual([]);
     });
+
+    for (const [story, axis] of [
+        ['gradient-fade', 'y'],
+        ['combining-with-tabs', 'x']
+    ] as const) {
+        test(`the ${story} mask follows the viewport's scroll distance`, async ({ page }) => {
+            const errors = await gotoStory(page, `primitives-scroll-area--${story}`);
+            const scrollViewport = page.locator(viewport);
+            const mask = () => scrollViewport.evaluate((node) => getComputedStyle(node).maskImage);
+            await expect.poll(mask).toMatch(/^linear-gradient/);
+            const before = await mask();
+            await scrollViewport.evaluate((node, axis) => {
+                node.scrollTo(axis === 'x' ? 80 : 0, axis === 'y' ? 80 : 0);
+            }, axis);
+            await expect.poll(mask).not.toBe(before);
+            expect(errors).toEqual([]);
+        });
+    }
 });

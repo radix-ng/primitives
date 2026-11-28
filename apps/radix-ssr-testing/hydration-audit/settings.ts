@@ -6,6 +6,8 @@ export const cases = {
     'eager-progress': { kind: 'progress', placement: 'eager' },
     'eager-meter': { kind: 'meter', placement: 'eager' },
     'eager-separator': { kind: 'separator', placement: 'eager' },
+    'eager-scroll-area': { kind: 'scroll-area', placement: 'eager' },
+    'eager-scroll-area-no-style': { kind: 'scroll-area', placement: 'eager' },
     'eager-slider': { kind: 'slider', placement: 'eager' },
     'eager-tooltip': { kind: 'tooltip', placement: 'eager' },
     'detached-tooltip': { kind: 'tooltip', placement: 'eager' },
@@ -73,6 +75,7 @@ export interface Settings {
         | 'meter'
         | 'separator'
         | 'slider'
+        | 'scroll-area'
         | 'tooltip'
         | 'toast'
         | 'anchored-toast'
