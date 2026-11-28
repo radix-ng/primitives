@@ -1,0 +1,54 @@
+.frame {
+    width: 200px;
+}
+
+.viewport {
+    width: 100%;
+    height: 160px;
+}
+
+.snap .viewport {
+    scroll-snap-type: y mandatory;
+}
+
+.item {
+    height: 160px;
+    scroll-snap-align: start;
+}
+
+.both-axes .item {
+    width: 800px;
+}
+
+.track,
+.corner {
+    background: #ddd;
+}
+
+.track[data-orientation='vertical'] {
+    width: 12px;
+}
+
+.track[data-orientation='horizontal'] {
+    height: 12px;
+}
+
+.short-track .track[data-orientation='vertical'] {
+    height: 10px;
+}
+
+.thumb {
+    background: #555;
+}
+
+.track[data-orientation='vertical'] .thumb {
+    width: 100%;
+}
+
+.track[data-orientation='horizontal'] .thumb {
+    height: 100%;
+}
+
+.wheel-case {
+    min-height: 180vh;
+}

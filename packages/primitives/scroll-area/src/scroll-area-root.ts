@@ -24,6 +24,18 @@ export type MutableRef<T> = { current: T | null };
 
 export type OverflowEdgeThreshold = number | Partial<{ xStart: number; xEnd: number; yStart: number; yEnd: number }>;
 
+interface ScrollbarDrag {
+    pointerId: number;
+    vertical: boolean;
+    track: HTMLElement;
+    thumb: HTMLElement;
+    viewport: HTMLElement;
+    startPointer: number;
+    startScroll: number;
+    snapType: string;
+    snapPriority: string;
+}
+
 const DEFAULT_SIZE: Size = { width: 0, height: 0 };
 const DEFAULT_OVERFLOW_EDGES: OverflowEdges = { xStart: false, xEnd: false, yStart: false, yEnd: false };
 const DEFAULT_HIDDEN_STATE: HiddenState = { x: true, y: true, corner: true };
@@ -66,9 +78,10 @@ export interface ScrollAreaRootContext {
 
     // Pointer/scroll handlers shared with the scrollbar and thumb
     handleScroll(position: Coords): void;
-    handlePointerDown(event: PointerEvent): void;
+    handlePointerDown(event: PointerEvent, jumpToPointer?: boolean): void;
     handlePointerMove(event: PointerEvent): void;
     handlePointerUp(event: PointerEvent): void;
+    cancelDrag(element: HTMLElement): void;
 }
 
 export const [injectScrollAreaRootContext, provideScrollAreaRootContext] = createContext<ScrollAreaRootContext>(
@@ -108,9 +121,10 @@ const rootContext = (): ScrollAreaRootContext => {
         setHiddenState: (v) => root.setHiddenState(v),
         setOverflowEdges: (v) => root.setOverflowEdges(v),
         handleScroll: (p) => root.handleScroll(p),
-        handlePointerDown: (e) => root.handlePointerDown(e),
+        handlePointerDown: (event, jumpToPointer) => root.handlePointerDown(event, jumpToPointer),
         handlePointerMove: (e) => root.handlePointerMove(e),
-        handlePointerUp: (e) => root.handlePointerUp(e)
+        handlePointerUp: (e) => root.handlePointerUp(e),
+        cancelDrag: (element) => root.cancelDrag(element)
     };
 };
 
@@ -178,13 +192,7 @@ export class RdxScrollAreaRoot {
     readonly thumbXRef: MutableRef<HTMLElement> = { current: null };
     readonly cornerRef: MutableRef<HTMLElement> = { current: null };
 
-    // Imperative drag state (deliberately non-reactive).
-    private thumbDragging = false;
-    private startY = 0;
-    private startX = 0;
-    private startScrollTop = 0;
-    private startScrollLeft = 0;
-    private currentOrientation: 'vertical' | 'horizontal' = 'vertical';
+    private drag: ScrollbarDrag | undefined;
     private scrollPosition: Coords = { x: 0, y: 0 };
 
     private scrollYTimer: ReturnType<typeof setTimeout> | undefined;
@@ -192,6 +200,7 @@ export class RdxScrollAreaRoot {
 
     constructor() {
         this.destroyRef.onDestroy(() => {
+            this.endDrag();
             clearTimeout(this.scrollYTimer);
             clearTimeout(this.scrollXTimer);
         });
@@ -244,112 +253,139 @@ export class RdxScrollAreaRoot {
         this.scrollPosition = scrollPosition;
 
         if (offsetY !== 0) {
-            this.scrollingY.set(true);
-            clearTimeout(this.scrollYTimer);
-            this.scrollYTimer = setTimeout(() => this.scrollingY.set(false), SCROLL_TIMEOUT);
+            this.startScrolling(true);
         }
-
         if (offsetX !== 0) {
-            this.scrollingX.set(true);
-            clearTimeout(this.scrollXTimer);
-            this.scrollXTimer = setTimeout(() => this.scrollingX.set(false), SCROLL_TIMEOUT);
+            this.startScrolling(false);
         }
     }
 
-    handlePointerDown(event: PointerEvent): void {
-        if (event.button !== 0) {
+    handlePointerDown(event: PointerEvent, jumpToPointer = false): void {
+        if (event.button !== 0 || this.drag?.thumb.hasPointerCapture(this.drag.pointerId)) {
             return;
         }
 
-        this.thumbDragging = true;
-        this.startY = event.clientY;
-        this.startX = event.clientX;
-        this.currentOrientation =
-            ((event.currentTarget as Element | null)?.getAttribute('data-orientation') as 'vertical' | 'horizontal') ??
-            'vertical';
+        // An earlier pointer may have lost capture without delivering a release.
+        this.endDrag();
 
+        const vertical = (event.currentTarget as Element).getAttribute('data-orientation') !== 'horizontal';
+        const thumb = vertical ? this.thumbYRef.current : this.thumbXRef.current;
+        const track = vertical ? this.scrollbarYRef.current : this.scrollbarXRef.current;
         const viewport = this.viewportRef.current;
-        if (viewport) {
-            this.startScrollTop = viewport.scrollTop;
-            this.startScrollLeft = viewport.scrollLeft;
+        if (!thumb || !track || !viewport) {
+            return;
         }
-        if (this.thumbYRef.current && this.currentOrientation === 'vertical') {
-            this.thumbYRef.current.setPointerCapture(event.pointerId);
+
+        const geometry = jumpToPointer ? getTrackGeometry(track, thumb, vertical) : undefined;
+        if (geometry && geometry.travel <= 0) {
+            return;
         }
-        if (this.thumbXRef.current && this.currentOrientation === 'horizontal') {
-            this.thumbXRef.current.setPointerCapture(event.pointerId);
+
+        const startPointer = vertical ? event.clientY : event.clientX;
+        const snapType = viewport.style.getPropertyValue('scroll-snap-type');
+        const snapPriority = viewport.style.getPropertyPriority('scroll-snap-type');
+        thumb.setPointerCapture(event.pointerId);
+        viewport.style.setProperty('scroll-snap-type', 'none', 'important');
+
+        if (geometry) {
+            const rect = track.getBoundingClientRect();
+            const start = vertical ? rect.top : rect.left;
+            const clickOffset = startPointer - start - geometry.thumbSize / 2 - geometry.padding + geometry.margin / 2;
+            const ratio = clickOffset / geometry.travel;
+            if (vertical) {
+                viewport.scrollTop = ratio * (viewport.scrollHeight - viewport.clientHeight);
+            } else {
+                const scrollRange = viewport.scrollWidth - viewport.clientWidth;
+                viewport.scrollLeft = (this.direction() === 'rtl' ? ratio - 1 : ratio) * scrollRange;
+            }
+            this.handleScroll({ x: viewport.scrollLeft, y: viewport.scrollTop });
         }
+
+        this.drag = {
+            pointerId: event.pointerId,
+            vertical,
+            thumb,
+            track,
+            viewport,
+            startPointer,
+            startScroll: vertical ? viewport.scrollTop : viewport.scrollLeft,
+            snapType,
+            snapPriority
+        };
     }
 
     handlePointerMove(event: PointerEvent): void {
-        if (!this.thumbDragging) {
+        const drag = this.drag;
+        if (!drag || drag.pointerId !== event.pointerId) {
             return;
         }
 
-        const deltaY = event.clientY - this.startY;
-        const deltaX = event.clientX - this.startX;
-
-        const viewport = this.viewportRef.current;
-        if (!viewport) {
+        // A lost release must not turn the next move into a drag.
+        if ((event.buttons & 1) === 0) {
+            this.endDrag();
             return;
         }
 
-        const scrollableContentHeight = viewport.scrollHeight;
-        const viewportHeight = viewport.clientHeight;
-        const scrollableContentWidth = viewport.scrollWidth;
-        const viewportWidth = viewport.clientWidth;
+        const { vertical, track, thumb, viewport } = drag;
+        const { travel } = getTrackGeometry(track, thumb, vertical);
+        if (travel > 0) {
+            const pointer = vertical ? event.clientY : event.clientX;
+            const ratio = (pointer - drag.startPointer) / travel;
+            if (vertical) {
+                viewport.scrollTop = drag.startScroll + ratio * (viewport.scrollHeight - viewport.clientHeight);
+            } else {
+                viewport.scrollLeft = drag.startScroll + ratio * (viewport.scrollWidth - viewport.clientWidth);
+            }
+        }
 
-        if (this.thumbYRef.current && this.scrollbarYRef.current && this.currentOrientation === 'vertical') {
-            const scrollbarYOffset = getOffset(this.scrollbarYRef.current, 'padding', 'y');
-            const thumbYOffset = getOffset(this.thumbYRef.current, 'margin', 'y');
-            const thumbHeight = this.thumbYRef.current.offsetHeight;
-            const maxThumbOffsetY =
-                this.scrollbarYRef.current.offsetHeight - thumbHeight - scrollbarYOffset - thumbYOffset;
-            const scrollRatioY = deltaY / maxThumbOffsetY;
+        event.preventDefault();
+        this.startScrolling(vertical);
+    }
 
-            viewport.scrollTop = this.startScrollTop + scrollRatioY * (scrollableContentHeight - viewportHeight);
-            event.preventDefault();
+    handlePointerUp(event: PointerEvent): void {
+        if (this.drag?.pointerId === event.pointerId) {
+            this.endDrag();
+        }
+    }
 
+    cancelDrag(element: HTMLElement): void {
+        const drag = this.drag;
+        if (drag && (element === drag.thumb || element === drag.track || element === drag.viewport)) {
+            this.endDrag();
+        }
+    }
+
+    private startScrolling(vertical: boolean): void {
+        if (vertical) {
             this.scrollingY.set(true);
             clearTimeout(this.scrollYTimer);
             this.scrollYTimer = setTimeout(() => this.scrollingY.set(false), SCROLL_TIMEOUT);
-        }
-
-        if (this.thumbXRef.current && this.scrollbarXRef.current && this.currentOrientation === 'horizontal') {
-            const scrollbarXOffset = getOffset(this.scrollbarXRef.current, 'padding', 'x');
-            const thumbXOffset = getOffset(this.thumbXRef.current, 'margin', 'x');
-            const thumbWidth = this.thumbXRef.current.offsetWidth;
-            const maxThumbOffsetX =
-                this.scrollbarXRef.current.offsetWidth - thumbWidth - scrollbarXOffset - thumbXOffset;
-            const scrollRatioX = deltaX / maxThumbOffsetX;
-
-            viewport.scrollLeft = this.startScrollLeft + scrollRatioX * (scrollableContentWidth - viewportWidth);
-            event.preventDefault();
-
+        } else {
             this.scrollingX.set(true);
             clearTimeout(this.scrollXTimer);
             this.scrollXTimer = setTimeout(() => this.scrollingX.set(false), SCROLL_TIMEOUT);
         }
     }
 
-    handlePointerUp(event: PointerEvent): void {
-        this.thumbDragging = false;
-
-        // `pointercancel` releases capture implicitly, so guard against releasing a
-        // capture we no longer hold (which would throw).
-        if (
-            this.thumbYRef.current &&
-            this.currentOrientation === 'vertical' &&
-            this.thumbYRef.current.hasPointerCapture(event.pointerId)
-        ) {
-            this.thumbYRef.current.releasePointerCapture(event.pointerId);
+    private endDrag(): void {
+        const drag = this.drag;
+        if (!drag) {
+            return;
         }
-        if (
-            this.thumbXRef.current &&
-            this.currentOrientation === 'horizontal' &&
-            this.thumbXRef.current.hasPointerCapture(event.pointerId)
-        ) {
-            this.thumbXRef.current.releasePointerCapture(event.pointerId);
+
+        this.drag = undefined;
+        drag.viewport.style.setProperty('scroll-snap-type', drag.snapType, drag.snapPriority);
+
+        if (drag.vertical) {
+            clearTimeout(this.scrollYTimer);
+            this.scrollingY.set(false);
+        } else {
+            clearTimeout(this.scrollXTimer);
+            this.scrollingX.set(false);
+        }
+
+        if (drag.thumb.hasPointerCapture(drag.pointerId)) {
+            drag.thumb.releasePointerCapture(drag.pointerId);
         }
     }
 
@@ -366,6 +402,15 @@ export class RdxScrollAreaRoot {
             this.hovering.set(!!root && !!target && root.contains(target));
         }
     }
+}
+
+function getTrackGeometry(track: HTMLElement, thumb: HTMLElement, vertical: boolean) {
+    const axis = vertical ? 'y' : 'x';
+    const padding = getOffset(track, 'padding', axis);
+    const margin = getOffset(thumb, 'margin', axis);
+    const thumbSize = vertical ? thumb.offsetHeight : thumb.offsetWidth;
+    const trackSize = vertical ? track.offsetHeight : track.offsetWidth;
+    return { padding, margin, thumbSize, travel: trackSize - thumbSize - padding - margin };
 }
 
 function normalizeOverflowEdgeThreshold(threshold: OverflowEdgeThreshold | undefined): {

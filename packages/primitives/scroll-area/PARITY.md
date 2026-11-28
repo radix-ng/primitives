@@ -1,84 +1,49 @@
 # Scroll Area — parity matrix
 
-Initial inventory: 2026-11-17. Reference pin: **Base UI 1.9.0**,
-`cf696d6f6e08c699c5bda24d5a033430909f2285` ([reference manifest](../../../apps/parity-testing/reference.json)).
+The 2026-11-28 audit compares Radix NG with **Base UI 1.9.0** at
+`cf696d6f6e08c699c5bda24d5a033430909f2285`
+([reference manifest](../../../apps/parity-testing/reference.json),
+[pinned source](https://github.com/mui/base-ui/tree/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/scroll-area)).
 
-Primary counterpart: [scroll-area](https://github.com/mui/base-ui/tree/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/scroll-area).
-Pinned exported parts/functions: `Root`, `Viewport`, `Scrollbar`, `Content`, `Thumb`, `Corner`.
+## Parts and state
 
-**Scope: initial source inventory and comparison backlog.** Exported local declarations and evidence
-locations were inventoried; complete per-handler, per-attribute and browser equivalence has not been
-established. A source observation below is not a newly passing runtime or differential result.
+Both implementations expose Root, Viewport, Content, Scrollbar, Thumb and Corner.
+The native Viewport owns `scrollTop` and `scrollLeft`. Its measurements determine the
+thumb position, overflow state and corner size. See the [entry point](index.ts).
 
-**Breaking changes are permitted; backward compatibility does not constrain the target.** Apply the
-[state ownership/defaults contract](../../../docs/engineering/state-ownership.md) per field. Inputs,
-models, outputs, defaults and part boundaries may change; do not retain compatibility mirrors or
-aliases solely for the old API. Review earlier ADR decisions explicitly when replacing them.
+Root accepts `overflowEdgeThreshold` in numeric and per-edge forms. Angular reads direction
+through DI or the `dir` input and the nonce through `CSP_NONCE`. Scrollbar accepts
+`orientation` and `keepMounted`. Both libraries expose the same names for the overflow
+flags and the size and distance CSS variables.
 
-## Public surface inventory
+## Verified behavior
 
-Source of truth: [entry barrel](index.ts). These are directly exported decorated classes, not a
-claim that inherited/host-directive APIs or every upstream prop have already been compared. Exported
-composition bases, guards and internal helpers are not thereby promoted to stable public widget parts.
+| Area                | Paired coverage                                                                                                                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pointer lifetime    | A single captured pointer owns the drag. Another pointer's thumb press, move, and cancellation have no effect. Cancelling or moving without the primary button restores the inline snap setting and releases capture. |
+| Scroll snap         | Track presses suspend snapping before the native scroll position changes. Thumb and track drags can land between snap points. Release restores snapping.                                                              |
+| Focus and semantics | Tab reaches an overflowing Viewport with no default role. The Viewport scrolls by keyboard. Pressing the Thumb or Scrollbar preserves focus. Scrollbar and Corner default to `aria-hidden`.                           |
+| Track geometry      | A track shorter than its minimum Thumb length allows neither an inverted drag nor a click-to-scroll jump. Horizontal track presses and drags move in the expected direction in RTL.                                   |
+| Wheel               | Scrolling over the track moves the Viewport, and scrolling outward at the boundary chains to the page.                                                                                                                |
+| Overscroll          | Injected out-of-range offsets shorten the vertical and RTL horizontal Thumb and keep it pinned at the affected edge. The resting size returns when the native scroll range resumes.                                   |
 
-| Angular declaration                                      | Selector / role            | Direct input/model/output declarations                 |
-| -------------------------------------------------------- | -------------------------- | ------------------------------------------------------ |
-| [`RdxScrollAreaContent`](src/scroll-area-content.ts)     | `[rdxScrollAreaContent]`   | No direct signal input/model/output declaration.       |
-| [`RdxScrollAreaCorner`](src/scroll-area-corner.ts)       | `[rdxScrollAreaCorner]`    | No direct signal input/model/output declaration.       |
-| [`RdxScrollAreaRoot`](src/scroll-area-root.ts)           | `[rdxScrollAreaRoot]`      | `dir`, `overflowEdgeThreshold`, `disableStyleElements` |
-| [`RdxScrollAreaScrollbar`](src/scroll-area-scrollbar.ts) | `[rdxScrollAreaScrollbar]` | `orientation`, `keepMounted`                           |
-| [`RdxScrollAreaThumb`](src/scroll-area-thumb.ts)         | `[rdxScrollAreaThumb]`     | No direct signal input/model/output declaration.       |
-| [`RdxScrollAreaViewport`](src/scroll-area-viewport.ts)   | `[rdxScrollAreaViewport]`  | No direct signal input/model/output declaration.       |
+Angular also restores the Viewport's inline snap value and priority when a captured Thumb is
+removed. An unrelated track press cannot reposition an active drag. These cases have local
+browser coverage. The Storybook smoke tests cover Viewport and Tabs composition, including
+the tab list role and arrow navigation.
 
-Inherited classes and composed directives may add state/API. Follow those sources when completing
-the comparison; similar part names or selector counts do not prove the same contract.
+## Open work
 
-## State ownership and defaults
+| Priority | Area                  | Follow-up                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P2       | SSR and DOM lifetime  | Compare first paint and hydration with and without overflow. Angular injects the default scrollbar-hiding stylesheet in the browser and preserves hidden tracks and Corner through `display:none`. Base UI includes the stylesheet in Root's render and omits hidden parts by default. Verify CSP, `keepMounted`, live content and viewport resize, and preserved scroll position before deciding the Angular contract. |
+| P2       | Overflow distance CSS | Base UI registers these variables as non-inheriting outside WebKit. Angular custom properties inherit. Check descendant masks and composed consumers before changing inheritance.                                                                                                                                                                                                                                       |
+| P3       | Real input            | Verify multi-touch, momentum capture and native rubber-band overscroll on physical devices. Browser fixtures use synthetic secondary pointer and overscroll inputs.                                                                                                                                                                                                                                                     |
 
-Ownership class for this entry: **Native DOM state**. The [shared contract](../../../docs/engineering/state-ownership.md)
-distinguishes controlled UI requests, editable form models, readonly configuration, native DOM state
-and derived/render state. Local writes to required form models are legitimate Angular behavior.
-For strict controlled UI state, a request must not mutate the effective value before parent acceptance.
+## Verification
 
-No direct open/value/checked/pressed model was found in the exported decorated classes.
-This is **not** a claim of statelessness: composition, services, native DOM or internal signals can
-own state. The family-specific matrix below identifies the relevant boundary.
-
-No explicit default-prefixed signal input/model was found in these local declarations. Inherited
-defaults still require inspection. Readonly input/configuration defaults are not uncontrolled state
-seeds; do not add dummy defaultValue/valueChange APIs to satisfy a template.
-
-Always include allowed `false`, `0`, `''`, `[]` and `null` cases; initial parent/CVA/Signal Forms
-writes; default changes after initialization; ignored/delayed/replaced controlled requests; cancellation
-and native/form reset. Not every case applies to readonly or infrastructure entries: mark those
-boundaries explicitly instead of converting all models to readonly inputs.
-
-## Family-specific comparison matrix
-
-“Source” identifies a local implementation fact. “Compare/verify/audit” is pending work. Priorities
-describe the target work, not a certificate or a reproduced defect count.
-
-| Area                     | Current observation / required target comparison                                                                                                   | Priority |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Native scroll ownership  | The browser owns scroll position unless an API explicitly controls it. Configuration and derived scrollbar geometry are not selected-value models. | N/A      |
-| Interaction and geometry | Compare wheel/touch/keyboard/drag, scrollbar visibility, thumb/corner sizing, horizontal/vertical/RTL and content/viewport resize.                 | P2       |
-| Native/render lifetime   | Compare scroll preservation after content updates, native event timing, pointer capture, cleanup and SSR initial visibility.                       | P2       |
-
-Also compare the actual emitted per-part attributes/CSS variables with both the pinned declaration
-files and runtime state mapping. Check native hosts, event reasons/details/default prevention,
-accessibility relationships, keyboard/RTL and cleanup where applicable. Angular framework adapters
-are permitted; changed observable behavior needs evidence or an explicitly reviewed deviation.
-
-## Evidence inventory and next checks
-
-- [Local unit files](__tests__): **1 file discovered**; not a passing-test count.
-- Named browser regression files: [scroll-area.behavior.spec.ts](../../../apps/visual-regression/tests/scroll-area.behavior.spec.ts). Scenario scope and freshness still need review; none was run by this inventory.
-- No dedicated `suite.json` was found for this entry. Check shared suites for partial consumer evidence; this page claims no new paired comparisons.
-- No conventional same-family SSR page was found; inspect shared SSR/hydration fixtures for applicable cases. No SSR/hydration result is claimed here.
-
-No runtime suite was executed for this initial matrix sweep. Complete focused state/DI units,
-native/layout browser cases and SSR/hydration checks before promoting rows; add a paired pinned
-fixture before certifying equivalent observable behavior. See the
-[verification skill](../../../.agents/skills/radix-testing/SKILL.md),
-[matrix index](../../../docs/engineering/parity-matrices.md) and
-[upstream preparation guide](../../../docs/engineering/upstream-reference.md).
+- [Paired Playwright suite](../../../apps/parity-testing/primitives/scroll-area/README.md) covers
+  eight cases against the pin and one Angular-only regression in Chromium, Firefox and WebKit.
+- [Vitest](__tests__/scroll-area-root.spec.ts) covers host attributes, touch-modality scroll,
+  programmatic scroll and CSP. [Storybook behavior tests](../../../apps/visual-regression/tests/scroll-area.behavior.spec.ts)
+  exercise layout and Tabs composition in Chromium.

@@ -60,4 +60,17 @@ test.describe('Scroll Area behavior', () => {
 
         expect(errors).toEqual([]);
     });
+
+    test('the scrollable Tabs list keeps its role and arrow navigation', async ({ page }) => {
+        const errors = await gotoStory(page, 'primitives-scroll-area--combining-with-tabs');
+        const list = page.getByRole('tablist');
+        await expect(list).toHaveAttribute('rdxScrollAreaViewport', '');
+        await expect(list).toHaveAttribute('data-has-overflow-x', '');
+
+        const overview = list.getByRole('tab', { name: 'Overview' });
+        await overview.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(list.getByRole('tab', { name: 'Activity' })).toBeFocused();
+        expect(errors).toEqual([]);
+    });
 });

@@ -20,7 +20,7 @@ plain Tailwind utilities driven by `data-*` attributes and CSS variables.
 
 - ✅ Native scrolling preserved — keyboard, touch, momentum, and `scroll` semantics all work.
 - ✅ Custom scrollbar and thumb with cross-browser consistency (native scrollbar hidden).
-- ✅ Draggable thumb, click-to-page on the track, and wheel support on the scrollbar.
+- ✅ Draggable thumb, click-to-position on the track, and wheel support on the scrollbar.
 - ✅ Independent vertical and horizontal scrollbars, plus a `Corner` where they meet.
 - ✅ Rich styling state: `data-scrolling`, `data-hovering`, `data-has-overflow-x/y`, and per-edge `data-overflow-*-start/end`.
 - ✅ Edge-distance CSS variables (`--scroll-area-overflow-*`) for masks and fade effects.
@@ -148,6 +148,8 @@ style element. Set `disableStyleElements` on `Root` when you want to ship the sc
 yourself.
 
 Exposes the shared overflow attributes and `tabindex` (`0` while it overflows, `-1` otherwise).
+The Viewport has no default ARIA role. Supply a role and accessible name when the Viewport
+serves a named region or another widget such as a tab list.
 
 | Attribute | Value                                  |
 | --------- | -------------------------------------- |
@@ -166,7 +168,9 @@ everything from context — no inputs. Exposes the shared overflow attributes.
 
 ### Scrollbar
 
-A vertical or horizontal scrollbar track. Hosts the `Thumb`.
+A vertical or horizontal scrollbar track. Hosts the `Thumb` and defaults to
+`aria-hidden="true"`. Pressing the track or thumb preserves focus. A drag suspends CSS scroll
+snap on the Viewport until it ends.
 
 <ArgTypes of={RdxScrollAreaScrollbar} />
 
@@ -188,6 +192,8 @@ Exposes the shared overflow attributes and these additional hooks:
 ### Thumb
 
 The draggable indicator inside a `Scrollbar`. Reads everything from context — no inputs.
+During rubber-band overscroll the thumb temporarily overrides the size variable for its axis
+and shrinks against the active edge.
 
 **Data attributes**
 
@@ -199,4 +205,4 @@ The draggable indicator inside a `Scrollbar`. Reads everything from context — 
 ### Corner
 
 A small box at the intersection of the two scrollbars; sized automatically and hidden when either
-scrollbar is hidden. Reads everything from context — no inputs.
+scrollbar is hidden. Defaults to `aria-hidden="true"` and reads state from context.

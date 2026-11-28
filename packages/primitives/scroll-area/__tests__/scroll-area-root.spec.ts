@@ -83,12 +83,12 @@ describe('RdxScrollArea', () => {
         expect(root.style.position).toBe('relative');
     });
 
-    it('should render the viewport with overflow scroll', () => {
+    it('should render a native viewport with overflow scroll and no default role', () => {
         const fixture = setup();
         const viewport = fixture.nativeElement.querySelector('[rdxScrollAreaViewport]') as HTMLElement;
         expect(viewport).toBeTruthy();
         expect(viewport.style.overflow).toBe('scroll');
-        expect(viewport.getAttribute('role')).toBe('presentation');
+        expect(viewport.hasAttribute('role')).toBe(false);
     });
 
     it('should mark each scrollbar with its orientation', () => {
@@ -99,12 +99,14 @@ describe('RdxScrollArea', () => {
         expect(orientations).toContain('horizontal');
     });
 
-    it('should absolutely position the scrollbar and corner', () => {
+    it('should absolutely position the scrollbar and corner and hide them from the accessibility tree', () => {
         const fixture = setup();
         const scrollbar = fixture.nativeElement.querySelector('[rdxScrollAreaScrollbar]') as HTMLElement;
         const corner = fixture.nativeElement.querySelector('[rdxScrollAreaCorner]') as HTMLElement;
         expect(scrollbar.style.position).toBe('absolute');
         expect(corner.style.position).toBe('absolute');
+        expect(scrollbar.getAttribute('aria-hidden')).toBe('true');
+        expect(corner.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('should give the thumb the matching orientation attribute', () => {

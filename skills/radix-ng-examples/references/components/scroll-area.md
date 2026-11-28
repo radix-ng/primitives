@@ -10,7 +10,7 @@ A native scroll container with a custom, cross-browser scrollbar.
 
 - ✅ Native scrolling preserved — keyboard, touch, momentum, and `scroll` semantics all work.
 - ✅ Custom scrollbar and thumb with cross-browser consistency (native scrollbar hidden).
-- ✅ Draggable thumb, click-to-page on the track, and wheel support on the scrollbar.
+- ✅ Draggable thumb, click-to-position on the track, and wheel support on the scrollbar.
 - ✅ Independent vertical and horizontal scrollbars, plus a `Corner` where they meet.
 - ✅ Rich styling state: `data-scrolling`, `data-hovering`, `data-has-overflow-x/y`, and per-edge `data-overflow-*-start/end`.
 - ✅ Edge-distance CSS variables (`--scroll-area-overflow-*`) for masks and fade effects.

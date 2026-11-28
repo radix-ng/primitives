@@ -20,8 +20,9 @@ import { injectScrollAreaScrollbarContext } from './scroll-area-scrollbar';
         '[style.width]': 'scrollbarContext.orientation() === "horizontal" ? "var(--scroll-area-thumb-width)" : null',
         '(pointerdown)': 'rootContext.handlePointerDown($event)',
         '(pointermove)': 'rootContext.handlePointerMove($event)',
-        '(pointerup)': 'endDrag($event)',
-        '(pointercancel)': 'endDrag($event)'
+        '(pointerup)': 'rootContext.handlePointerUp($event)',
+        '(pointercancel)': 'rootContext.handlePointerUp($event)',
+        '(lostpointercapture)': 'rootContext.handlePointerUp($event)'
     }
 })
 export class RdxScrollAreaThumb {
@@ -37,19 +38,11 @@ export class RdxScrollAreaThumb {
                     : this.rootContext.thumbXRef;
             ref.current = this.element;
             onCleanup(() => {
+                this.rootContext.cancelDrag(this.element);
                 if (ref.current === this.element) {
                     ref.current = null;
                 }
             });
         });
-    }
-
-    endDrag(event: PointerEvent): void {
-        if (this.scrollbarContext.orientation() === 'vertical') {
-            this.rootContext.setScrollingY(false);
-        } else {
-            this.rootContext.setScrollingX(false);
-        }
-        this.rootContext.handlePointerUp(event);
     }
 }

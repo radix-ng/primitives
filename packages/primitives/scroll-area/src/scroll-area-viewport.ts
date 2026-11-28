@@ -1,13 +1,15 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
     afterNextRender,
+    afterRenderEffect,
     CSP_NONCE,
     DestroyRef,
     Directive,
     effect,
     ElementRef,
     inject,
-    PLATFORM_ID
+    PLATFORM_ID,
+    untracked
 } from '@angular/core';
 import { clamp, createContext } from '@radix-ng/primitives/core';
 import { MIN_THUMB_SIZE, SCROLL_END_TIMEOUT } from './constants';
@@ -40,7 +42,6 @@ const viewportContext = (): ScrollAreaViewportContext => {
     exportAs: 'rdxScrollAreaViewport',
     providers: [provideScrollAreaViewportContext(viewportContext)],
     host: {
-        role: 'presentation',
         '[style.overflow]': '"scroll"',
         '[attr.tabindex]': '(rootContext.hiddenState().x && rootContext.hiddenState().y) ? -1 : 0',
         '[attr.data-id]': 'rootContext.rootId + "-viewport"',
@@ -82,16 +83,13 @@ export class RdxScrollAreaViewport {
             });
         }
 
-        // Recompute after hidden-state toggles (so newly shown scrollbars get measured),
-        // on direction flips, and when the overflow-edge threshold changes.
-        const hiddenState = this.rootContext.hiddenState;
-        const direction = this.rootContext.direction;
-        const threshold = this.rootContext.overflowEdgeThreshold;
-        effect(() => {
-            hiddenState();
-            direction();
-            threshold();
-            queueMicrotask(() => this.computeThumbPosition());
+        // Track dimensions reflect the new visibility and corner size after Angular applies host styles.
+        afterRenderEffect(() => {
+            this.rootContext.hiddenState();
+            this.rootContext.cornerSize();
+            this.rootContext.direction();
+            this.rootContext.overflowEdgeThreshold();
+            untracked(() => this.computeThumbPosition());
         });
 
         afterNextRender(() => {
@@ -104,6 +102,7 @@ export class RdxScrollAreaViewport {
         });
 
         this.destroyRef.onDestroy(() => {
+            this.rootContext.cancelDrag(this.element);
             if (this.rootContext.viewportRef.current === this.element) {
                 this.rootContext.viewportRef.current = null;
             }
@@ -201,26 +200,33 @@ export class RdxScrollAreaViewport {
 
         this.rootContext.setThumbSize({ width: clampedNextWidth, height: clampedNextHeight });
 
-        // Handle Y (vertical) scroll
         if (scrollbarYEl && thumbYEl) {
-            const maxThumbOffsetY = scrollbarYEl.offsetHeight - clampedNextHeight - scrollbarYOffset - thumbYOffset;
-            const scrollRangeY = scrollableContentHeight - viewportHeight;
-            const scrollRatioY = scrollRangeY === 0 ? 0 : scrollTop / scrollRangeY;
-            // In Safari, don't allow it to go negative or too far as `scrollTop` considers the rubber band effect.
-            const thumbOffsetY = Math.min(maxThumbOffsetY, Math.max(0, scrollRatioY * maxThumbOffsetY));
-            thumbYEl.style.transform = `translate3d(0,${thumbOffsetY}px,0)`;
+            const travel = scrollbarYEl.offsetHeight - clampedNextHeight - scrollbarYOffset - thumbYOffset;
+            const offset = applyOverscrollThumb(
+                thumbYEl,
+                '--scroll-area-thumb-height',
+                scrollTop,
+                maxScrollTop,
+                scrollableContentHeight,
+                clampedNextHeight,
+                travel
+            );
+            thumbYEl.style.transform = `translate3d(0,${offset}px,0)`;
         }
 
-        // Handle X (horizontal) scroll
         if (scrollbarXEl && thumbXEl) {
-            const maxThumbOffsetX = scrollbarXEl.offsetWidth - clampedNextWidth - scrollbarXOffset - thumbXOffset;
-            const scrollRangeX = scrollableContentWidth - viewportWidth;
-            const scrollRatioX = scrollRangeX === 0 ? 0 : scrollLeft / scrollRangeX;
-            const thumbOffsetX =
-                direction === 'rtl'
-                    ? clamp(scrollRatioX * maxThumbOffsetX, -maxThumbOffsetX, 0)
-                    : clamp(scrollRatioX * maxThumbOffsetX, 0, maxThumbOffsetX);
-            thumbXEl.style.transform = `translate3d(${thumbOffsetX}px,0,0)`;
+            const travel = scrollbarXEl.offsetWidth - clampedNextWidth - scrollbarXOffset - thumbXOffset;
+            const sign = direction === 'rtl' ? -1 : 1;
+            const offset = applyOverscrollThumb(
+                thumbXEl,
+                '--scroll-area-thumb-width',
+                sign * scrollLeft,
+                maxScrollLeft,
+                scrollableContentWidth,
+                clampedNextWidth,
+                travel
+            );
+            thumbXEl.style.transform = `translate3d(${sign * offset}px,0,0)`;
         }
 
         viewportEl.style.setProperty('--scroll-area-overflow-x-start', `${scrollLeftFromStart}px`);
@@ -312,6 +318,24 @@ export class RdxScrollAreaViewport {
 
         this.destroyRef.onDestroy(() => resizeObserver.disconnect());
     }
+}
+
+function applyOverscrollThumb(
+    thumb: HTMLElement,
+    sizeProperty: string,
+    scrollFromStart: number,
+    maxScroll: number,
+    contentSize: number,
+    thumbSize: number,
+    travel: number
+): number {
+    const clamped = clamp(scrollFromStart, 0, maxScroll);
+    const overscroll = maxScroll > 0 ? scrollFromStart - clamped : 0;
+    const size = Math.max(MIN_THUMB_SIZE, (thumbSize * contentSize) / (contentSize + Math.abs(overscroll)));
+    thumb.style.setProperty(sizeProperty, overscroll ? `${size}px` : '');
+
+    const offset = maxScroll > 0 ? (clamped / maxScroll) * Math.max(0, travel) : 0;
+    return offset + (overscroll > 0 ? thumbSize - size : 0);
 }
 
 function getHiddenState(viewport: HTMLElement): HiddenState {

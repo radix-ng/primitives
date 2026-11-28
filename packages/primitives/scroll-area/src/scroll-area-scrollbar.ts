@@ -1,7 +1,6 @@
 import { booleanAttribute, computed, Directive, effect, ElementRef, inject, input } from '@angular/core';
 import { BooleanInput, createContext } from '@radix-ng/primitives/core';
 import { injectScrollAreaRootContext } from './scroll-area-root';
-import { getOffset } from './utils';
 
 export type ScrollbarOrientation = 'vertical' | 'horizontal';
 
@@ -28,6 +27,7 @@ const scrollbarContext = (): ScrollAreaScrollbarContext => {
     exportAs: 'rdxScrollAreaScrollbar',
     providers: [provideScrollAreaScrollbarContext(scrollbarContext)],
     host: {
+        'aria-hidden': 'true',
         '[attr.data-id]': 'rootContext.rootId + "-scrollbar"',
         '[attr.data-orientation]': 'orientation()',
         '[attr.data-hovering]': 'rootContext.hovering() ? "" : undefined',
@@ -51,6 +51,7 @@ const scrollbarContext = (): ScrollAreaScrollbarContext => {
             'orientation() === "vertical" ? rootContext.thumbSize().height + "px" : null',
         '[style.--scroll-area-thumb-width]':
             'orientation() === "horizontal" ? rootContext.thumbSize().width + "px" : null',
+        '(mousedown)': '$event.preventDefault()',
         '(pointerdown)': 'onPointerDown($event)',
         '(pointerup)': 'rootContext.handlePointerUp($event)',
         '(pointercancel)': 'rootContext.handlePointerUp($event)',
@@ -89,6 +90,7 @@ export class RdxScrollAreaScrollbar {
                 this.orientation() === 'vertical' ? this.rootContext.scrollbarYRef : this.rootContext.scrollbarXRef;
             ref.current = this.element;
             onCleanup(() => {
+                this.rootContext.cancelDrag(this.element);
                 if (ref.current === this.element) {
                     ref.current = null;
                 }
@@ -135,76 +137,11 @@ export class RdxScrollAreaScrollbar {
     }
 
     onPointerDown(event: PointerEvent): void {
-        if (event.button !== 0) {
-            return;
-        }
-
-        const orientation = this.orientation();
         const thumb =
-            orientation === 'vertical' ? this.rootContext.thumbYRef.current : this.rootContext.thumbXRef.current;
-
-        // Ignore clicks on the thumb itself.
-        if (thumb && eventTargetsElement(event, thumb)) {
-            return;
+            this.orientation() === 'vertical' ? this.rootContext.thumbYRef.current : this.rootContext.thumbXRef.current;
+        if (thumb && !eventTargetsElement(event, thumb)) {
+            this.rootContext.handlePointerDown(event, true);
         }
-
-        const viewportEl = this.rootContext.viewportRef.current;
-        if (!viewportEl) {
-            return;
-        }
-
-        const direction = this.rootContext.direction();
-
-        if (
-            orientation === 'vertical' &&
-            this.rootContext.thumbYRef.current &&
-            this.rootContext.scrollbarYRef.current
-        ) {
-            const thumbEl = this.rootContext.thumbYRef.current;
-            const scrollbarEl = this.rootContext.scrollbarYRef.current;
-            const thumbYOffset = getOffset(thumbEl, 'margin', 'y');
-            const scrollbarYOffset = getOffset(scrollbarEl, 'padding', 'y');
-            const thumbHeight = thumbEl.offsetHeight;
-            const trackRectY = scrollbarEl.getBoundingClientRect();
-            const clickY = event.clientY - trackRectY.top - thumbHeight / 2 - scrollbarYOffset + thumbYOffset / 2;
-
-            const maxThumbOffsetY = scrollbarEl.offsetHeight - thumbHeight - scrollbarYOffset - thumbYOffset;
-            const scrollRatioY = clickY / maxThumbOffsetY;
-            viewportEl.scrollTop = scrollRatioY * (viewportEl.scrollHeight - viewportEl.clientHeight);
-        }
-
-        if (
-            orientation === 'horizontal' &&
-            this.rootContext.thumbXRef.current &&
-            this.rootContext.scrollbarXRef.current
-        ) {
-            const thumbEl = this.rootContext.thumbXRef.current;
-            const scrollbarEl = this.rootContext.scrollbarXRef.current;
-            const thumbXOffset = getOffset(thumbEl, 'margin', 'x');
-            const scrollbarXOffset = getOffset(scrollbarEl, 'padding', 'x');
-            const thumbWidth = thumbEl.offsetWidth;
-            const trackRectX = scrollbarEl.getBoundingClientRect();
-            const clickX = event.clientX - trackRectX.left - thumbWidth / 2 - scrollbarXOffset + thumbXOffset / 2;
-
-            const maxThumbOffsetX = scrollbarEl.offsetWidth - thumbWidth - scrollbarXOffset - thumbXOffset;
-            const scrollRatioX = clickX / maxThumbOffsetX;
-            const scrollRange = viewportEl.scrollWidth - viewportEl.clientWidth;
-
-            let newScrollLeft: number;
-            if (direction === 'rtl') {
-                newScrollLeft = (1 - scrollRatioX) * scrollRange;
-                // Adjust for browsers that use negative scrollLeft in RTL.
-                if (viewportEl.scrollLeft <= 0) {
-                    newScrollLeft = -newScrollLeft;
-                }
-            } else {
-                newScrollLeft = scrollRatioX * scrollRange;
-            }
-            viewportEl.scrollLeft = newScrollLeft;
-        }
-
-        this.rootContext.handleScroll({ x: viewportEl.scrollLeft, y: viewportEl.scrollTop });
-        this.rootContext.handlePointerDown(event);
     }
 }
 

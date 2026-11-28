@@ -11,6 +11,7 @@ import { injectScrollAreaRootContext } from './scroll-area-root';
     selector: '[rdxScrollAreaCorner]',
     exportAs: 'rdxScrollAreaCorner',
     host: {
+        'aria-hidden': 'true',
         '[style.position]': '"absolute"',
         '[style.bottom]': '"0"',
         '[style.inset-inline-end]': '"0"',
