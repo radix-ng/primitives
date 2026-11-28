@@ -9,6 +9,7 @@ if (!['chromium', 'firefox', 'webkit'].includes(project)) throw new Error(`Unkno
 const selected = process.argv.find((arg) => arg.startsWith('--case='))?.split('=')[1];
 const baseURL = process.env.PORTAL_AUDIT_URL ?? 'http://127.0.0.1:4491';
 const output = resolve('dist/portal-hydration-audit/results');
+const toastAuditHost = 'app-toast, audit-anchored-toast-view';
 
 async function frames(page: Page) {
     await page.evaluate(
@@ -16,7 +17,7 @@ async function frames(page: Page) {
     );
 }
 async function snapshot(page: Page) {
-    return page.evaluate(() => {
+    return page.evaluate((toastAuditHost) => {
         const elements = [...document.querySelectorAll<HTMLElement>('[data-probe]')];
         const active = document.activeElement;
         const ids = [...document.querySelectorAll<HTMLElement>('[id]')]
@@ -27,10 +28,14 @@ async function snapshot(page: Page) {
         const tooltipTrigger = document.querySelector('[data-audit-tooltip-trigger]');
         const tooltipPopup = document.querySelector('[data-audit-tooltip-popup]');
         const tooltipPositioner = document.querySelector('[data-audit-tooltip-positioner]');
-        const toastPage = document.querySelector('app-toast');
+        const toastPage = document.querySelector(toastAuditHost);
         const toastPortal = document.querySelector('[data-toast-node="portal"]');
         const toastViewport = toastPortal?.querySelector('[data-toast-node="viewport"]');
         const toastRoot = toastViewport?.querySelector('[data-toast-node="root"]');
+        const toastPositioner = toastViewport?.querySelector('[data-toast-node="positioner"]');
+        const toastArrow = toastRoot?.querySelector('[data-toast-node="arrow"]');
+        const positionerRect = toastPositioner?.getBoundingClientRect();
+        const secondAnchorRect = toastPage?.querySelector('[data-toast-node="second-anchor"]')?.getBoundingClientRect();
         const radioForm = document.querySelector<HTMLFormElement>('[data-radio-audit]');
         const radioView = radioForm?.parentElement;
         const radioGroup = radioView?.querySelector('[role="radiogroup"]');
@@ -68,6 +73,18 @@ async function snapshot(page: Page) {
                       name: toastRoot?.getAttribute('aria-labelledby'),
                       description: toastRoot?.getAttribute('aria-describedby'),
                       starting: toastRoot?.hasAttribute('data-starting-style'),
+                      firstPlacement: window.auditFirstToastPlacement,
+                      positioner: toastPositioner && {
+                          visible: getComputedStyle(toastPositioner).visibility === 'visible',
+                          side: toastPositioner.getAttribute('data-side'),
+                          align: toastPositioner.getAttribute('data-align'),
+                          arrowSide: toastArrow?.getAttribute('data-side'),
+                          arrowAlign: toastArrow?.getAttribute('data-align'),
+                          gapFromSecond:
+                              positionerRect && secondAnchorRect && positionerRect.top - secondAnchorRect.bottom,
+                          offsetFromSecond:
+                              positionerRect && secondAnchorRect && secondAnchorRect.right - positionerRect.right
+                      },
                       events: toastPage.querySelector('[data-toast-events]')?.textContent?.trim()
                   }
                 : undefined,
@@ -357,7 +374,7 @@ async function snapshot(page: Page) {
                 };
             })
         };
-    });
+    }, toastAuditHost);
 }
 type Snapshot = Awaited<ReturnType<typeof snapshot>>;
 interface Observation {
@@ -632,6 +649,23 @@ async function checkSeparatorHydration(
         matches(cleared, 'horizontal') && parts.every(([name]) => cleared[name]?.reused === true);
 }
 
+async function saveToastServerNodes(page: Page) {
+    await page.locator(toastAuditHost).evaluate((host) => {
+        for (const node of host.querySelectorAll<HTMLElement>('[data-toast-node]')) {
+            window.auditServerNodes!['toast:' + node.dataset.toastNode] = node;
+        }
+    });
+}
+
+function hasToastRelationships(toast: Snapshot['toast']): boolean {
+    return (
+        !!toast?.nodes.title?.id &&
+        toast.name === toast.nodes.title.id &&
+        !!toast.nodes.description?.id &&
+        toast.description === toast.nodes.description.id
+    );
+}
+
 async function checkToastHydration(
     page: Page,
     observation: Observation,
@@ -640,18 +674,9 @@ async function checkToastHydration(
 ) {
     const checks = observation.checks;
     const close = page.getByRole('button', { name: 'Dismiss notification' });
-    await page.locator('app-toast').evaluate((host) => {
-        for (const node of host.querySelectorAll<HTMLElement>('[data-toast-node]')) {
-            window.auditServerNodes!['toast:' + node.dataset.toastNode] = node;
-        }
-    });
+    await saveToastServerNodes(page);
     await close.focus();
     const before = (await record('initial Toast and focused close button in server DOM')).toast;
-    const hasRelationships = (toast: Snapshot['toast']) =>
-        !!toast?.nodes.title?.id &&
-        toast.name === toast.nodes.title.id &&
-        !!toast.nodes.description?.id &&
-        toast.description === toast.nodes.description.id;
     checks.serverToast =
         !!before?.atDeclaration &&
         before.portals === 1 &&
@@ -659,7 +684,7 @@ async function checkToastHydration(
         before.title === 'Initial notification' &&
         before.focus === 'close' &&
         before.events === '' &&
-        hasRelationships(before);
+        hasToastRelationships(before);
 
     release();
     await page.waitForFunction(() => window.portalHydrationAudit?.ready, undefined, { timeout: 5000 });
@@ -680,7 +705,7 @@ async function checkToastHydration(
             (part) => boot.nodes[part]?.reused && boot.nodes[part].id === before.nodes[part]?.id
         );
     checks.preservedFocusAndRelationships =
-        boot?.focus === 'close' && hasRelationships(boot) && hydrated.duplicateIds.length === 0;
+        boot?.focus === 'close' && hasToastRelationships(boot) && hydrated.duplicateIds.length === 0;
 
     const origin = page.getByRole('textbox', { name: 'Notification focus origin' });
     await origin.focus();
@@ -711,8 +736,112 @@ async function checkToastHydration(
         next.nodes.viewport.reused &&
         next.name !== before?.name &&
         next.description !== before?.description &&
-        hasRelationships(next) &&
+        hasToastRelationships(next) &&
         added.duplicateIds.length === 0;
+}
+
+async function checkAnchoredToastHydration(
+    page: Page,
+    observation: Observation,
+    record: (label: string) => Promise<Snapshot>,
+    release: () => void
+) {
+    const checks = observation.checks;
+    const positioner = page.locator('[data-toast-node="positioner"]');
+    const secondAnchor = page.getByRole('button', { name: 'Move toast here' });
+    await saveToastServerNodes(page);
+    await page.getByRole('button', { name: 'First anchor' }).focus();
+    const before = (await record('server renders the anchored notification at its declaration')).toast;
+    checks.serverToast =
+        !!before?.atDeclaration &&
+        before.portals === 1 &&
+        before.entries.join() === 'anchored' &&
+        before.title === 'Anchored notification' &&
+        before.positioner?.visible === false &&
+        before.events === '' &&
+        hasToastRelationships(before);
+
+    await positioner.evaluate((element) => {
+        const anchor = window.auditServerNodes?.['toast:first-anchor'];
+        if (!anchor) throw new Error('Missing server anchor');
+        // Capture the first visible style on the original node before measuring the settled layout.
+        const observer = new MutationObserver(() => {
+            if (getComputedStyle(element).visibility !== 'visible') return;
+            const positionerRect = element.getBoundingClientRect();
+            const anchorRect = anchor.getBoundingClientRect();
+            window.auditFirstToastPlacement = {
+                atBody: element.closest('[data-toast-node="portal"]')?.parentElement === document.body,
+                side: element.getAttribute('data-side'),
+                align: element.getAttribute('data-align'),
+                gap: anchorRect.top - positionerRect.bottom,
+                offset: positionerRect.left - anchorRect.left
+            };
+            observer.disconnect();
+        });
+        observer.observe(element, { attributes: true, attributeFilter: ['style'] });
+    });
+
+    release();
+    await page.waitForFunction(() => window.portalHydrationAudit?.ready, undefined, { timeout: 5000 });
+    await positioner.waitFor({ state: 'visible', timeout: 5000 });
+    const hydrated = await record('the original Positioner becomes visible at its first anchor after relocation');
+    const boot = hydrated.toast;
+    const first = boot?.firstPlacement;
+    checks.firstPlacement =
+        !!first?.atBody &&
+        first.side === 'top' &&
+        first.align === 'start' &&
+        Math.abs(first.gap - 14) < 1 &&
+        Math.abs(first.offset - 8) < 1 &&
+        boot?.positioner?.arrowSide === 'top' &&
+        boot.positioner.arrowAlign === 'start';
+    const parts = [
+        'first-anchor',
+        'second-anchor',
+        'portal',
+        'viewport',
+        'positioner',
+        'root',
+        'arrow',
+        'title',
+        'description',
+        'close'
+    ];
+    const reused = (toast: Snapshot['toast']) =>
+        !!toast?.atBody &&
+        toast.portals === 1 &&
+        toast.entries.join() === 'anchored' &&
+        parts.every((part) => toast.nodes[part]?.reused && toast.nodes[part].id === before?.nodes[part]?.id) &&
+        hasToastRelationships(toast);
+    checks.reusedToast = reused(boot) && hydrated.duplicateIds.length === 0;
+    checks.preservedAnchorFocus = before?.focus === 'first-anchor' && boot?.focus === 'first-anchor';
+
+    await secondAnchor.click({ timeout: 5000 });
+    await positioner.and(page.locator('[data-side="bottom"][data-align="end"]')).waitFor({ timeout: 5000 });
+    const updated = await record('the same hydrated toast follows the second anchor');
+    const placement = updated.toast?.positioner;
+    checks.retargetedInPlace =
+        reused(updated.toast) &&
+        updated.duplicateIds.length === 0 &&
+        updated.toast?.events === '' &&
+        !!placement?.visible &&
+        placement.arrowSide === 'bottom' &&
+        placement.arrowAlign === 'end' &&
+        Math.abs((placement.gapFromSecond ?? Infinity) - 18) < 1 &&
+        Math.abs((placement.offsetFromSecond ?? Infinity) - 12) < 1;
+
+    await secondAnchor.focus();
+    await page.keyboard.press('F6');
+    const entered = (await record('F6 enters the relocated anchored Toast viewport')).toast;
+    await page.keyboard.press('Tab');
+    const tabbed = (await record('Tab reaches the original anchored notification')).toast;
+    checks.keyboardEntry = entered?.focus === 'viewport' && tabbed?.focus === 'root' && tabbed.nodes.root.reused;
+
+    await page.keyboard.press('Escape');
+    await positioner.waitFor({ state: 'detached', timeout: 5000 });
+    const closed = (await record('Escape removes the anchored toast and restores focus')).toast;
+    checks.closedOnce =
+        closed?.entries.length === 0 && closed.events === 'close,remove' && closed.focus === 'second-anchor';
 }
 
 async function checkSliderHydration(
@@ -1427,6 +1556,10 @@ try {
             }
             if (settings.kind === 'toast') {
                 await checkToastHydration(page, observation, record, release);
+                continue;
+            }
+            if (settings.kind === 'anchored-toast') {
+                await checkAnchoredToastHydration(page, observation, record, release);
                 continue;
             }
             const editedBefore = await page.locator('[data-probe="first"] input').isVisible();

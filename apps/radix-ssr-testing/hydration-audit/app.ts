@@ -59,6 +59,7 @@ import {
 import { RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 import LabelPage from '../src/app/components/label/page';
 import ToastPage from '../src/app/components/toast/page';
+import { AnchoredToastAuditView } from './anchored-toast-view';
 import { CheckboxAuditView } from './checkbox-view';
 import { FieldAuditView } from './field-view';
 import { LazyPortalView } from './lazy-view';
@@ -175,6 +176,7 @@ export class HydrationProbe {
         SliderAuditView,
         TooltipAuditView,
         ToastPage,
+        AnchoredToastAuditView,
         RdxPopoverRoot,
         RdxPopoverTrigger,
         RdxPopoverPortal,
@@ -209,6 +211,9 @@ export class HydrationProbe {
             }
             @case ('toast') {
                 <app-toast />
+            }
+            @case ('anchored-toast') {
+                <audit-anchored-toast-view />
             }
             @case ('accordion') {
                 <section [attr.data-widget]="name()">

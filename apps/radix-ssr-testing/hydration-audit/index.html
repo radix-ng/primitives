@@ -29,6 +29,35 @@
                     opacity: 0;
                 }
             }
+            audit-anchored-toast-view {
+                display: block;
+                position: relative;
+                margin: 64px;
+            }
+            [data-toast-node='first-anchor'],
+            [data-toast-node='second-anchor'] {
+                position: fixed;
+                box-sizing: border-box;
+                width: 144px;
+                height: 40px;
+            }
+            [data-toast-node='first-anchor'] {
+                left: 160px;
+                top: 230px;
+            }
+            [data-toast-node='second-anchor'] {
+                left: 490px;
+                top: 310px;
+                width: 188px;
+            }
+            [data-toast-node='positioner'] [data-toast-node='root'] {
+                width: 228px;
+                padding: 8px;
+            }
+            [data-toast-node='arrow'] {
+                width: 8px;
+                height: 8px;
+            }
         </style>
     </head>
     <body>

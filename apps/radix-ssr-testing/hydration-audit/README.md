@@ -132,3 +132,13 @@ label IDs.
 ```bash
 node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-toast
 ```
+
+The `eager-anchored-toast` case checks the server-rendered notification and observes the Positioner's
+first visible geometry after relocation to the body. Both anchors and the portal, viewport,
+Positioner, Root, Arrow and labelled parts retain their server nodes. Updating `positionerProps`
+moves the same toast to the second anchor with the new side, alignment and offsets. F6 and Escape
+verify keyboard entry, dismissal once and focus restoration to the second anchor.
+
+```bash
+node apps/radix-ssr-testing/hydration-audit/audit.mjs --case=eager-anchored-toast
+```

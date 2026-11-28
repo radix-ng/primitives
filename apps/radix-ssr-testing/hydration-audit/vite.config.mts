@@ -70,14 +70,18 @@ export default defineConfig({
                     'packages/primitives/separator/src/separator.directive.ts',
                     'packages/primitives/toolbar/src/toolbar-root.ts',
                     'packages/primitives/toolbar/src/toolbar-separator.ts',
+                    'packages/primitives/toast/src/toast-arrow.ts',
                     'packages/primitives/toast/src/toast-close.ts',
                     'packages/primitives/toast/src/toast-description.ts',
                     'packages/primitives/toast/src/toast-portal.ts',
+                    'packages/primitives/toast/src/toast-positioner.ts',
                     'packages/primitives/toast/src/toast-provider.ts',
                     'packages/primitives/toast/src/toast-root.ts',
                     'packages/primitives/toast/src/toast-swipe.ts',
                     'packages/primitives/toast/src/toast-title.ts',
                     'packages/primitives/toast/src/toast-viewport.ts',
+                    'packages/primitives/popper/src/popper-arrow.ts',
+                    'packages/primitives/popper/src/popper-content-wrapper.ts',
 
                     'packages/primitives/core/src/view-anchor.ts',
                     'packages/primitives/core/src/floating/internal-backdrop.ts',
@@ -91,6 +95,7 @@ export default defineConfig({
                 ];
                 const fixture = [
                     'app.ts',
+                    'anchored-toast-view.ts',
                     'lazy-view.ts',
                     'radio-view.ts',
                     'checkbox-view.ts',

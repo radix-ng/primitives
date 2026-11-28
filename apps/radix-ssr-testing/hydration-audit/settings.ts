@@ -10,6 +10,7 @@ export const cases = {
     'eager-tooltip': { kind: 'tooltip', placement: 'eager' },
     'detached-tooltip': { kind: 'tooltip', placement: 'eager' },
     'eager-toast': { kind: 'toast', placement: 'eager' },
+    'eager-anchored-toast': { kind: 'anchored-toast', placement: 'eager' },
     'reverse-accordion-presence': { kind: 'accordion', placement: 'reverse' },
     'eager-accordion-retained': { kind: 'accordion', placement: 'eager', retain: true },
     'eager-inline': { kind: 'inline', placement: 'eager' },
@@ -73,6 +74,7 @@ export interface Settings {
         | 'slider'
         | 'tooltip'
         | 'toast'
+        | 'anchored-toast'
         | 'inline'
         | 'attribute'
         | 'structural'
@@ -125,5 +127,12 @@ declare global {
     interface Window {
         portalHydrationAudit?: AuditProbe;
         auditServerNodes?: Record<string, Element>;
+        auditFirstToastPlacement?: {
+            atBody: boolean;
+            side: string | null;
+            align: string | null;
+            gap: number;
+            offset: number;
+        };
     }
 }

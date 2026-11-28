@@ -17,7 +17,7 @@ this delegated state. There is no per-toast open model.
 | G2 — focus and announcements   | A named polite region supports F6 and Escape with focus restoration, and high-priority messages use the shared assertive announcer. Hover, keyboard focus, swipe and window blur pause timers. Angular axe coverage for the normal toast, with pinned Portal keyboard and overlapping hover/focus checks.                                                                                                                              | Focus guards with portals and custom focus targets, overlapping holds and windows, simultaneous announcements, and real screen-reader coverage. |
 | G3 — state and motion          | Root exposes `data-starting-style`, `data-ending-style` and inert `data-limited`. Content exposes `data-expanded` and `data-behind`. Root owns finite CSS exit motion. Viewport exposes `--toast-frontmost-height`. Angular units and three-engine motion and reduced-motion regressions.                                                                                                                                              | Replacement of a running exit animation on the same element and multi-part motion.                                                              |
 | G4 — anchoring and interaction | Pinned tests measure live anchor, side, alignment and numeric offset changes on a retained Positioner and Root, plus explicit overrides and default restoration. `RdxToastArrow` delegates placement to Popper. Mouse comparisons cover axis locking, threshold, reversal, cancellation and interactive targets. Action and Close comparisons cover native and custom hosts, disabled state, keyboard activation and cancelable Close. | Touch and pen input, custom direction combinations, and additional Positioner model options.                                                    |
-| G5 — SSR and hydration         | Angular renders the initial notification at the declaration, then hydrates and moves the original portal, viewport and notification to the body. Restored focus, preserved ARIA relationships, dismissal and fresh IDs on the next toast are checked in a real browser.                                                                                                                                                                | Deferred view and anchored Toast hydration, server-to-client timer policy, and paired React SSR.                                                |
+| G5 — SSR and hydration         | Stack and anchored notifications retain server nodes and ARIA relationships when their portal moves to the body. The anchored audit measures the first visible placement, then retargets the retained Positioner and Arrow. Browser checks cover keyboard dismissal and focus restoration.                                                                                                                                             | Deferred view hydration, server-to-client timer policy and paired React SSR.                                                                    |
 
 Angular keeps its DI-based manager, oldest-first queue iteration, and always-mounted attribute
 portal ([ADR 0010](../../../docs/adr/0010-structural-portal-presence.md)). `data-swipe-dismiss`
@@ -33,10 +33,10 @@ remains exposed to assistive technology when the stack is collapsed.
 
 - [Pinned Toast comparisons](../../../apps/parity-testing/primitives/toast/README.md)
 - [SSR rendering](../../../apps/radix-ssr-testing/src/ssr-rendering.spec.ts) and
-  [eager Toast hydration](../../../apps/radix-ssr-testing/hydration-audit/README.md)
+  [stack and anchored Toast hydration](../../../apps/radix-ssr-testing/hydration-audit/README.md)
 - [Manager and rendering units](__tests__/toast-manager.spec.ts)
 - [Storybook behavior](../../../apps/visual-regression/tests/toast.behavior.spec.ts) and
   [anchored consumer](../../../apps/visual-regression/tests/floating-consumers.behavior.spec.ts)
 
-The next increment covers anchored Toast hydration. Check server node reuse, portal placement,
-the first measured position after hydration and retargeting the same notification afterwards.
+The next increment covers a Toast declared in an interaction-hydrated `@defer` view. Check when the
+portal relocates, whether the server nodes are retained and whether the interaction replays once.
