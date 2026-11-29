@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { LucideDynamicIcon, LucideMinus as Minus, LucidePlus as Plus } from '@lucide/angular';
+import { injectId } from '@radix-ng/primitives/core';
 import {
     RdxNumberFieldDecrement,
     RdxNumberFieldGroup,
@@ -22,45 +23,31 @@ import {
         RdxNumberFieldDecrement
     ],
     template: `
-        <form class="space-y-3" [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+        <form class="flex flex-col items-start gap-3" [formGroup]="formGroup" (ngSubmit)="onSubmit()">
             <div
-                class="flex flex-col gap-1.5"
-                id="guests"
+                class="flex flex-col items-start gap-1"
+                [id]="inputId"
                 [min]="1"
                 [max]="9"
                 name="guests"
                 formControlName="guests"
                 rdxNumberFieldRoot
             >
-                <label class="text-foreground text-sm font-medium" for="guests">Guests</label>
-                <div
-                    class="border-border bg-background focus-within:ring-ring flex h-9 w-fit items-center border focus-within:ring-2"
-                    rdxNumberFieldGroup
-                >
-                    <button
-                        class="text-foreground hover:bg-muted flex size-9 items-center justify-center outline-none select-none disabled:pointer-events-none disabled:opacity-40"
-                        rdxNumberFieldDecrement
-                    >
-                        <svg class="flex" [lucideIcon]="Minus" size="16" />
+                <label class="demo-label" [attr.for]="inputId">Guests</label>
+                <div class="flex h-8" rdxNumberFieldGroup>
+                    <button class="demo-number-field-stepper h-full w-8 border-e-0" rdxNumberFieldDecrement>
+                        <svg class="block" [lucideIcon]="Minus" size="16" aria-hidden="true" />
                     </button>
                     <input
-                        class="text-foreground h-9 w-16 bg-transparent text-center tabular-nums outline-none"
+                        class="demo-input h-full w-[7ch] px-2 text-start font-normal tabular-nums focus:z-1"
                         rdxNumberFieldInput
                     />
-                    <button
-                        class="text-foreground hover:bg-muted flex size-9 items-center justify-center outline-none select-none disabled:pointer-events-none disabled:opacity-40"
-                        rdxNumberFieldIncrement
-                    >
-                        <svg class="flex" [lucideIcon]="Plus" size="16" />
+                    <button class="demo-number-field-stepper h-full w-8 border-s-0" rdxNumberFieldIncrement>
+                        <svg class="block" [lucideIcon]="Plus" size="16" aria-hidden="true" />
                     </button>
                 </div>
             </div>
-            <button
-                class="bg-primary text-primary-foreground focus-visible:ring-ring inline-flex h-9 items-center rounded-md px-3 text-sm font-medium shadow-sm outline-none focus-visible:ring-2"
-                type="submit"
-            >
-                Submit
-            </button>
+            <button class="demo-button demo-button-outline h-8 px-3" type="submit">Submit</button>
         </form>
         <p class="text-muted-foreground mt-3 text-sm">Value: {{ formGroup.value.guests }}</p>
     `
@@ -68,6 +55,7 @@ import {
 export class NumberFieldReactiveForms implements OnInit {
     formGroup!: FormGroup;
 
+    protected readonly inputId = injectId('number-field-');
     protected readonly Minus = Minus;
     protected readonly Plus = Plus;
 

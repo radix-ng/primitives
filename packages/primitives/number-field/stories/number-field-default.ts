@@ -1,11 +1,19 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideDynamicIcon, LucideMinus as Minus, LucidePlus as Plus } from '@lucide/angular';
+import {
+    LucideDynamicIcon,
+    LucideMinus as Minus,
+    LucideMoveHorizontal as Move,
+    LucidePlus as Plus
+} from '@lucide/angular';
+import { injectId } from '@radix-ng/primitives/core';
 import {
     RdxNumberFieldDecrement,
     RdxNumberFieldGroup,
     RdxNumberFieldIncrement,
     RdxNumberFieldInput,
-    RdxNumberFieldRoot
+    RdxNumberFieldRoot,
+    RdxNumberFieldScrubArea,
+    RdxNumberFieldScrubAreaCursor
 } from '@radix-ng/primitives/number-field';
 
 @Component({
@@ -17,30 +25,36 @@ import {
         RdxNumberFieldGroup,
         RdxNumberFieldInput,
         RdxNumberFieldIncrement,
-        RdxNumberFieldDecrement
+        RdxNumberFieldDecrement,
+        RdxNumberFieldScrubArea,
+        RdxNumberFieldScrubAreaCursor
     ],
     template: `
-        <div
-            class="flex flex-col items-start gap-1"
-            [id]="'quantity'"
-            [defaultValue]="100"
-            [min]="0"
-            rdxNumberFieldRoot
-        >
-            <label class="text-foreground text-sm font-bold" for="quantity">Quantity</label>
+        <div class="flex flex-col items-start gap-1" [id]="inputId" [defaultValue]="100" [min]="0" rdxNumberFieldRoot>
+            <span class="cursor-ew-resize select-none" rdxNumberFieldScrubArea>
+                <label class="demo-label cursor-ew-resize" [attr.for]="inputId">Amount</label>
+                <span class="demo-number-field-scrub-cursor" rdxNumberFieldScrubAreaCursor>
+                    <svg class="block" [lucideIcon]="Move" size="24" aria-hidden="true" />
+                </span>
+            </span>
             <div class="flex h-8" rdxNumberFieldGroup>
-                <button class="demo-button demo-button-outline size-8 border-e-0" rdxNumberFieldDecrement>
-                    <svg class="flex" [lucideIcon]="Minus" size="16" />
+                <button class="demo-number-field-stepper h-full w-8 border-e-0" rdxNumberFieldDecrement>
+                    <svg class="block" [lucideIcon]="Minus" size="16" aria-hidden="true" />
                 </button>
-                <input class="demo-input h-full w-[7ch] px-2 text-start tabular-nums focus:z-1" rdxNumberFieldInput />
-                <button class="demo-button demo-button-outline size-8 border-s-0" rdxNumberFieldIncrement>
-                    <svg class="flex" [lucideIcon]="Plus" size="16" />
+                <input
+                    class="demo-input h-full w-[7ch] px-2 text-start font-normal tabular-nums focus:z-1"
+                    rdxNumberFieldInput
+                />
+                <button class="demo-number-field-stepper h-full w-8 border-s-0" rdxNumberFieldIncrement>
+                    <svg class="block" [lucideIcon]="Plus" size="16" aria-hidden="true" />
                 </button>
             </div>
         </div>
     `
 })
 export class NumberFieldDefaultExample {
+    protected readonly inputId = injectId('number-field-');
     protected readonly Minus = Minus;
     protected readonly Plus = Plus;
+    protected readonly Move = Move;
 }

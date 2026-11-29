@@ -351,6 +351,14 @@
         @apply border-foreground bg-background text-foreground focus:outline-ring border text-sm placeholder:text-neutral-500 focus:outline-2 focus:-outline-offset-1 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base;
     }
 
+    .demo-number-field-stepper {
+        @apply border-foreground bg-background text-foreground hover:enabled:bg-muted flex items-center justify-center border bg-clip-padding outline-0 select-none active:enabled:bg-neutral-200 disabled:border-neutral-500 disabled:text-neutral-500 dark:active:enabled:bg-neutral-700 dark:disabled:border-neutral-400 dark:disabled:text-neutral-400;
+    }
+
+    .demo-number-field-scrub-cursor {
+        @apply text-foreground drop-shadow-[0_1px_1px_rgb(0_0_0_/_0.5)];
+    }
+
     .demo-select-trigger {
         @apply border-foreground bg-background text-foreground hover:bg-muted focus-visible:outline-ring border text-start text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 disabled:cursor-not-allowed;
     }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideDynamicIcon, LucideMinus as Minus, LucidePlus as Plus } from '@lucide/angular';
+import { injectId } from '@radix-ng/primitives/core';
 import {
     RdxNumberFieldDecrement,
     RdxNumberFieldGroup,
@@ -21,33 +22,24 @@ import {
     ],
     template: `
         <div
-            class="flex flex-col gap-1.5"
-            id="percentage"
+            class="flex flex-col items-start gap-1"
+            [id]="inputId"
             [defaultValue]="0.05"
             [format]="format"
             [step]="0.01"
             rdxNumberFieldRoot
         >
-            <label class="text-foreground text-sm font-medium" for="percentage">Percentage</label>
-            <div
-                class="border-border bg-background focus-within:ring-ring flex h-9 w-fit items-center border focus-within:ring-2"
-                rdxNumberFieldGroup
-            >
-                <button
-                    class="text-foreground hover:bg-muted flex size-9 items-center justify-center outline-none select-none disabled:pointer-events-none disabled:opacity-40"
-                    rdxNumberFieldDecrement
-                >
-                    <svg class="flex" [lucideIcon]="Minus" size="16" />
+            <label class="demo-label" [attr.for]="inputId">Percentage</label>
+            <div class="flex h-8" rdxNumberFieldGroup>
+                <button class="demo-number-field-stepper h-full w-8 border-e-0" rdxNumberFieldDecrement>
+                    <svg class="block" [lucideIcon]="Minus" size="16" aria-hidden="true" />
                 </button>
                 <input
-                    class="text-foreground h-9 w-20 bg-transparent text-center tabular-nums outline-none"
+                    class="demo-input h-full w-[7ch] px-2 text-start font-normal tabular-nums focus:z-1"
                     rdxNumberFieldInput
                 />
-                <button
-                    class="text-foreground hover:bg-muted flex size-9 items-center justify-center outline-none select-none disabled:pointer-events-none disabled:opacity-40"
-                    rdxNumberFieldIncrement
-                >
-                    <svg class="flex" [lucideIcon]="Plus" size="16" />
+                <button class="demo-number-field-stepper h-full w-8 border-s-0" rdxNumberFieldIncrement>
+                    <svg class="block" [lucideIcon]="Plus" size="16" aria-hidden="true" />
                 </button>
             </div>
         </div>
@@ -58,6 +50,7 @@ export class NumberFieldPercentageExample {
         style: 'percent'
     };
 
+    protected readonly inputId = injectId('number-field-');
     protected readonly Minus = Minus;
     protected readonly Plus = Plus;
 }
