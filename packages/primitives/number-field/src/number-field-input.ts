@@ -1,4 +1,4 @@
-import { Directive, ElementRef, inject } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { getActiveElement } from '@radix-ng/primitives/core';
 import { injectNumberFieldRootContext } from './number-field-context';
 
@@ -33,8 +33,7 @@ import { injectNumberFieldRootContext } from './number-field-context';
         '[attr.data-valid]': 'rootContext.displayValid() === true ? "" : undefined',
         '[attr.data-touched]': 'rootContext.touchedState() ? "" : undefined',
         '[attr.data-dirty]': 'rootContext.dirtyState() ? "" : undefined',
-        '(focus)': 'onFocus($event)',
-        '(blur)': 'onBlur($event)',
+        '(focusout)': 'onBlur($event)',
         '(input)': 'onInput($event)',
         '(beforeinput)': 'onBeforeInput($event)',
         '(keydown)': 'onKeydown($event)',
@@ -46,27 +45,17 @@ export class RdxNumberFieldInput {
     private readonly elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
     protected readonly rootContext = injectNumberFieldRootContext();
 
-    /** Browsers place the caret at the start; we move it to the end on the first focus. */
-    private hasTouchedInput = false;
-
     constructor() {
-        this.rootContext.registerInput(this.elementRef.nativeElement);
-    }
-
-    onFocus(event: FocusEvent): void {
-        const root = this.rootContext;
-        if (root.readonly() || root.isDisabled() || this.hasTouchedInput) {
-            return;
-        }
-        this.hasTouchedInput = true;
-        const target = event.target as HTMLInputElement;
-        const length = target.value.length;
-        target.setSelectionRange(length, length);
+        const input = this.elementRef.nativeElement;
+        this.rootContext.registerInput(input);
+        inject(DestroyRef).onDestroy(() => {
+            if (this.rootContext.inputEl() === input) this.rootContext.registerInput(undefined);
+        });
     }
 
     onBeforeInput(event: InputEvent): void {
         // Only validate insertions; deletions and composition have `data === null`.
-        if (event.data == null) {
+        if (event.defaultPrevented || event.isComposing || event.data == null) {
             return;
         }
         const target = event.target as HTMLInputElement;
@@ -82,6 +71,7 @@ export class RdxNumberFieldInput {
 
     onInput(event: Event): void {
         const root = this.rootContext;
+        if (event.defaultPrevented || root.isDisabled() || root.readonly()) return;
         const targetValue = (event.target as HTMLInputElement).value;
 
         root.allowInputSync = false;
@@ -102,82 +92,99 @@ export class RdxNumberFieldInput {
 
     onKeydown(event: KeyboardEvent): void {
         const root = this.rootContext;
-        if (root.readonly() || root.isDisabled()) {
+        const isStep = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+        if (
+            event.defaultPrevented ||
+            root.readonly() ||
+            root.isDisabled() ||
+            event.isComposing ||
+            event.keyCode === 229 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            (event.altKey && !isStep)
+        ) {
             return;
         }
 
-        const key = event.key;
+        const boundary = event.key === 'Home' ? root.min() : event.key === 'End' ? root.max() : undefined;
+        if (!isStep && boundary === undefined) return;
 
-        if (key === 'ArrowUp' || key === 'ArrowDown') {
-            event.preventDefault();
-            const draftValue = root.allowInputSync ? null : root.parseNumber(root.inputValue());
-            root.allowInputSync = true;
-            const amount = root.getStepAmount(event);
-            root.incrementValue(amount, {
-                direction: key === 'ArrowUp' ? 1 : -1,
-                currentValue: draftValue,
-                event,
-                reason: 'keyboard'
-            });
-            root.commitValue(root.lastChangedValue ?? root.currentValue());
-        } else if (key === 'Home' && root.min() != null) {
-            event.preventDefault();
-            root.allowInputSync = true;
-            root.setValue(root.min()!, 'keyboard', event);
-            root.commitValue(root.lastChangedValue ?? root.currentValue());
-        } else if (key === 'End' && root.max() != null) {
-            event.preventDefault();
-            root.allowInputSync = true;
-            root.setValue(root.max()!, 'keyboard', event);
-            root.commitValue(root.lastChangedValue ?? root.currentValue());
-        }
+        event.preventDefault();
+        event.stopPropagation();
+        const draftValue = isStep && !root.allowInputSync ? root.parseNumber(root.inputValue()) : null;
+        root.allowInputSync = true;
+        const changed =
+            boundary !== undefined
+                ? root.setValue(boundary, 'keyboard', event)
+                : root.incrementValue(root.getStepAmount(event), {
+                      direction: event.key === 'ArrowUp' ? 1 : -1,
+                      currentValue: draftValue,
+                      event,
+                      reason: 'keyboard'
+                  });
+        if (changed) root.commitValue(root.lastChangedValue, 'keyboard', event);
     }
 
     onPaste(event: ClipboardEvent): void {
         const root = this.rootContext;
-        if (root.readonly() || root.isDisabled()) {
+        if (event.defaultPrevented || root.readonly() || root.isDisabled()) {
             return;
         }
 
-        const pastedData = event.clipboardData?.getData('text/plain') ?? '';
+        let pastedData: string;
+        try {
+            pastedData = event.clipboardData?.getData('text/plain') ?? '';
+        } catch {
+            return;
+        }
         // Prevent the subsequent `input` event from also handling the paste.
         event.preventDefault();
 
-        const parsedValue = root.parseNumber(pastedData);
+        const input = this.elementRef.nativeElement;
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? start;
+        const text = input.value.slice(0, start) + pastedData + input.value.slice(end);
+        const parsedValue = root.parseNumber(text);
         if (parsedValue !== null) {
             root.allowInputSync = false;
             root.setValue(parsedValue, 'input-paste', event);
-            root.setInputValue(pastedData);
+            input.setRangeText(pastedData, start, end, 'end');
+            root.setInputValue(text);
         }
     }
 
     onBlur(event: FocusEvent): void {
         const root = this.rootContext;
-        if (root.readonly() || root.isDisabled()) {
+        if (event.defaultPrevented || root.isDisabled()) {
             return;
         }
 
         root.markAsTouched();
-        root.commitInput(event);
+        if (!root.readonly()) root.commitInput(event);
     }
 
     onWheel(event: WheelEvent): void {
         const root = this.rootContext;
-        if (!root.allowWheelScrub() || root.isDisabled() || root.readonly()) {
+        if (event.defaultPrevented || !root.allowWheelScrub() || root.isDisabled() || root.readonly()) {
             return;
         }
         // Allow pinch-zoom and only scrub while focused.
-        if (event.ctrlKey || getActiveElement() !== this.elementRef.nativeElement) {
+        const input = this.elementRef.nativeElement;
+        if (event.ctrlKey || getActiveElement(input.ownerDocument) !== input) {
             return;
         }
 
+        const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        const delta = event.shiftKey && horizontal ? event.deltaX : event.deltaY;
+        if (delta === 0 || (horizontal && !event.shiftKey)) return;
+
         event.preventDefault();
         root.allowInputSync = true;
-        const amount = root.getStepAmount(event);
-        root.incrementValue(amount, {
-            direction: event.deltaY > 0 ? -1 : 1,
+        const changed = root.incrementValue(root.getStepAmount(event), {
+            direction: delta > 0 ? -1 : 1,
             event,
             reason: 'wheel'
         });
+        if (changed) root.commitValue(root.lastChangedValue, 'wheel', event);
     }
 }

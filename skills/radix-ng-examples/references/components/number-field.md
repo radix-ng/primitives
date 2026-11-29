@@ -8,7 +8,7 @@ A numeric input with stepper buttons, drag-to-scrub, locale-aware formatting and
 
 ## Features
 
-- ✅ Controlled or uncontrolled value, with cancelable `(onValueChange)` and `(onValueCommitted)`.
+- ✅ Editable numeric value with cancelable change requests and commit events.
 - ✅ Stepper buttons with press-and-hold auto-repeat.
 - ✅ Keyboard control — arrow keys, `Home`/`End`, plus `Alt` (small) and `Shift` (large) steps.
 - ✅ Drag-to-scrub via the Scrub Area (Pointer Lock with an optional virtual cursor).

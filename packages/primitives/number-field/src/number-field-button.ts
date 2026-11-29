@@ -69,7 +69,7 @@ export abstract class RdxNumberFieldButton {
         return this.isIncrement ? 1 : -1;
     }
 
-    private get pressReason(): NumberFieldChangeReason {
+    private get pressReason(): Extract<NumberFieldChangeReason, 'increment-press' | 'decrement-press'> {
         return this.isIncrement ? 'increment-press' : 'decrement-press';
     }
 
@@ -91,28 +91,26 @@ export abstract class RdxNumberFieldButton {
                     reason: this.pressReason
                 });
             },
-            onStop: () => root.commitValue(root.lastChangedValue ?? root.currentValue())
+            onStop: (event) => root.commitValue(root.lastChangedValue ?? root.currentValue(), this.pressReason, event)
         });
     }
 
     onClick(event: MouseEvent): void {
-        if (event.defaultPrevented || this.interactionDisabled() || this.press.shouldSkipClick()) {
+        if (event.defaultPrevented || this.interactionDisabled() || this.press.shouldSkipClick(event)) {
             return;
         }
 
         this.commitDirtyValue(event);
 
-        const amount = this.rootContext.getStepAmount(event);
-        const prev = this.rootContext.currentValue();
-        this.rootContext.incrementValue(amount, {
+        const root = this.rootContext;
+        const changed = root.incrementValue(root.getStepAmount(event), {
             direction: this.direction,
             event,
             reason: this.pressReason
         });
 
-        const committed = this.rootContext.lastChangedValue ?? this.rootContext.currentValue();
-        if (committed !== prev) {
-            this.rootContext.commitValue(committed);
+        if (changed) {
+            root.commitValue(root.lastChangedValue, this.pressReason, event);
         }
     }
 
@@ -124,10 +122,11 @@ export abstract class RdxNumberFieldButton {
 
         // Sync the dirty input value before starting the hold sequence.
         this.commitDirtyValue(event);
+        this.rootContext.lastChangedValue = null;
 
         if (!isTouchLikePointerType(event.pointerType)) {
             // Focus the input so the user can continue with the keyboard.
-            this.rootContext.inputEl()?.focus();
+            this.rootContext.focusInput();
         }
 
         this.press.onPointerDown(event);
@@ -136,10 +135,11 @@ export abstract class RdxNumberFieldButton {
     /** Commits a typed-but-not-yet-blurred input value so stepping starts from it. */
     private commitDirtyValue(event: Event): void {
         const root = this.rootContext;
+        if (root.allowInputSync) return;
         root.allowInputSync = true;
         const parsed = root.parseNumber(root.inputValue());
         if (parsed !== null) {
-            root.setValue(parsed, this.pressReason, event, this.direction);
+            root.setValue(parsed, this.pressReason, event);
         }
     }
 }

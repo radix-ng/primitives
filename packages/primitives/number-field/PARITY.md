@@ -6,8 +6,9 @@ Initial inventory: 2026-11-17. Reference pin: **Base UI 1.9.0**,
 Primary counterpart: [number-field](https://github.com/mui/base-ui/tree/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/number-field).
 Pinned exported parts/functions: `Root`, `Group`, `Increment`, `Decrement`, `Input`, `ScrubArea`, `ScrubAreaCursor`.
 
-**Scope.** Paired browsers cover value initialization, late defaults, text precision and blur
-commits. Angular form ownership and reset have focused tests.
+**Scope.** Paired browsers cover value initialization, late defaults, text edits, keyboard,
+steppers, wheel, scrub, and readonly native validation. Angular form ownership and reset have
+focused tests.
 
 **Breaking changes are permitted; backward compatibility does not constrain the target.** Apply the
 [state ownership/defaults contract](../../../docs/engineering/state-ownership.md) per field. Inputs,
@@ -60,11 +61,12 @@ boundaries explicitly instead of converting all models to readonly inputs.
 “Source” identifies a local implementation fact. “Compare/verify/audit” is pending work. Priorities
 describe the target work, not a certificate or a reproduced defect count.
 
-| Area                         | Current observation / required target comparison                                                                                                                                                | Priority        |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Value ownership and defaults | The model and CVA share one value. The supplied value takes precedence and an uncontrolled default seeds the field once. See [form precedence cases](#form-precedence-cases).                   | Verified subset |
-| Draft versus committed value | The [blur cases](#text-precision-and-blur) cover partial input, default display formatting, explicit rounding and cancellation. Compare paste, external writes while editing and scrub commits. | Verified subset |
-| Numeric interaction          | Compare locale parsing, min/max/step/clamping, committed-event timing, spin buttons, keyboard/wheel/scrub gestures, native submit and validation.                                               | P2              |
+| Area                         | Current observation / required target comparison                                                                                                                                              | Priority        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Value ownership and defaults | The model and CVA share one value. The supplied value takes precedence and an uncontrolled default seeds the field once. See [form precedence cases](#form-precedence-cases).                 | Verified subset |
+| Draft versus committed value | Paired cases cover [blur](#text-precision-and-blur), paste over a selection, caret restoration, and French decimal/group separators. External writes during a live draft and IME remain open. | Verified subset |
+| Numeric interaction          | Paired cases cover precise stepper arithmetic, hold at a bound, canceled keyboard steps, empty negative ranges, wheel commits, and scrub release and unmount.                                 | Verified subset |
+| Native constraints           | The authored numeric input mirrors readonly state. An empty readonly required field serializes and does not prevent native submission.                                                        | Verified subset |
 
 Also compare the actual emitted per-part attributes/CSS variables with both the pinned declaration
 files and runtime state mapping. Check native hosts, event reasons/details/default prevention,
@@ -95,12 +97,12 @@ adapters, interaction state and native reset.
 ## Evidence inventory and next checks
 
 - [Local units](__tests__/number-field.spec.ts) cover `value`, form writes, reset, disabled state and numeric interactions.
-- [Paired browser comparisons](../../../apps/parity-testing/primitives/number-field/README.md) cover defaults, serialization, keyboard edits and blur commits.
+- [Paired browser comparisons](../../../apps/parity-testing/primitives/number-field/README.md) cover defaults, serialization, keyboard edits, blur, paste, stepper, wheel and scrub commits.
 - [Storybook browser regressions](../../../apps/visual-regression/tests/number-field.behavior.spec.ts) cover increment/decrement and press-and-hold.
 - [SSR rendering](../../../apps/radix-ssr-testing/src/ssr-rendering.spec.ts) checks form and model precedence in serialized inputs.
 
-Locale parsing, paste, keyboard cancellation, bounds and pointer/gesture commits remain open.
-See the
+IME, additional locales, touch and pen holds, real pointer lock, and per-part Field state attributes
+remain open. See the
 [verification skill](../../../.agents/skills/radix-testing/SKILL.md),
 [matrix index](../../../docs/engineering/parity-matrices.md) and
 [upstream preparation guide](../../../docs/engineering/upstream-reference.md).
@@ -121,3 +123,16 @@ numeric value in place. Keyboard stepping uses the stored number when the displa
 Arithmetic cleanup removes representational noise within a bounded tolerance.
 [Pinned blur handler](https://github.com/mui/base-ui/blob/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/number-field/input/NumberFieldInput.tsx#L139)
 · [Arithmetic regressions](__tests__/number-field.spec.ts)
+
+## Stepping and commit metadata
+
+Stepper buttons keep the full numeric value when the display is formatted. A pointer press changes
+the value immediately and commits on release. A hold stops stepping at the bound. Canceled keyboard
+requests and steps at a boundary emit no commit. An empty field starts at zero clamped to its bounds
+without step snapping. Wheel input ignores horizontal gestures and commits an accepted vertical
+step immediately. Scrub release commits once. Removing the scrub area clears the scrubbing state.
+
+`onValueCommitted` emits `{ value, eventDetails }` with the reason and native event. The paired
+fixtures compare the reason, event type and trust flag with Base UI. Angular forms keep using the
+editable value model and form adapters.
+[Paired scenarios](../../../apps/parity-testing/primitives/number-field/tests/number-field.parity.spec.ts)

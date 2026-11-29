@@ -1,4 +1,15 @@
-import { computed, Directive, effect, ElementRef, inject, input, numberAttribute, signal } from '@angular/core';
+import {
+    computed,
+    DestroyRef,
+    Directive,
+    effect,
+    ElementRef,
+    inject,
+    input,
+    numberAttribute,
+    Renderer2,
+    signal
+} from '@angular/core';
 import { NumberInput, rdxPlatform } from '@radix-ng/primitives/core';
 import { injectNumberFieldRootContext } from './number-field-context';
 import { provideNumberFieldScrubAreaContext, RdxNumberFieldScrubAreaContext } from './number-field-scrub-area-context';
@@ -82,9 +93,9 @@ export class RdxNumberFieldScrubArea {
 
     private readonly scrubAreaEl = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-    private isScrubbingRef = false;
-    private didMove = false;
-    private pointerDownTarget: EventTarget | null = null;
+    private stopScrubbing?: () => void;
+    private nativeClickReceived = false;
+    private clickTimer?: number;
     private virtualCursorCoords = { x: 0, y: 0 };
     private visualScale = 1;
 
@@ -99,130 +110,141 @@ export class RdxNumberFieldScrubArea {
     private readonly canScrub = computed(() => !this.rootContext.isDisabled() && !this.rootContext.readonly());
 
     constructor() {
-        const root = this.rootContext;
+        const unlistenClick = inject(Renderer2).listen(
+            this.scrubAreaEl,
+            'click',
+            () => {
+                this.nativeClickReceived = true;
+            },
+            { capture: true }
+        );
+        inject(DestroyRef).onDestroy(() => {
+            this.stopScrubbing?.();
+            this.scrubAreaEl.ownerDocument.defaultView?.clearTimeout(this.clickTimer);
+            unlistenClick();
+        });
 
-        // Register global listeners only while actively scrubbing.
-        effect((onCleanup) => {
-            if (!root.inputEl() || !this.canScrub() || !this.isScrubbing()) {
-                return;
-            }
-
-            let cumulativeDelta = 0;
-
-            const handlePointerMove = (event: PointerEvent) => {
-                if (!this.isScrubbingRef) {
-                    return;
-                }
-                event.preventDefault();
-                this.onScrub(event);
-
-                const { movementX, movementY } = event;
-                cumulativeDelta += this.direction() === 'vertical' ? movementY : movementX;
-
-                if (Math.abs(cumulativeDelta) >= this.pixelSensitivity()) {
-                    cumulativeDelta = 0;
-                    this.didMove = true;
-                    const dValue = this.direction() === 'vertical' ? -movementY : movementX;
-                    const stepAmount = root.getStepAmount(event);
-                    const rawAmount = dValue * stepAmount;
-
-                    if (rawAmount !== 0) {
-                        root.allowInputSync = true;
-                        root.incrementValue(Math.abs(rawAmount), {
-                            direction: rawAmount >= 0 ? 1 : -1,
-                            event,
-                            reason: 'scrub'
-                        });
-                    }
-                }
-            };
-
-            const handlePointerUp = (event: PointerEvent) => {
-                const finish = () => {
-                    try {
-                        this.scrubAreaEl.ownerDocument.exitPointerLock();
-                    } catch {
-                        // Ignore — pointer lock may not be active.
-                    }
-                    this.isScrubbingRef = false;
-                    this.onScrubbingChange(false, event);
-                    root.commitValue(root.lastChangedValue ?? root.currentValue());
-
-                    // Manually dispatch a click when no movement happened, since preventDefault on
-                    // pointerdown suppresses the browser's synthetic click.
-                    if (!this.didMove && this.pointerDownTarget && root.inputEl()) {
-                        this.pointerDownTarget.dispatchEvent(
-                            new MouseEvent('click', { bubbles: true, cancelable: true })
-                        );
-                    }
-
-                    this.didMove = false;
-                    this.pointerDownTarget = null;
-                };
-
-                if (rdxPlatform.engine.gecko) {
-                    // Firefox needs a small delay or pointer lock won't release on a soft click.
-                    setTimeout(finish, 20);
-                } else {
-                    finish();
-                }
-            };
-
-            const win = this.scrubAreaEl.ownerDocument.defaultView ?? window;
-            const vV = win.visualViewport;
-            const handleVisualResize = () => {
-                if (vV) {
-                    this.visualScale = vV.scale;
-                }
-            };
-            handleVisualResize();
-
-            win.addEventListener('pointermove', handlePointerMove, true);
-            win.addEventListener('pointerup', handlePointerUp, true);
-            win.addEventListener('pointercancel', handlePointerUp, true);
-            vV?.addEventListener('resize', handleVisualResize);
-
-            onCleanup(() => {
-                win.removeEventListener('pointermove', handlePointerMove, true);
-                win.removeEventListener('pointerup', handlePointerUp, true);
-                win.removeEventListener('pointercancel', handlePointerUp, true);
-                vV?.removeEventListener('resize', handleVisualResize);
-            });
+        effect(() => {
+            if (!this.rootContext.inputEl() || !this.canScrub()) this.stopScrubbing?.();
         });
     }
 
     async onPointerDown(event: PointerEvent): Promise<void> {
-        const isMainButton = !event.button || event.button === 0;
-        if (event.defaultPrevented || !isMainButton || !this.canScrub()) {
+        const root = this.rootContext;
+        if (event.defaultPrevented || event.button !== 0 || !this.canScrub() || !root.inputEl() || root.isScrubbing()) {
             return;
         }
 
         const isTouch = event.pointerType === 'touch';
+        const requestLock = !isTouch && !rdxPlatform.engine.webkit;
         this.isTouchInput.set(isTouch);
 
         if (event.pointerType === 'mouse') {
             event.preventDefault();
-            this.rootContext.inputEl()?.focus();
+            root.focusInput();
         }
 
-        this.isScrubbingRef = true;
-        this.didMove = false;
-        this.pointerDownTarget = event.target;
-        this.onScrubbingChange(true, event);
+        const stop = this.beginScrubbing(event, requestLock);
+        if (!requestLock) return;
 
         // WebKit causes significant layout shift with the native pointer-lock message.
-        if (!isTouch && !rdxPlatform.engine.webkit) {
-            try {
-                await this.scrubAreaEl.ownerDocument.body.requestPointerLock();
-                this.isPointerLockDenied.set(false);
-            } catch {
-                this.isPointerLockDenied.set(true);
-            } finally {
-                if (this.isScrubbingRef) {
-                    this.onScrubbingChange(true, event);
-                }
-            }
+        try {
+            await this.scrubAreaEl.ownerDocument.body.requestPointerLock();
+            if (this.stopScrubbing === stop) this.isPointerLockDenied.set(false);
+            else if (!root.isScrubbing()) this.releasePointerLock();
+        } catch {
+            if (this.stopScrubbing === stop) this.isPointerLockDenied.set(true);
         }
+    }
+
+    private beginScrubbing(start: PointerEvent, requestLock: boolean): () => void {
+        const root = this.rootContext;
+        const win = this.scrubAreaEl.ownerDocument.defaultView ?? window;
+        const viewport = win.visualViewport;
+        const listeners = new AbortController();
+        const capture = { capture: true, signal: listeners.signal };
+        // A fast pointerup can arrive before Angular renders the scrubbing state.
+        let cumulativeDelta = 0;
+        let didMove = false;
+        let releaseTimer: number | undefined;
+
+        const stop = () => {
+            listeners.abort();
+            win.clearTimeout(releaseTimer);
+            this.stopScrubbing = undefined;
+            this.isScrubbing.set(false);
+            root.isScrubbing.set(false);
+            if (requestLock) this.releasePointerLock();
+        };
+        this.stopScrubbing = stop;
+        win.clearTimeout(this.clickTimer);
+        this.nativeClickReceived = false;
+        this.isPointerLockDenied.set(false);
+        this.isScrubbing.set(true);
+        root.isScrubbing.set(true);
+        this.visualScale = viewport?.scale ?? 1;
+        this.positionCursor(start);
+
+        win.addEventListener(
+            'pointermove',
+            (event) => {
+                if (event.pointerId !== start.pointerId) return;
+                event.preventDefault();
+                this.onScrub(event);
+
+                const vertical = this.direction() === 'vertical';
+                const movement = vertical ? -event.movementY : event.movementX;
+                cumulativeDelta += movement;
+                if (Math.abs(cumulativeDelta) < this.pixelSensitivity()) return;
+                cumulativeDelta = 0;
+                didMove = true;
+                const amount = movement * root.getStepAmount(event);
+                if (amount === 0) return;
+
+                root.allowInputSync = true;
+                root.incrementValue(Math.abs(amount), { direction: amount > 0 ? 1 : -1, event, reason: 'scrub' });
+            },
+            capture
+        );
+        win.addEventListener(
+            'pointerup',
+            (event) => {
+                if (event.pointerId !== start.pointerId) return;
+                listeners.abort();
+                const finish = () => {
+                    stop();
+                    if (!didMove && start.target) {
+                        // The native click follows pointerup. Pointer lock may retarget it away from this area.
+                        this.clickTimer = win.setTimeout(() => {
+                            if (!this.nativeClickReceived) {
+                                start.target?.dispatchEvent(
+                                    new win.MouseEvent('click', { bubbles: true, cancelable: true })
+                                );
+                            }
+                        }, 0);
+                    }
+                    root.commitValue(root.currentValue(), 'scrub', event);
+                };
+                // Firefox needs a short delay to release pointer lock after a soft click.
+                if (requestLock && rdxPlatform.engine.gecko) releaseTimer = win.setTimeout(finish, 20);
+                else finish();
+            },
+            capture
+        );
+        win.addEventListener(
+            'pointercancel',
+            (event) => {
+                if (event.pointerId === start.pointerId) stop();
+            },
+            capture
+        );
+        viewport?.addEventListener('resize', () => (this.visualScale = viewport.scale), { signal: listeners.signal });
+        return stop;
+    }
+
+    private releasePointerLock(): void {
+        const document = this.scrubAreaEl.ownerDocument;
+        if (document.pointerLockElement === document.body) document.exitPointerLock();
     }
 
     onTouchStart(event: TouchEvent): void {
@@ -264,12 +286,9 @@ export class RdxNumberFieldScrubArea {
         this.updateCursorTransform(newCoords.x, newCoords.y);
     }
 
-    private onScrubbingChange(scrubbing: boolean, event: PointerEvent): void {
-        this.isScrubbing.set(scrubbing);
-        this.rootContext.isScrubbing.set(scrubbing);
-
+    private positionCursor(event: PointerEvent): void {
         const cursor = this.cursorEl();
-        if (!cursor || !scrubbing) {
+        if (!cursor) {
             return;
         }
 

@@ -206,8 +206,8 @@
         },
         {
           "name": "onValueCommitted",
-          "type": "number | null",
-          "description": "Emitted when the value is committed: on blur after typing, or when a pointer is released\nafter scrubbing or pressing a button. Fires together with `onValueChange` for keyboard input."
+          "type": "RdxNumberFieldValueCommitEvent",
+          "description": "Emitted when the value is committed: on blur after typing, or when a pointer is released\nafter scrubbing or pressing a button. Fires together with `onValueChange` for keyboard and wheel steps."
         },
         {
           "name": "touch",

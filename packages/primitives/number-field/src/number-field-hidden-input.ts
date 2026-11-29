@@ -23,6 +23,7 @@ import { injectNumberFieldRootContext } from './number-field-context';
         '[attr.max]': 'rootContext.max()',
         '[attr.step]': 'rootContext.step()',
         '[disabled]': 'rootContext.isDisabled()',
+        '[readOnly]': 'rootContext.readonly()',
         '[attr.required]': 'rootContext.required() ? "" : undefined',
         style: 'transform: translateX(-100%); position: absolute; overflow: hidden; pointer-events: none; opacity: 0; margin: 0;',
         '(focus)': 'onFocus()',
@@ -40,21 +41,19 @@ export class RdxNumberFieldHiddenInput {
 
     /** Move focus to the visible input when the hidden one is focused (e.g. via form validation). */
     onFocus(): void {
-        this.rootContext.inputEl()?.focus();
+        this.rootContext.focusInput();
     }
 
     /** Handle browser autofill, which writes directly to the hidden numeric input. */
     onChange(event: Event): void {
         const root = this.rootContext;
-        if (root.isDisabled() || root.readonly()) {
+        if (event.defaultPrevented || root.isDisabled() || root.readonly()) {
             return;
         }
 
         const nextValue = (event.target as HTMLInputElement).valueAsNumber;
         const parsedValue = Number.isNaN(nextValue) ? null : nextValue;
 
-        root.allowInputSync = true;
         root.setValue(parsedValue, 'none', event);
-        root.commitValue(root.lastChangedValue ?? root.currentValue());
     }
 }

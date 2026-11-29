@@ -24,6 +24,9 @@ export const START_AUTO_CHANGE_DELAY = 400;
 /** Pointer travel (px) that cancels a hold, treating the gesture as a scroll. */
 export const SCROLLING_POINTER_MOVE_DISTANCE = 8;
 
+const TOUCH_HOLD_DELAY = 50;
+const TOUCH_HOLD_MAX_MOVES = 3;
+
 const STEP_EPSILON_FACTOR = 1e-10;
 const MAX_FLOATING_POINT_CLEANUP_DELTA = 1e-10;
 
@@ -164,16 +167,16 @@ export interface PressAndHoldOptions {
     /** Pointer travel (px) that cancels the hold as a scroll. */
     scrollDistance: number;
     /** Runs on each tick; return `false` to stop auto-repeating (e.g. a bound was hit). */
-    tick: (event: PointerEvent) => boolean | void;
-    /** Runs once when the press ends (pointerup / cancel / scroll). */
+    tick: (event: MouseEvent) => boolean | void;
+    /** Runs once when an active step or hold is released. */
     onStop?: (event: PointerEvent) => void;
 }
 
 export interface PressAndHold {
     readonly isPressing: Signal<boolean>;
     onPointerDown(event: PointerEvent): void;
-    /** Whether the following synthetic `click` should be ignored (a hold already ticked). */
-    shouldSkipClick(): boolean;
+    /** Whether the pointer already stepped before this click. */
+    shouldSkipClick(event: MouseEvent): boolean;
 }
 
 /**
@@ -183,79 +186,90 @@ export interface PressAndHold {
 export function createPressAndHold(options: PressAndHoldOptions): PressAndHold {
     const destroyRef = inject(DestroyRef);
     const isPressing = signal(false);
+    let cancelPress: (() => void) | undefined;
+    let handledPointerClick = false;
 
-    let startEvent: PointerEvent | null = null;
-    let startX = 0;
-    let startY = 0;
-    let didTick = false;
-    let tickTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const clearTick = () => {
-        if (tickTimer !== undefined) {
-            clearTimeout(tickTimer);
-            tickTimer = undefined;
-        }
-    };
-
-    const scheduleTick = (delay: number) => {
-        tickTimer = setTimeout(() => {
-            if (options.disabled() || !startEvent) {
-                stop(startEvent);
-                return;
-            }
-            didTick = true;
-            const shouldContinue = options.tick(startEvent);
-            if (shouldContinue === false) {
-                clearTick();
-                return;
-            }
-            scheduleTick(options.tickDelay);
-        }, delay);
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-        // Treat a moving touch/pen gesture as a scroll and cancel the hold.
-        if (startEvent && startEvent.pointerType !== 'mouse') {
-            const dx = event.clientX - startX;
-            const dy = event.clientY - startY;
-            if (Math.hypot(dx, dy) > options.scrollDistance) {
-                stop(event);
-            }
-        }
-    };
-
-    const stop = (event: PointerEvent | null) => {
-        if (!isPressing()) {
-            return;
-        }
-        clearTick();
-        window.removeEventListener('pointerup', stop, true);
-        window.removeEventListener('pointercancel', stop, true);
-        window.removeEventListener('pointermove', onPointerMove, true);
-        isPressing.set(false);
-        if (event) {
-            options.onStop?.(event);
-        }
-    };
-
-    destroyRef.onDestroy(() => stop(null));
+    destroyRef.onDestroy(() => cancelPress?.());
 
     return {
         isPressing: isPressing.asReadonly(),
-        shouldSkipClick: () => didTick,
+        shouldSkipClick: (event) => event.detail !== 0 && handledPointerClick,
         onPointerDown(event: PointerEvent) {
-            if (options.disabled() || isPressing()) {
-                return;
-            }
-            startEvent = event;
-            startX = event.clientX;
-            startY = event.clientY;
-            didTick = false;
+            if (options.disabled() || isPressing()) return;
+            const button = event.currentTarget as HTMLElement;
+            const win = button.ownerDocument.defaultView;
+            if (!win) return;
+
+            const touch = event.pointerType === 'touch' || event.pointerType === 'pen';
+            const listeners = new AbortController();
+            const capture = { capture: true, signal: listeners.signal };
+            let timer: number | undefined;
+            let touchMoves = 0;
+            handledPointerClick = false;
             isPressing.set(true);
-            window.addEventListener('pointerup', stop, true);
-            window.addEventListener('pointercancel', stop, true);
-            window.addEventListener('pointermove', onPointerMove, true);
-            scheduleTick(options.startDelay);
+
+            const stopRepeating = () => win.clearTimeout(timer);
+            const cleanup = () => {
+                stopRepeating();
+                listeners.abort();
+                isPressing.set(false);
+                cancelPress = undefined;
+            };
+            cancelPress = cleanup;
+
+            const start = (trigger: MouseEvent) => {
+                stopRepeating();
+                if (options.disabled()) return;
+                handledPointerClick = true;
+                const repeat = () => {
+                    if (!options.disabled() && options.tick(trigger) !== false) {
+                        timer = win.setTimeout(repeat, options.tickDelay);
+                    }
+                };
+                if (options.tick(trigger) !== false) {
+                    timer = win.setTimeout(repeat, options.startDelay + options.tickDelay);
+                }
+            };
+
+            win.addEventListener(
+                'pointerup',
+                (up) => {
+                    if (up.pointerId !== event.pointerId) return;
+                    cleanup();
+                    if (handledPointerClick) options.onStop?.(up);
+                },
+                capture
+            );
+            win.addEventListener(
+                'pointercancel',
+                (cancel) => {
+                    if (cancel.pointerId === event.pointerId) cleanup();
+                },
+                capture
+            );
+            if (touch) {
+                win.addEventListener(
+                    'pointermove',
+                    (move) => {
+                        if (move.pointerId !== event.pointerId) return;
+                        touchMoves += 1;
+                        const distance = Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY);
+                        if (
+                            distance > options.scrollDistance ||
+                            (!handledPointerClick && touchMoves >= TOUCH_HOLD_MAX_MOVES)
+                        ) {
+                            stopRepeating();
+                        }
+                    },
+                    capture
+                );
+                timer = win.setTimeout(() => start(event), TOUCH_HOLD_DELAY);
+            } else {
+                button.addEventListener('mouseleave', stopRepeating, { signal: listeners.signal });
+                button.addEventListener('mouseenter', start, { signal: listeners.signal });
+                event.preventDefault();
+                start(event);
+            }
         }
     };
 }

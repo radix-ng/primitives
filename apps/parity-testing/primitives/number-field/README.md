@@ -18,5 +18,10 @@ compact display, explicit rounding of typed and supplied values, acceptance and 
 clears, and partial drafts. They compare text, `FormData`, change reasons and commit counts without
 reviewed differences.
 
+Thirteen interaction cases cover paste selection and caret, French decimal input, precise pointer
+steps, holds at a bound, keyboard cancellation and bounds, wheel commits, readonly required native
+validation, and scrub release, click and unmount. The checkpoints record commit reasons and native
+event types. The scrub cases use real pointer interactions with pointer lock denied in the fixture.
+
 Angular form adapters and reset ownership are covered in the
 [Number Field matrix](../../../../packages/primitives/number-field/PARITY.md#form-precedence-cases).

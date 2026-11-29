@@ -10,6 +10,10 @@ interface FieldState {
     commits: Probe['commits'];
 }
 
+function commit(value: number | null, reason: string, type: string): Probe['commits'][number] {
+    return { value, reason, type, trusted: true };
+}
+
 function fieldState(
     value: number | null,
     text = String(value ?? ''),
@@ -36,16 +40,53 @@ class NumberFieldDriver {
         return this.page.getByRole('textbox', { name: 'Amount' });
     }
 
+    get root() {
+        return this.page.locator('[data-root]');
+    }
+
     async goto(name: string) {
+        if (name.startsWith('scrub-')) {
+            await this.page.addInitScript(() => {
+                Element.prototype.requestPointerLock = () =>
+                    Promise.reject(new Error('Pointer lock denied in fixture'));
+            });
+        }
         await this.page.goto('/' + this.framework + '.html?case=' + name);
         await expect(this.input).toBeVisible();
         this.metadata = await this.page.evaluate(() => window.numberFieldParity.reference);
     }
 
     async type(text: string) {
-        // The first focus places the caret at the end. Focus before replacing the full text.
         await this.input.focus();
         await this.input.fill(text);
+    }
+
+    async paste(text: string, start: number, end = start) {
+        await this.input.focus();
+        await this.input.evaluate(
+            (input: HTMLInputElement, selection) => {
+                input.setSelectionRange(selection.start, selection.end);
+                const clipboardData = new DataTransfer();
+                clipboardData.setData('text/plain', selection.text);
+                const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+                // Firefox filters constructor clipboard data on synthetic paste events.
+                Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+                input.dispatchEvent(event);
+            },
+            { text, start, end }
+        );
+    }
+
+    async startScrub() {
+        const scrub = this.page.locator('[data-scrub]');
+        const box = await scrub.boundingBox();
+        if (!box) throw new Error('Scrub area is unavailable');
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await this.page.mouse.move(x, y);
+        await this.page.mouse.down();
+        await expect(this.root).toHaveAttribute('data-scrubbing', '');
+        return { x, y };
     }
 
     async blur() {
@@ -82,7 +123,12 @@ const defaults = Object.entries(cases).map(([name, options]) => ({
 
         await driver.input.press('ArrowUp');
         const edited = bound ? 9 : initial === null ? 0 : initial + 1;
-        const editedState = fieldState(edited, String(edited), [{ value: edited, reason: 'keyboard' }], [edited]);
+        const editedState = fieldState(
+            edited,
+            String(edited),
+            [{ value: edited, reason: 'keyboard' }],
+            [commit(edited, 'keyboard', 'keydown')]
+        );
         await driver.checkpoint('accepted edit follows the effective value', editedState);
         await driver.page.getByRole('button', { name: 'Change default' }).click();
         await driver.checkpoint('late default preserves the edited value', editedState);
@@ -106,7 +152,7 @@ const editing = [
             await d.type(String(value));
             await d.checkpoint('the live value retains all digits', fieldState(value, String(value), changes));
             await d.blur();
-            const committed = fieldState(value, '1.235', changes, [value]);
+            const committed = fieldState(value, '1.235', changes, [commit(value, 'input-blur', 'focusout')]);
             await d.checkpoint('blur formats the display and commits the exact value', committed);
             await d.input.focus();
             await d.blur();
@@ -134,7 +180,10 @@ const editing = [
                 fieldState(1.24, '1.239', changes)
             );
             await d.blur();
-            await d.checkpoint('blur formats the draft and commits once', fieldState(1.24, '1.24', changes, [1.24]));
+            await d.checkpoint(
+                'blur formats the draft and commits once',
+                fieldState(1.24, '1.24', changes, [commit(1.24, 'input-blur', 'focusout')])
+            );
         }
     },
     ...(['blur-external-rounding', 'blur-canceled-rounding'] as const).map((name) => ({
@@ -150,7 +199,7 @@ const editing = [
                     canceled ? 1.239 : 1.24,
                     '1.24',
                     [{ value: 1.24, reason: 'input-blur' }],
-                    canceled ? [] : [1.24]
+                    canceled ? [] : [commit(1.24, 'input-blur', 'focusout')]
                 )
             );
         }
@@ -169,7 +218,7 @@ const editing = [
                     canceled ? 6 : null,
                     '',
                     canceled ? [...changes, ...changes] : changes,
-                    canceled ? [] : [null]
+                    canceled ? [] : [commit(null, 'input-clear', 'focusout')]
                 )
             );
         }
@@ -184,7 +233,155 @@ const editing = [
     }
 ];
 
-const scenarios = [...defaults, ...editing];
+const interactions = [
+    {
+        name: 'paste-selection',
+        async run(d: NumberFieldDriver) {
+            await d.paste('5', 1, 2);
+            await d.checkpoint(
+                'only the selection is replaced',
+                fieldState(153, '153', [{ value: 153, reason: 'input-paste' }])
+            );
+            await expect
+                .poll(() => d.input.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]))
+                .toEqual([2, 2]);
+        }
+    },
+    {
+        name: 'paste-localized',
+        async run(d: NumberFieldDriver) {
+            await d.paste('1 234,5', 0);
+            await d.checkpoint(
+                'localized paste records a plain native number',
+                fieldState(1234.5, '1 234,5', [{ value: 1234.5, reason: 'input-paste' }])
+            );
+        }
+    },
+    {
+        name: 'stepper-precision',
+        async run(d: NumberFieldDriver) {
+            await d.checkpoint('formatted display retains the exact form value', fieldState(1.23456, '1.235'));
+            await d.page.getByRole('button', { name: 'Increase' }).click();
+            await d.checkpoint(
+                'pointer step preserves precision and commits once',
+                fieldState(
+                    2.23456,
+                    '2.235',
+                    [{ value: 2.23456, reason: 'increment-press' }],
+                    [commit(2.23456, 'increment-press', 'pointerup')]
+                )
+            );
+            await expect(d.input).toBeFocused();
+        }
+    },
+    {
+        name: 'stepper-hold',
+        async run(d: NumberFieldDriver) {
+            const stepper = d.page.getByRole('button', { name: 'Increase' });
+            await stepper.hover();
+            await d.page.mouse.down();
+            await d.checkpoint(
+                'press changes the value before release',
+                fieldState(6, '6', [{ value: 6, reason: 'increment-press' }])
+            );
+            const changes = [6, 7].map((value) => ({ value, reason: 'increment-press' }));
+            await d.checkpoint('hold repeats up to the bound without committing', fieldState(7, '7', changes));
+            await d.page.mouse.up();
+            await d.checkpoint(
+                'release commits the final value once at the bound',
+                fieldState(7, '7', changes, [commit(7, 'increment-press', 'pointerup')])
+            );
+        }
+    },
+    ...(['keyboard-canceled', 'keyboard-prevented', 'keyboard-boundary'] as const).map((name) => ({
+        name,
+        async run(d: NumberFieldDriver) {
+            if (name === 'keyboard-prevented') {
+                await d.input.evaluate((input) =>
+                    input.addEventListener('keydown', (event) => event.preventDefault(), { capture: true, once: true })
+                );
+            }
+            await d.input.press('ArrowUp');
+            if (name === 'keyboard-boundary') await d.input.press('End');
+            const changes = name === 'keyboard-canceled' ? [{ value: 7, reason: 'keyboard' }] : [];
+            await d.checkpoint('no accepted keyboard step means no commit', fieldState(6, '6', changes));
+        }
+    })),
+    {
+        name: 'keyboard-empty-boundary',
+        async run(d: NumberFieldDriver) {
+            await d.input.press('ArrowDown');
+            await d.checkpoint(
+                'an empty negative range starts at the bound nearest zero',
+                fieldState(-1, '-1', [{ value: -1, reason: 'keyboard' }], [commit(-1, 'keyboard', 'keydown')])
+            );
+        }
+    },
+    {
+        name: 'wheel-focused',
+        async run(d: NumberFieldDriver) {
+            await d.input.focus();
+            await d.input.hover();
+            await d.page.mouse.wheel(80, 0);
+            await d.page.evaluate(
+                () =>
+                    new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+            );
+            await d.checkpoint('horizontal wheel leaves the value unchanged', fieldState(6));
+            await d.page.mouse.wheel(0, -80);
+            const changed = fieldState(7, '7', [{ value: 7, reason: 'wheel' }], [commit(7, 'wheel', 'wheel')]);
+            await d.checkpoint('vertical wheel commits before blur', changed);
+            await d.blur();
+            await d.checkpoint('blur does not repeat a wheel commit', changed);
+        }
+    },
+    {
+        name: 'readonly-required',
+        async run(d: NumberFieldDriver) {
+            const native = d.page.locator('input[type=number]');
+            await expect(native).toHaveJSProperty('readOnly', true);
+            await expect(native).toHaveJSProperty('willValidate', false);
+            await expect.poll(() => d.root.evaluate((root) => root.closest('form')!.checkValidity())).toBe(true);
+            await d.checkpoint('readonly empty value can be serialized', fieldState(null));
+        }
+    },
+    ...(['scrub-release', 'scrub-click', 'scrub-unmount'] as const).map((name) => ({
+        name,
+        async run(d: NumberFieldDriver) {
+            const area = d.page.locator('[data-scrub]');
+            if (name === 'scrub-click') {
+                await area.click();
+                await d.checkpoint(
+                    'a fast release commits once',
+                    fieldState(6, '6', [], [commit(6, 'scrub', 'pointerup')])
+                );
+                await expect.poll(() => d.page.evaluate(() => window.numberFieldParity.scrubClicks)).toBe(1);
+            } else {
+                const { x, y } = await d.startScrub();
+                if (name === 'scrub-unmount') {
+                    await d.page
+                        .getByRole('button', { name: 'Remove scrub area' })
+                        .evaluate((button: HTMLButtonElement) => button.click());
+                    await expect(area).toHaveCount(0);
+                    await d.page.mouse.up();
+                    await d.checkpoint('unmount ends the gesture silently', fieldState(6));
+                } else {
+                    await d.page.mouse.move(x + 12, y);
+                    const changes = [{ value: 18, reason: 'scrub' }];
+                    await d.checkpoint('movement changes but does not commit', fieldState(18, '18', changes));
+                    await d.page.mouse.up();
+                    await d.checkpoint(
+                        'release commits the scrubbed value once',
+                        fieldState(18, '18', changes, [commit(18, 'scrub', 'pointerup')])
+                    );
+                }
+            }
+            await expect(d.root).not.toHaveAttribute('data-scrubbing');
+        }
+    }))
+];
+
+const scenarios = [...defaults, ...editing, ...interactions];
 
 const run = createParityRunner({
     differences: new URL('../expected-differences.json', import.meta.url),

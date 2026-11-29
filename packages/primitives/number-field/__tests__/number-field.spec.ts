@@ -257,7 +257,10 @@ describe('RdxNumberField', () => {
         fixture.detectChanges();
 
         expect(component.value()).toBe(expected);
-        expect(component.onValueCommitted).toHaveBeenCalledExactlyOnceWith(expected);
+        expect(component.onValueCommitted).toHaveBeenCalledExactlyOnceWith({
+            value: expected,
+            eventDetails: { reason: 'keyboard', event: expect.any(KeyboardEvent) }
+        });
     });
 
     it('uses largeStep with the Shift modifier', () => {
@@ -311,7 +314,7 @@ describe('RdxNumberField', () => {
         input.value = '2.50';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
-        input.dispatchEvent(new FocusEvent('blur'));
+        input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
         fixture.detectChanges();
         expect(input.value).toBe('2.5');
         expect(component.value()).toBe(2.5);
@@ -502,7 +505,10 @@ describe('RdxNumberField native reset with Reactive Forms', () => {
         expect(root.value()).toBe(1);
         expect(writes.mock.calls).toEqual([[1]]);
         expect(host.onValueChange).toHaveBeenCalledTimes(1);
-        expect(host.onValueCommitted).toHaveBeenCalledExactlyOnceWith(1);
+        expect(host.onValueCommitted).toHaveBeenCalledExactlyOnceWith({
+            value: 1,
+            eventDetails: { reason: 'keyboard', event: expect.any(KeyboardEvent) }
+        });
         expect(host.control.dirty).toBe(true);
 
         input.form!.reset();
@@ -514,7 +520,7 @@ describe('RdxNumberField native reset with Reactive Forms', () => {
         expect(writes.mock.calls).toEqual([[1], [null]]);
         expect(host.control.pristine).toBe(true);
         expect(host.onValueChange).toHaveBeenCalledTimes(1);
-        expect(host.onValueCommitted).toHaveBeenCalledExactlyOnceWith(1);
+        expect(host.onValueCommitted).toHaveBeenCalledTimes(1);
 
         host.control.disable();
         fixture.detectChanges();
@@ -601,7 +607,7 @@ describe('RdxNumberField validation state (batch #4)', () => {
 
     it('marks touched on input blur', () => {
         expect(root.getAttribute('data-touched')).toBeNull();
-        input.dispatchEvent(new FocusEvent('blur'));
+        input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
         fixture.detectChanges();
         expect(root.getAttribute('data-touched')).toBe('');
     });

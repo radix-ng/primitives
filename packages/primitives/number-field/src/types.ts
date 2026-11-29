@@ -27,6 +27,9 @@ export type NumberFieldChangeReason =
     | 'scrub'
     | 'none';
 
+/** The interaction that finalized a value. */
+export type NumberFieldCommitReason = Exclude<NumberFieldChangeReason, 'input-change' | 'input-paste' | 'none'>;
+
 export const REASONS = {
     inputChange: 'input-change',
     inputClear: 'input-clear',

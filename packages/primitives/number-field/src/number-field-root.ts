@@ -38,7 +38,7 @@ import {
     useNumberFormatter,
     useNumberParser
 } from './number-field.utils';
-import { Direction, InputMode, NumberFieldChangeReason, REASONS } from './types';
+import { Direction, InputMode, NumberFieldChangeReason, NumberFieldCommitReason, REASONS } from './types';
 
 const INPUT_REASONS: NumberFieldChangeReason[] = [
     REASONS.inputChange,
@@ -48,11 +48,23 @@ const INPUT_REASONS: NumberFieldChangeReason[] = [
     REASONS.none
 ];
 
-export type RdxNumberFieldValueChangeEventDetails = RdxCancelableChangeEventDetails<NumberFieldChangeReason>;
+export type RdxNumberFieldValueChangeEventDetails = RdxCancelableChangeEventDetails<NumberFieldChangeReason> & {
+    direction?: Direction;
+};
 
 export interface RdxNumberFieldValueChangeEvent {
     value: number | null;
     eventDetails: RdxNumberFieldValueChangeEventDetails;
+}
+
+export interface RdxNumberFieldValueCommitEventDetails {
+    reason: NumberFieldCommitReason;
+    event: Event;
+}
+
+export interface RdxNumberFieldValueCommitEvent {
+    value: number | null;
+    eventDetails: RdxNumberFieldValueCommitEventDetails;
 }
 
 /**
@@ -178,9 +190,9 @@ export class RdxNumberFieldRoot
 
     /**
      * Emitted when the value is committed: on blur after typing, or when a pointer is released
-     * after scrubbing or pressing a button. Fires together with `onValueChange` for keyboard input.
+     * after scrubbing or pressing a button. Fires together with `onValueChange` for keyboard and wheel steps.
      */
-    readonly onValueCommitted = output<number | null>();
+    readonly onValueCommitted = output<RdxNumberFieldValueCommitEvent>();
 
     /** @ignore The formatted text shown in the input element. */
     readonly inputValue = signal('');
@@ -326,8 +338,18 @@ export class RdxNumberFieldRoot
     }
 
     /** @ignore Registers the native input element. */
-    registerInput(el: HTMLInputElement): void {
+    registerInput(el: HTMLInputElement | undefined): void {
         this.inputEl.set(el);
+    }
+
+    /** @ignore Places the caret before focusing the input from another part. */
+    focusInput(): void {
+        const input = this.inputEl();
+        if (input) {
+            const end = input.value.length;
+            input.setSelectionRange(end, end);
+            input.focus();
+        }
     }
 
     /** @ignore Registers the optional native constraint/autofill input. */
@@ -401,7 +423,7 @@ export class RdxNumberFieldRoot
         if (text.trim() === '') {
             const result = this.updateValue(null, REASONS.inputClear, event);
             if (result !== 'canceled' && (hadManualInput || hadPendingCommit || current !== null)) {
-                this.commitValue(null);
+                this.commitValue(null, REASONS.inputClear, event);
             }
             return;
         }
@@ -423,7 +445,7 @@ export class RdxNumberFieldRoot
 
         const committed = shouldUpdate ? this.lastChangedValue : candidate;
         if (hadManualInput || shouldUpdate || hadPendingCommit) {
-            this.commitValue(committed);
+            this.commitValue(committed, REASONS.inputBlur, event);
         }
 
         const formatted = this.formatNumber(committed);
@@ -481,7 +503,10 @@ export class RdxNumberFieldRoot
                 event ?? new Event('number-field.value-change'),
                 trigger
             );
-            this.onValueChange.emit({ value: validatedValue, eventDetails });
+            this.onValueChange.emit({
+                value: validatedValue,
+                eventDetails: Object.assign(eventDetails, { direction })
+            });
             if (eventDetails.isCanceled()) {
                 return 'canceled';
             }
@@ -509,14 +534,16 @@ export class RdxNumberFieldRoot
         params: { direction: Direction; currentValue?: number | null; event?: Event; reason: NumberFieldChangeReason }
     ): boolean {
         const prev = params.currentValue == null ? this.currentValue() : params.currentValue;
-        const nextValue = typeof prev === 'number' ? prev + amount * params.direction : Math.max(0, this.min() ?? 0);
-        return this.setValue(nextValue, params.reason, params.event, params.direction);
+        if (prev === null) {
+            return this.setValue(0, params.reason, params.event);
+        }
+        return this.setValue(prev + amount * params.direction, params.reason, params.event, params.direction);
     }
 
     /** @ignore Emits the committed value at the end of an interaction. */
-    commitValue(value: number | null): void {
+    commitValue(value: number | null, reason: NumberFieldCommitReason, event: Event): void {
         this.hasPendingCommit = false;
-        this.onValueCommitted.emit(value);
+        this.onValueCommitted.emit({ value, eventDetails: { reason, event } });
     }
 
     private applyValue(value: number | null): void {

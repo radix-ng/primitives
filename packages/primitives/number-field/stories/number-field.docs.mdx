@@ -13,7 +13,7 @@ import { RdxNumberFieldScrubArea } from '../src/number-field-scrub-area';
 
 ## Features
 
-- ✅ Controlled or uncontrolled value, with cancelable `(onValueChange)` and `(onValueCommitted)`.
+- ✅ Editable numeric value with cancelable change requests and commit events.
 - ✅ Stepper buttons with press-and-hold auto-repeat.
 - ✅ Keyboard control — arrow keys, `Home`/`End`, plus `Alt` (small) and `Shift` (large) steps.
 - ✅ Drag-to-scrub via the Scrub Area (Pointer Lock with an optional virtual cursor).
@@ -65,8 +65,14 @@ provided by the root, so it does not need an extra input.
 
 ## Change events
 
-`onValueChange` emits `{ value, eventDetails }`. `onValueCommitted` still emits the committed
-number (or `null`). Call `eventDetails.cancel()` to reject a value before it updates.
+`onValueChange` emits `{ value, eventDetails }` for each proposed value. Call `eventDetails.cancel()`
+to reject the proposal. For a step from an existing number, `eventDetails.direction` is `1` for an
+increase or `-1` for a decrease.
+
+`onValueCommitted` emits a `RdxNumberFieldValueCommitEvent` with `value` and `eventDetails`. Read
+`$event.value` for the committed number or `null`, and `eventDetails.reason` and `eventDetails.event`
+for the interaction that finalized it. Typing commits on blur. A pointer step or scrub commits on
+release. Accepted keyboard and wheel steps commit immediately.
 
 ```html
 <div [value]="value()" (onValueChange)="setValue($event)" rdxNumberFieldRoot>...</div>
