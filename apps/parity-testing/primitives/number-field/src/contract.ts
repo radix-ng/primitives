@@ -35,7 +35,12 @@ export const blurCases = {
     'blur-canceled-rounding': { value: 1.239, format: { maximumFractionDigits: 2 }, cancelReason: 'input-blur' },
     'blur-clear': { value: 6 },
     'blur-canceled-clear': { value: 6, cancelReason: 'input-clear' },
-    'blur-partial-draft': { value: 6 }
+    'blur-partial-draft': { value: 6 },
+    'draft-external-sign': { value: 6 },
+    'draft-external-decimal': { value: 6, locale: 'fr-FR' },
+    'ime-confirm': { value: 6, locale: 'fr-FR' },
+    'ime-cancel': { value: 6 },
+    'ime-reject': { value: 6 }
 } satisfies Record<string, Settings>;
 
 export const interactionCases = {

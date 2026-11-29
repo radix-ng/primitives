@@ -96,6 +96,13 @@ class NumberFieldDriver {
         await this.input.fill(text);
     }
 
+    async expectCaret(position: number) {
+        await expect(this.input).toBeFocused();
+        await expect
+            .poll(() => this.input.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]))
+            .toEqual([position, position]);
+    }
+
     async paste(text: string, start: number, end = start) {
         await this.input.focus();
         await this.input.evaluate(
@@ -303,6 +310,130 @@ const editing = [
             await d.type('-');
             await d.blur();
             await d.checkpoint('partial draft neither overwrites nor commits a number', fieldState(6, '-'));
+        }
+    }
+];
+
+const drafts = [
+    {
+        name: 'draft-external-sign',
+        async run(d: NumberFieldDriver) {
+            await d.input.selectText();
+            await d.input.pressSequentially('-');
+            await d.checkpoint('a lone sign is a draft', fieldState(6, '-'));
+            await d.page
+                .getByRole('button', { name: 'Write value' })
+                .evaluate((button: HTMLButtonElement) => button.click());
+            await d.checkpoint('external write updates submission while the sign stays visible', fieldState(8, '-'));
+            await d.expectCaret(1);
+            await d.blur();
+            await d.checkpoint(
+                'blurring a lone sign does not overwrite or commit the external value',
+                fieldState(8, '-')
+            );
+        }
+    },
+    {
+        name: 'draft-external-decimal',
+        async run(d: NumberFieldDriver) {
+            await d.input.selectText();
+            await d.input.pressSequentially('1,');
+            const changes = [
+                { value: 1, reason: 'input-change' },
+                { value: 1, reason: 'input-change' }
+            ];
+            await d.checkpoint('a trailing decimal retains the editable text', fieldState(1, '1,', changes));
+            await d.input.press('ArrowLeft');
+            await d.page
+                .getByRole('button', { name: 'Write value' })
+                .evaluate((button: HTMLButtonElement) => button.click());
+            await d.checkpoint(
+                'external value is submitted while the draft remains visible',
+                fieldState(8, '1,', changes)
+            );
+            await d.expectCaret(1);
+            await d.blur();
+            await d.checkpoint(
+                'blur normalizes and commits the parseable draft',
+                fieldState(
+                    1,
+                    '1',
+                    [...changes, { value: 1, reason: 'input-blur' }],
+                    [commit(1, 'input-blur', 'focusout')]
+                )
+            );
+        }
+    }
+];
+
+const ime = [
+    {
+        name: 'ime-confirm',
+        async run(d: NumberFieldDriver) {
+            const session = await d.page.context().newCDPSession(d.page);
+            try {
+                await d.input.selectText();
+                await session.send('Input.imeSetComposition', { text: '1,', selectionStart: 2, selectionEnd: 2 });
+                const candidate = [{ value: 1, reason: 'input-change' }];
+                await d.checkpoint('numeric candidate is live, with no commit', fieldState(1, '1,', candidate));
+                await d.expectCaret(2);
+                await session.send('Input.insertText', { text: '1,5' });
+                const changes = [...candidate, { value: 1.5, reason: 'input-change' }];
+                await d.checkpoint('confirmation applies the final decimal once', fieldState(1.5, '1,5', changes));
+                await d.expectCaret(3);
+                await d.blur();
+                await d.checkpoint(
+                    'blur commits the final numeric value',
+                    fieldState(1.5, '1,5', changes, [commit(1.5, 'input-blur', 'focusout')])
+                );
+            } finally {
+                await session.detach();
+            }
+        }
+    },
+    {
+        name: 'ime-cancel',
+        async run(d: NumberFieldDriver) {
+            const session = await d.page.context().newCDPSession(d.page);
+            try {
+                await d.input.focus();
+                await d.input.press('End');
+                await session.send('Input.imeSetComposition', { text: '2', selectionStart: 1, selectionEnd: 1 });
+                const candidate = [{ value: 62, reason: 'input-change' }];
+                await d.checkpoint('an appended candidate updates the live value', fieldState(62, '62', candidate));
+                await session.send('Input.imeSetComposition', { text: '', selectionStart: 0, selectionEnd: 0 });
+                const changes = [...candidate, { value: 6, reason: 'input-change' }];
+                await d.checkpoint(
+                    'cancellation restores the original number without a commit',
+                    fieldState(6, '6', changes)
+                );
+                await d.expectCaret(1);
+                await d.blur();
+                await d.checkpoint(
+                    'blur commits the restored number once',
+                    fieldState(6, '6', changes, [commit(6, 'input-blur', 'focusout')])
+                );
+            } finally {
+                await session.detach();
+            }
+        }
+    },
+    {
+        name: 'ime-reject',
+        async run(d: NumberFieldDriver) {
+            const session = await d.page.context().newCDPSession(d.page);
+            try {
+                await d.input.focus();
+                await d.input.press('End');
+                await session.send('Input.imeSetComposition', { text: 'n', selectionStart: 1, selectionEnd: 1 });
+                await d.checkpoint('a nonnumeric candidate leaves the original value intact', fieldState(6));
+                await session.send('Input.insertText', { text: 'に' });
+                await d.checkpoint('confirmed nonnumeric text leaves the original value intact', fieldState(6));
+                await d.blur();
+                await d.checkpoint('rejected composition has no change or commit', fieldState(6));
+            } finally {
+                await session.detach();
+            }
         }
     }
 ];
@@ -692,7 +823,7 @@ const fieldComposition = [
     }
 ];
 
-const scenarios = [...defaults, ...editing, ...interactions, ...forms, ...fieldComposition];
+const scenarios = [...defaults, ...editing, ...drafts, ...ime, ...interactions, ...forms, ...fieldComposition];
 
 const run = createParityRunner({
     differences: new URL('../expected-differences.json', import.meta.url),
@@ -702,5 +833,8 @@ const run = createParityRunner({
 });
 
 for (const scenario of scenarios) {
-    test(scenario.name, async ({ browser, baseURL }, info) => run(scenario, { browser, baseURL }, info));
+    test(scenario.name, async ({ browser, baseURL, browserName }, info) => {
+        test.skip(browserName !== 'chromium' && scenario.name.startsWith('ime-'), 'Native IME injection requires CDP.');
+        await run(scenario, { browser, baseURL }, info);
+    });
 }

@@ -6,8 +6,9 @@ Initial inventory: 2026-11-17. Reference pin: **Base UI 1.9.0**,
 Primary counterpart: [number-field](https://github.com/mui/base-ui/tree/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/number-field).
 Pinned exported parts/functions: `Root`, `Group`, `Increment`, `Decrement`, `Input`, `ScrubArea`, `ScrubAreaCursor`.
 
-**Scope.** Paired browsers cover value initialization, late defaults, text edits, keyboard,
-steppers, wheel, scrub, native forms and Field validation. Angular form adapters have focused tests.
+**Scope.** Paired browsers cover value initialization, late defaults, text edits and external writes,
+keyboard, steppers, wheel, scrub, native forms and Field validation. Chromium covers native IME.
+Angular form adapters have focused tests.
 
 **Breaking changes are permitted; backward compatibility does not constrain the target.** Apply the
 [state ownership/defaults contract](../../../docs/engineering/state-ownership.md) per field. Inputs,
@@ -63,7 +64,7 @@ describe the target work, not a certificate or a reproduced defect count.
 | Area                         | Current observation / required target comparison                                                                                                                                                    | Priority        |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | Value ownership and defaults | The model and CVA share one value. The supplied value takes precedence and an uncontrolled default seeds the field once. See [form precedence cases](#form-precedence-cases).                       | Verified subset |
-| Draft versus committed value | Paired cases cover [blur](#text-precision-and-blur), paste over a selection, caret restoration, and French decimal/group separators. External writes during a live draft and IME remain open.       | Verified subset |
+| Draft versus committed value | Paired cases cover [blur](#text-precision-and-blur), paste, caret preservation during external writes, French decimal/group separators, and native IME in Chromium.                                 | Verified subset |
 | Numeric interaction          | Paired cases cover precise stepper arithmetic, hold at a bound, canceled keyboard steps, empty negative ranges, wheel commits, and scrub release and unmount.                                       | Verified subset |
 | Native forms                 | The generated numeric input handles step and range validity, required, readonly and disabled states, external form ownership, and native submission. See [native form bridge](#native-form-bridge). | Verified subset |
 
@@ -132,7 +133,7 @@ state. Both differences are tracked at the affected checkpoints.
 - [Storybook browser regressions](../../../apps/visual-regression/tests/number-field.behavior.spec.ts) cover increment/decrement and press-and-hold.
 - [SSR rendering](../../../apps/radix-ssr-testing/src/ssr-rendering.spec.ts) checks form and model precedence in serialized inputs.
 
-IME, additional locales, touch and pen holds, and real pointer lock remain open. See the
+Native IME outside Chromium, additional locales, touch and pen holds, and real pointer lock remain open. See the
 [verification skill](../../../.agents/skills/radix-testing/SKILL.md),
 [matrix index](../../../docs/engineering/parity-matrices.md) and
 [upstream preparation guide](../../../docs/engineering/upstream-reference.md).
@@ -153,6 +154,17 @@ numeric value in place. Keyboard stepping uses the stored number when the displa
 Arithmetic cleanup removes representational noise within a bounded tolerance.
 [Pinned blur handler](https://github.com/mui/base-ui/blob/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/number-field/input/NumberFieldInput.tsx#L139)
 · [Arithmetic regressions](__tests__/number-field.spec.ts)
+
+During a model-bound draft, writing a value from the parent updates `FormData` and retains the
+displayed text and caret. On blur, a lone `-` leaves the parent value in place without a commit.
+A parseable draft such as French `1,` normalizes and commits `1`. Reactive Forms
+`FormControl.setValue()` and external Signal Forms model writes replace live drafts through the
+value accessor. The new form value stays in place on blur.
+
+The native Chromium IME comparisons cover live numeric candidates, confirmation, cancellation,
+and rejection of nonnumeric text. A numeric candidate updates the value and `FormData`. Blur
+emits the commit. Rejected text leaves the last accepted display and value in place.
+[Paired scenarios](../../../apps/parity-testing/primitives/number-field/tests/number-field.parity.spec.ts)
 
 ## Stepping and commit metadata
 

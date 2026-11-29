@@ -18,6 +18,11 @@ compact display, explicit rounding of typed and supplied values, acceptance and 
 clears, and partial drafts. They compare text, `FormData`, change reasons and commit counts without
 reviewed differences.
 
+Two draft cases write a value from the parent while `-` or French `1,` is still being edited.
+They check the visible text, caret, `FormData` and change/commit reasons through blur. Three
+Chromium IME cases use DevTools Protocol to confirm a decimal, cancel a numeric candidate and
+reject nonnumeric composition. These three cases are skipped in Firefox and WebKit.
+
 Thirteen interaction cases cover paste selection and caret, French decimal input, precise pointer
 steps, holds at a bound, keyboard cancellation and bounds, wheel commits, readonly required native
 validation, and scrub release, click and unmount. The checkpoints record commit reasons and native

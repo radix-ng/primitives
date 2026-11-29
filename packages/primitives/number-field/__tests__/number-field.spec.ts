@@ -549,6 +549,32 @@ describe('RdxNumberField native reset with Reactive Forms', () => {
         expect((fixture.nativeElement.querySelector('[rdxNumberFieldInput]') as HTMLInputElement).value).toBe('5');
     });
 
+    it.each(['-', '2.'])('an explicit FormControl write replaces the draft %s', async (draft) => {
+        const fixture = TestBed.createComponent(NumberFieldNativeReactiveFormHost);
+        const host = fixture.componentInstance;
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const input = fixture.nativeElement.querySelector('[rdxNumberFieldInput]') as HTMLInputElement;
+
+        input.focus();
+        input.value = draft;
+        input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        fixture.detectChanges();
+        expect(input.value).toBe(draft);
+        host.onValueChange.mockClear();
+
+        host.control.setValue(8);
+        fixture.detectChanges();
+        expect(input.value).toBe('8');
+        expect(new FormData(input.form!).get('amount')).toBe('8');
+        input.blur();
+        fixture.detectChanges();
+
+        expect(host.control.value).toBe(8);
+        expect(host.onValueChange).not.toHaveBeenCalled();
+        expect(host.onValueCommitted).not.toHaveBeenCalled();
+    });
+
     it('reports an accepted edit once and uses the Angular reset baseline for a nullable control', async () => {
         const fixture = TestBed.createComponent(NumberFieldNativeReactiveFormHost);
         const host = fixture.componentInstance;
@@ -732,6 +758,24 @@ describe('RdxNumberField with Signal Forms', () => {
         increment.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         fixture.detectChanges();
         expect(host.model().amount).toBe(6);
+    });
+
+    it('an external Signal Forms write replaces the live draft', () => {
+        input.value = '2.';
+        input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        fixture.detectChanges();
+        expect(host.model().amount).toBe(2);
+        expect(input.value).toBe('2.');
+
+        host.model.set({ amount: 8 });
+        fixture.detectChanges();
+        expect(host.amount().value()).toBe(8);
+        expect(input.value).toBe('8');
+
+        input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        fixture.detectChanges();
+        expect(host.model().amount).toBe(8);
+        expect(input.value).toBe('8');
     });
 
     it('resets the value and interaction state through Signal Forms', () => {

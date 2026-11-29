@@ -90,7 +90,7 @@ export class RdxNumberFieldInput {
     }
 
     onBeforeInput(event: InputEvent): void {
-        // Only validate insertions; deletions and composition have `data === null`.
+        // Validate ordinary insertions here. Composition candidates are checked after the edit.
         if (event.defaultPrevented || event.isComposing || event.data == null) {
             return;
         }
@@ -108,21 +108,21 @@ export class RdxNumberFieldInput {
     onInput(event: Event): void {
         const root = this.rootContext;
         if (event.defaultPrevented || root.isDisabled() || root.readonly()) return;
-        const targetValue = (event.target as HTMLInputElement).value;
+        const input = this.elementRef.nativeElement;
+        const text = input.value;
+        const empty = text.trim() === '';
+        const value = empty ? null : root.parseNumber(text);
 
-        root.allowInputSync = false;
-
-        if (targetValue.trim() === '') {
-            root.setInputValue(targetValue);
-            root.setValue(null, 'input-clear', event);
+        // IME edits can bypass beforeinput validation. Restore the last accepted text in the DOM.
+        if (!empty && value === null && !root.isValidPartial(text)) {
+            input.value = root.inputValue();
             return;
         }
 
-        const parsedValue = root.parseNumber(targetValue);
-        root.setInputValue(targetValue);
-
-        if (parsedValue !== null) {
-            root.setValue(parsedValue, 'input-change', event);
+        root.allowInputSync = false;
+        root.setInputValue(text);
+        if (empty || value !== null) {
+            root.setValue(value, empty ? 'input-clear' : 'input-change', event);
         }
     }
 
