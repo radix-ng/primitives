@@ -157,7 +157,15 @@ class AutocompleteDefaultsPage {}
 
 @Component({
     selector: 'app-number-field-defaults',
-    imports: [ReactiveFormsModule, RdxNumberFieldRoot, RdxNumberFieldInput, RdxNumberFieldHiddenInput],
+    imports: [
+        ReactiveFormsModule,
+        RdxFieldRoot,
+        RdxFieldLabel,
+        RdxFieldDescription,
+        RdxNumberFieldRoot,
+        RdxNumberFieldInput,
+        RdxNumberFieldHiddenInput
+    ],
     template: `
         <div [formControl]="amount" [defaultValue]="11" name="reactive-amount" rdxNumberFieldRoot>
             <input rdxNumberFieldInput />
@@ -166,8 +174,12 @@ class AutocompleteDefaultsPage {}
         <div [value]="null" [defaultValue]="11" rdxNumberFieldRoot>
             <input rdxNumberFieldInput />
         </div>
-        <div [defaultValue]="11" rdxNumberFieldRoot>
-            <input rdxNumberFieldInput />
+        <div rdxFieldRoot>
+            <label id="number-field-label" rdxFieldLabel>Amount</label>
+            <p id="number-field-description" rdxFieldDescription>Enter an amount.</p>
+            <div [defaultValue]="11" rdxNumberFieldRoot>
+                <input rdxNumberFieldInput />
+            </div>
         </div>
     `
 })
@@ -855,6 +867,10 @@ describe('SSR rendering', () => {
         const parsed = new DOMParser().parseFromString(html, 'text/html');
         const inputs = [...parsed.querySelectorAll<HTMLInputElement>('input[rdxnumberfieldinput]')];
         expect(inputs.map((input) => input.value)).toEqual(['0', '', '11']);
+        expect(inputs[2].getAttribute('aria-labelledby')).toBe('number-field-label');
+        expect(inputs[2].getAttribute('aria-describedby')).toBe('number-field-description');
+        expect(parsed.querySelector('#number-field-label')?.getAttribute('for')).toBe(inputs[2].id);
+        expect(inputs[2].hasAttribute('data-filled')).toBe(true);
         expect(parsed.querySelector<HTMLInputElement>('input[rdxnumberfieldhiddeninput]')?.value).toBe('0');
         expect(parsed.querySelector('[data-rdx-native-input]')).toBeNull();
         expect(html).toMatch(/ngh=/);

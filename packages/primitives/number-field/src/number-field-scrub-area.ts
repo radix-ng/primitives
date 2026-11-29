@@ -11,7 +11,7 @@ import {
     signal
 } from '@angular/core';
 import { NumberInput, rdxPlatform } from '@radix-ng/primitives/core';
-import { injectNumberFieldRootContext } from './number-field-context';
+import { injectNumberFieldRootContext, numberFieldStateAttributes } from './number-field-context';
 import { provideNumberFieldScrubAreaContext, RdxNumberFieldScrubAreaContext } from './number-field-scrub-area-context';
 import { numberOrUndefined } from './number-field.utils';
 
@@ -60,8 +60,7 @@ function getViewportRect(teleportDistance: number | undefined, scrubAreaEl: HTML
         '[style.user-select]': '"none"',
         '[style.-webkit-user-select]': '"none"',
         '[attr.data-disabled]': 'rootContext.isDisabled() ? "" : undefined',
-        '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
-        '[attr.data-scrubbing]': 'isScrubbing() ? "" : undefined',
+        ...numberFieldStateAttributes,
         '(pointerdown)': 'onPointerDown($event)',
         '(touchstart)': 'onTouchStart($event)'
     }

@@ -10,6 +10,7 @@ import {
     type RdxNumberFieldValueCommitEvent
 } from '@radix-ng/primitives/number-field';
 import { config, installProbe } from './contract';
+import { AngularNumberFieldWithField } from './field.angular';
 
 @Component({
     selector: 'parity-number-field-parts',
@@ -108,4 +109,5 @@ class AngularNumberField {
     }
 }
 
-void bootstrapApplication(AngularNumberField, { providers: [provideZonelessChangeDetection()] });
+const root = config().fieldValidationMode ? AngularNumberFieldWithField : AngularNumberField;
+void bootstrapApplication(root, { providers: [provideZonelessChangeDetection()] });

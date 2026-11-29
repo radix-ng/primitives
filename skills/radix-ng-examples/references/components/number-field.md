@@ -51,35 +51,35 @@ Import all parts and piece them together.
 
 ## API Reference
 
-The state attributes below are shared by most parts; each part's table lists the ones it exposes.
+The visible parts are Root, Group, Input, Increment, Decrement, Scrub Area, and Scrub Area Cursor.
 
-| Attribute        | Parts                                                | Present when                     |
-| ---------------- | ---------------------------------------------------- | -------------------------------- |
-| `data-disabled`  | Root, Group, Input, Increment, Decrement, Scrub Area | The field or button is disabled. |
-| `data-readonly`  | Root, Group, Input, Increment, Decrement, Scrub Area | The field is read-only.          |
-| `data-required`  | Root, Group, Input                                   | The field is required.           |
-| `data-scrubbing` | Root, Group, Scrub Area                              | A scrub gesture is in progress.  |
-| `data-pressed`   | Increment, Decrement                                 | The stepper button is held.      |
+| Attribute | Parts | Present when |
+| --------- | ----- | ------------ |
+| `data-disabled` | All visible parts | The field is disabled, or the stepper is disabled or at its bound. |
+| `data-readonly` | All visible parts | The field is read-only. |
+| `data-required` | All visible parts | The field is required. |
+| `data-scrubbing` | All visible parts | A scrub gesture is in progress. |
+| `data-valid` | All visible parts | The displayed validation state is valid. |
+| `data-invalid` | All visible parts | The displayed validation state is invalid. |
+| `data-touched` | All visible parts | The control's interaction state is touched. |
+| `data-dirty` | All visible parts | The control's interaction state is dirty. |
+| `data-filled` | All visible parts | The enclosing Field is filled, including when the numeric value is zero. |
+| `data-focused` | All visible parts | The enclosing Field reports focus on the visible input. |
+| `data-pressed` | Increment, Decrement | The stepper button is held. |
 
 ### Root
 
 `RdxNumberFieldRoot` groups all parts and owns the value, parsing/formatting and stepping logic.
-
-**Data attributes:** `data-disabled`, `data-readonly`, `data-required`, `data-scrubbing`.
 
 ### Group
 
 `RdxNumberFieldGroup` groups the input with the stepper buttons (`role="group"`). It reads its
 state from the root context and has no inputs.
 
-**Data attributes:** `data-disabled`, `data-readonly`, `data-required`, `data-scrubbing`.
-
 ### Input
 
-`RdxNumberFieldInput` the native text input that displays the formatted value and accepts typed
-input. It reads everything from the root context and has no inputs.
-
-**Data attributes:** `data-disabled`, `data-readonly`, `data-required`.
+Apply `RdxNumberFieldInput` to the text input that displays the formatted value and accepts typed
+input. Pass `aria-describedby` to add ID references alongside Field descriptions and visible errors.
 
 ### Hidden Input
 
@@ -93,13 +93,9 @@ server. This input takes over validation, autofill and submission from the gener
 optional `disabled` input and is automatically disabled when the value reaches `max`/`min`. They are
 also natively disabled while the field is read-only.
 
-**Data attributes:** `data-disabled`, `data-readonly`, `data-pressed` (while held).
-
 ### Scrub Area
 
 `RdxNumberFieldScrubArea` an interactive area where the user clicks and drags to change the value.
-
-**Data attributes:** `data-disabled`, `data-readonly`, `data-scrubbing`.
 
 ### Scrub Area Cursor
 

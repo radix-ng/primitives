@@ -1,6 +1,6 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
 import { BooleanInput } from '@radix-ng/primitives/core';
-import { injectNumberFieldRootContext } from './number-field-context';
+import { injectNumberFieldRootContext, numberFieldStateAttributes } from './number-field-context';
 import {
     CHANGE_VALUE_TICK_DELAY,
     createPressAndHold,
@@ -33,7 +33,7 @@ function isTouchLikePointerType(pointerType: string): boolean {
         // state so styling can tell disabled apart from read-only (`data-readonly`).
         '[attr.disabled]': 'interactionDisabled() ? "" : undefined',
         '[attr.data-disabled]': 'buttonDisabled() ? "" : undefined',
-        '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
+        ...numberFieldStateAttributes,
         '[attr.data-pressed]': 'press.isPressing() ? "" : undefined',
         '[style.user-select]': '"none"',
         '[style.-webkit-user-select]': '"none"',

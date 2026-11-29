@@ -7,7 +7,7 @@ Primary counterpart: [number-field](https://github.com/mui/base-ui/tree/cf696d6f
 Pinned exported parts/functions: `Root`, `Group`, `Increment`, `Decrement`, `Input`, `ScrubArea`, `ScrubAreaCursor`.
 
 **Scope.** Paired browsers cover value initialization, late defaults, text edits, keyboard,
-steppers, wheel, scrub, and native forms. Angular form adapters have focused tests.
+steppers, wheel, scrub, native forms and Field validation. Angular form adapters have focused tests.
 
 **Breaking changes are permitted; backward compatibility does not constrain the target.** Apply the
 [state ownership/defaults contract](../../../docs/engineering/state-ownership.md) per field. Inputs,
@@ -27,7 +27,7 @@ composition bases, guards and internal helpers are not thereby promoted to stabl
 | [`RdxNumberFieldGroup`](src/number-field-group.ts)                       | `div[rdxNumberFieldGroup]`                         | No direct signal input/model/output declaration.                                                                                                                                                                                                                         |
 | [`RdxNumberFieldHiddenInput`](src/number-field-hidden-input.ts)          | `input[rdxNumberFieldHiddenInput]`                 | No direct signal input/model/output declaration.                                                                                                                                                                                                                         |
 | [`RdxNumberFieldIncrement`](src/number-field-increment.ts)               | `button[rdxNumberFieldIncrement]`                  | No direct signal input/model/output declaration.                                                                                                                                                                                                                         |
-| [`RdxNumberFieldInput`](src/number-field-input.ts)                       | `input[rdxNumberFieldInput]`                       | No direct signal input/model/output declaration.                                                                                                                                                                                                                         |
+| [`RdxNumberFieldInput`](src/number-field-input.ts)                       | `input[rdxNumberFieldInput]`                       | `aria-label`, `aria-labelledby`, `aria-describedby`                                                                                                                                                                                                                      |
 | [`RdxNumberFieldRoot`](src/number-field-root.ts)                         | `div[rdxNumberFieldRoot]`                          | `id`, `min`, `max`, `step`, `smallStep`, `largeStep`, `snapOnStep`, `allowOutOfRange`, `allowWheelScrub`, `format`, `locale`, `disabled`, `readonly`, `required`, `name`, `form`, `defaultValue`, `value` (model), `onValueChange` (output), `onValueCommitted` (output) |
 | [`RdxNumberFieldScrubArea`](src/number-field-scrub-area.ts)              | `[rdxNumberFieldScrubArea]`                        | `direction`, `pixelSensitivity`, `teleportDistance`                                                                                                                                                                                                                      |
 | [`RdxNumberFieldScrubAreaCursor`](src/number-field-scrub-area-cursor.ts) | `[rdxNumberFieldScrubAreaCursor]`                  | No direct signal input/model/output declaration.                                                                                                                                                                                                                         |
@@ -108,6 +108,23 @@ records the resulting visible and submitted values as reviewed differences.
 [Form ownership decision](../../../docs/adr/0025-separate-angular-forms-from-browser-input-bridge.md)
 · [Expected differences](../../../apps/parity-testing/primitives/number-field/expected-differences.json)
 
+## Field composition
+
+All visible Number Field parts share Field's validity and interaction attributes. The visible input
+registers its ID and focus with Field, merges authored and Field description IDs, and links a Field
+Error while it is shown. The numeric input supplies native constraint errors and form data.
+
+Paired checkpoints cover a label click, first blur, clearing a required error with zero, returning
+to the initial value, disabling the Field, blocking submit on a step mismatch, successful submit,
+and reset. Cursor state is checked where the reference renders it with pointer lock stubbed.
+Server rendering covers the label and description associations and the filled state.
+
+Angular's `onBlur` mode reveals a required error after the first blur of an empty field. Base UI
+marks that field valid until it has been edited. On native reset the Angular Form also clears
+interaction and displayed validation state. The reference retains the edited value and its Field
+state. Both differences are tracked at the affected checkpoints.
+[Expected differences](../../../apps/parity-testing/primitives/number-field/expected-differences.json)
+
 ## Evidence inventory and next checks
 
 - [Local units](__tests__/number-field.spec.ts) cover `value`, form writes, reset, disabled state and numeric interactions.
@@ -115,8 +132,7 @@ records the resulting visible and submitted values as reviewed differences.
 - [Storybook browser regressions](../../../apps/visual-regression/tests/number-field.behavior.spec.ts) cover increment/decrement and press-and-hold.
 - [SSR rendering](../../../apps/radix-ssr-testing/src/ssr-rendering.spec.ts) checks form and model precedence in serialized inputs.
 
-IME, additional locales, touch and pen holds, real pointer lock, and per-part Field state attributes
-remain open. See the
+IME, additional locales, touch and pen holds, and real pointer lock remain open. See the
 [verification skill](../../../.agents/skills/radix-testing/SKILL.md),
 [matrix index](../../../docs/engineering/parity-matrices.md) and
 [upstream preparation guide](../../../docs/engineering/upstream-reference.md).

@@ -1590,23 +1590,53 @@
       "dataAttributes": [
         {
           "attribute": "data-disabled",
-          "parts": "Root, Group, Input, Increment, Decrement, Scrub Area",
-          "values": "The field or button is disabled."
+          "parts": "All visible parts",
+          "values": "The field is disabled, or the stepper is disabled or at its bound."
         },
         {
           "attribute": "data-readonly",
-          "parts": "Root, Group, Input, Increment, Decrement, Scrub Area",
+          "parts": "All visible parts",
           "values": "The field is read-only."
         },
         {
           "attribute": "data-required",
-          "parts": "Root, Group, Input",
+          "parts": "All visible parts",
           "values": "The field is required."
         },
         {
           "attribute": "data-scrubbing",
-          "parts": "Root, Group, Scrub Area",
+          "parts": "All visible parts",
           "values": "A scrub gesture is in progress."
+        },
+        {
+          "attribute": "data-valid",
+          "parts": "All visible parts",
+          "values": "The displayed validation state is valid."
+        },
+        {
+          "attribute": "data-invalid",
+          "parts": "All visible parts",
+          "values": "The displayed validation state is invalid."
+        },
+        {
+          "attribute": "data-touched",
+          "parts": "All visible parts",
+          "values": "The control's interaction state is touched."
+        },
+        {
+          "attribute": "data-dirty",
+          "parts": "All visible parts",
+          "values": "The control's interaction state is dirty."
+        },
+        {
+          "attribute": "data-filled",
+          "parts": "All visible parts",
+          "values": "The enclosing Field is filled, including when the numeric value is zero."
+        },
+        {
+          "attribute": "data-focused",
+          "parts": "All visible parts",
+          "values": "The enclosing Field reports focus on the visible input."
         },
         {
           "attribute": "data-pressed",

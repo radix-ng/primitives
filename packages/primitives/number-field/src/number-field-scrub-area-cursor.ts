@@ -1,6 +1,7 @@
 import { computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { rdxPlatform } from '@radix-ng/primitives/core';
 import { RdxPortal } from '@radix-ng/primitives/portal';
+import { injectNumberFieldRootContext, numberFieldStateAttributes } from './number-field-context';
 import { injectNumberFieldScrubAreaContext } from './number-field-scrub-area-context';
 
 /**
@@ -16,6 +17,8 @@ import { injectNumberFieldScrubAreaContext } from './number-field-scrub-area-con
     hostDirectives: [RdxPortal],
     host: {
         role: 'presentation',
+        '[attr.data-disabled]': 'rootContext.isDisabled() ? "" : undefined',
+        ...numberFieldStateAttributes,
         '[style.position]': '"fixed"',
         '[style.top.px]': '0',
         '[style.left.px]': '0',
@@ -26,6 +29,7 @@ import { injectNumberFieldScrubAreaContext } from './number-field-scrub-area-con
 export class RdxNumberFieldScrubAreaCursor {
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly scrubContext = injectNumberFieldScrubAreaContext();
+    protected readonly rootContext = injectNumberFieldRootContext();
 
     protected readonly shouldRender = computed(
         () =>

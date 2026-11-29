@@ -2,6 +2,7 @@ import { NumberField } from '@base-ui/react/number-field';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { config, installProbe } from './contract';
+import { ReactNumberFieldWithField } from './field.react';
 
 const settings = config();
 const probe = installProbe();
@@ -78,4 +79,6 @@ function ReactNumberField() {
     );
 }
 
-createRoot(document.getElementById('root')!).render(<ReactNumberField />);
+createRoot(document.getElementById('root')!).render(
+    settings.fieldValidationMode ? <ReactNumberFieldWithField /> : <ReactNumberField />
+);

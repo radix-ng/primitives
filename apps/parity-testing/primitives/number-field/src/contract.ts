@@ -9,6 +9,7 @@ export const cases = {
 
 interface Settings {
     value: number | null | undefined;
+    fieldValidationMode?: 'onBlur' | 'onSubmit';
     defaultValue?: number;
     format?: Intl.NumberFormatOptions;
     cancelReason?: string;
@@ -63,6 +64,11 @@ export const formCases = {
     'form-external-reset': { value: undefined, defaultValue: 4, form: 'external' }
 } satisfies Record<string, Settings>;
 
+const fieldCases = {
+    'field-blur': { value: undefined, required: true, fieldValidationMode: 'onBlur' },
+    'field-submit': { value: undefined, defaultValue: 1.25, min: 0, step: 0.5, fieldValidationMode: 'onSubmit' }
+} satisfies Record<string, Settings>;
+
 export interface Probe {
     reference: { commit: string; packageVersion: string; digest: string };
     changes: { value: number | null; reason: string }[];
@@ -85,6 +91,7 @@ export function config(): Settings {
     if (Object.hasOwn(blurCases, name)) return blurCases[name as keyof typeof blurCases];
     if (Object.hasOwn(interactionCases, name)) return interactionCases[name as keyof typeof interactionCases];
     if (Object.hasOwn(formCases, name)) return formCases[name as keyof typeof formCases];
+    if (Object.hasOwn(fieldCases, name)) return fieldCases[name as keyof typeof fieldCases];
     throw new Error('Unknown Number Field case: ' + name);
 }
 

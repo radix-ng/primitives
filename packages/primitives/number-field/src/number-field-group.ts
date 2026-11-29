@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { injectNumberFieldRootContext } from './number-field-context';
+import { injectNumberFieldRootContext, numberFieldStateAttributes } from './number-field-context';
 
 /**
  * Groups the input with the increment and decrement buttons.
@@ -12,9 +12,7 @@ import { injectNumberFieldRootContext } from './number-field-context';
     host: {
         role: 'group',
         '[attr.data-disabled]': 'rootContext.isDisabled() ? "" : undefined',
-        '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
-        '[attr.data-required]': 'rootContext.required() ? "" : undefined',
-        '[attr.data-scrubbing]': 'rootContext.isScrubbing() ? "" : undefined'
+        ...numberFieldStateAttributes
     }
 })
 export class RdxNumberFieldGroup {

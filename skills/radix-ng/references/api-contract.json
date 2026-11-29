@@ -5578,7 +5578,26 @@
           "selector": "input[rdxNumberFieldInput]",
           "exportAs": "rdxNumberFieldInput",
           "description": "The native text input that displays the formatted value and accepts typed input.\n\nSee https://base-ui.com/react/components/number-field",
-          "inputs": [],
+          "inputs": [
+            {
+              "name": "aria-describedby",
+              "type": "string",
+              "default": "undefined",
+              "description": "Additional description IDs, followed by Field descriptions and visible errors."
+            },
+            {
+              "name": "aria-label",
+              "type": "string",
+              "default": "undefined",
+              "description": "Accessible name for the visible input."
+            },
+            {
+              "name": "aria-labelledby",
+              "type": "string | null",
+              "default": "undefined",
+              "description": "Explicit label IDs for the visible input."
+            }
+          ],
           "outputs": []
         },
         {

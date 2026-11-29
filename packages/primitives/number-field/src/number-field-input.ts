@@ -1,6 +1,7 @@
-import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
-import { getActiveElement } from '@radix-ng/primitives/core';
-import { injectNumberFieldRootContext } from './number-field-context';
+import { afterNextRender, computed, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
+import { getActiveElement, watch } from '@radix-ng/primitives/core';
+import { fieldDescribedBy } from '@radix-ng/primitives/field';
+import { injectNumberFieldRootContext, numberFieldStateAttributes } from './number-field-context';
 
 /**
  * The native text input that displays the formatted value and accepts typed input.
@@ -19,21 +20,17 @@ import { injectNumberFieldRootContext } from './number-field-context';
         '[id]': 'rootContext.id()',
         '[value]': 'rootContext.inputValue()',
         '[attr.inputmode]': 'rootContext.inputMode()',
-        // Follows the field's tri-state `displayValid` (neutral → no aria-invalid); the required-empty a11y
-        // hint only fires standalone (where `displayValid` is `true`, never neutral inside a gated Field).
-        '[attr.aria-invalid]':
-            'rootContext.displayValid() === false || (rootContext.displayValid() === true && rootContext.required() && rootContext.currentValue() === null) ? "true" : undefined',
+        '[attr.aria-label]': 'ariaLabel()',
+        '[attr.aria-labelledby]': 'labelledBy()',
+        '[attr.aria-describedby]': 'describedBy()',
+        '[attr.aria-invalid]': 'ariaInvalid() ? "true" : undefined',
         '[disabled]': 'rootContext.isDisabled()',
         '[attr.readonly]': 'rootContext.readonly() ? "" : undefined',
-        '[required]': 'rootContext.required()',
+        '[required]': 'rootContext.requiredState()',
         '[attr.form]': 'rootContext.form()',
         '[attr.data-disabled]': 'rootContext.isDisabled() ? "" : undefined',
-        '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
-        '[attr.data-required]': 'rootContext.required() ? "" : undefined',
-        '[attr.data-invalid]': 'rootContext.displayValid() === false ? "" : undefined',
-        '[attr.data-valid]': 'rootContext.displayValid() === true ? "" : undefined',
-        '[attr.data-touched]': 'rootContext.touchedState() ? "" : undefined',
-        '[attr.data-dirty]': 'rootContext.dirtyState() ? "" : undefined',
+        ...numberFieldStateAttributes,
+        '(focus)': 'onFocus()',
         '(focusout)': 'onBlur($event)',
         '(input)': 'onInput($event)',
         '(beforeinput)': 'onBeforeInput($event)',
@@ -46,12 +43,50 @@ export class RdxNumberFieldInput {
     private readonly elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
     protected readonly rootContext = injectNumberFieldRootContext();
 
+    /** Accessible name for the visible input. */
+    readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
+    /** Explicit label IDs for the visible input. */
+    readonly ariaLabelledBy = input<string | null>(undefined, { alias: 'aria-labelledby' });
+    /** Additional description IDs, followed by Field descriptions and visible errors. */
+    readonly ariaDescribedBy = input<string>(undefined, { alias: 'aria-describedby' });
+
+    protected readonly labelledBy = computed(() => {
+        const explicit = this.ariaLabelledBy();
+        if (explicit !== undefined) return explicit ?? undefined;
+        return this.ariaLabel() === undefined ? this.rootContext.field?.labelId() : undefined;
+    });
+    protected readonly describedBy = computed(() => fieldDescribedBy(this.ariaDescribedBy(), this.rootContext.field));
+    protected readonly ariaInvalid = computed(() => {
+        const root = this.rootContext;
+        return (
+            !root.isDisabled() &&
+            (root.displayValid() === false ||
+                (!root.field && root.displayValid() === true && root.requiredState() && root.currentValue() === null))
+        );
+    });
+
     constructor() {
-        const input = this.elementRef.nativeElement;
-        this.rootContext.registerInput(input);
+        const element = this.elementRef.nativeElement;
+        const root = this.rootContext;
+        const field = root.field;
+        root.registerInput(element);
+        if (field) {
+            watch([root.id], ([id], onCleanup) => onCleanup(field.registerControlId(id)));
+            watch([root.isDisabled], ([disabled]) => {
+                if (disabled) field.setFocused(false, element);
+            });
+            afterNextRender(() => {
+                if (getActiveElement(element.ownerDocument) === element) this.onFocus();
+            });
+        }
         inject(DestroyRef).onDestroy(() => {
-            if (this.rootContext.inputEl() === input) this.rootContext.registerInput(undefined);
+            field?.setFocused(false, element);
+            if (root.inputEl() === element) root.registerInput(undefined);
         });
+    }
+
+    protected onFocus(): void {
+        if (!this.rootContext.isDisabled()) this.rootContext.field?.setFocused(true, this.elementRef.nativeElement);
     }
 
     onBeforeInput(event: InputEvent): void {
@@ -156,6 +191,7 @@ export class RdxNumberFieldInput {
 
     onBlur(event: FocusEvent): void {
         const root = this.rootContext;
+        root.field?.setFocused(false, this.elementRef.nativeElement);
         if (event.defaultPrevented || root.isDisabled()) {
             return;
         }

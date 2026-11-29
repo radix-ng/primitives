@@ -29,3 +29,9 @@ native `submit` event and `FormData`. The external reset case records a reviewed
 restores its initial value and Base UI retains the last accepted value.
 [Expected differences](expected-differences.json)
 · [Number Field matrix](../../../../packages/primitives/number-field/PARITY.md#native-form-bridge)
+
+Two Field composition cases check the visible label, description and error links, validity and
+interaction attributes across the parts, disabled inheritance, blocked and successful submits,
+and reset. The comparisons record the first blur of an unchanged required field and native reset
+as reviewed differences. The Scrub Area Cursor checkpoint stubs pointer lock.
+[Field composition matrix](../../../../packages/primitives/number-field/PARITY.md#field-composition)

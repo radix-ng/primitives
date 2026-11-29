@@ -10,6 +10,30 @@ interface FieldState {
     commits: Probe['commits'];
 }
 
+const fieldAttributes = ['valid', 'invalid', 'touched', 'dirty', 'filled', 'focused'] as const;
+type FieldAttribute = (typeof fieldAttributes)[number];
+
+interface FieldCompositionState {
+    states: readonly FieldAttribute[];
+    text: string;
+    entries: FormDataEntryValue[];
+    ariaInvalid: string | null;
+    describedBy: string[];
+    errorVisible: boolean;
+}
+
+function compositionState(states: readonly FieldAttribute[], text: string): FieldCompositionState {
+    const errorVisible = states.includes('invalid');
+    return {
+        states,
+        text,
+        entries: [text],
+        ariaInvalid: errorVisible ? 'true' : null,
+        describedBy: ['amount-hint', 'amount-description', ...(errorVisible ? ['amount-error'] : [])],
+        errorVisible
+    };
+}
+
 function commit(value: number | null, reason: string, type: string): Probe['commits'][number] {
     return { value, reason, type, trusted: true };
 }
@@ -53,6 +77,12 @@ class NumberFieldDriver {
             await this.page.addInitScript(() => {
                 Element.prototype.requestPointerLock = () =>
                     Promise.reject(new Error('Pointer lock denied in fixture'));
+            });
+        }
+        if (name === 'field-blur') {
+            // Exercise the cursor's portaled host without bringing up a browser permission prompt.
+            await this.page.addInitScript(() => {
+                Element.prototype.requestPointerLock = () => Promise.resolve();
             });
         }
         await this.page.goto('/' + this.framework + '.html?case=' + name);
@@ -105,6 +135,34 @@ class NumberFieldDriver {
 
     async expectSubmissions(expected: Probe['submissions']) {
         await expect.poll(() => this.page.evaluate(() => window.numberFieldParity.submissions)).toEqual(expected);
+    }
+
+    async compositionCheckpoint(name: string, expected: FieldCompositionState) {
+        const read = () =>
+            this.input.evaluate((input: HTMLInputElement, attributes) => {
+                const field = input.closest('[data-field]')!;
+                const form = field.closest('form')!;
+                const data = new FormData(form);
+                const state = (element: Element) => attributes.filter((attr) => element.hasAttribute(`data-${attr}`));
+                const error = field.querySelector('#amount-error');
+                return {
+                    states: state(field),
+                    partStates: [...field.querySelectorAll('[data-root], [data-part]')].map(state),
+                    text: input.value,
+                    entries: data.getAll('amount'),
+                    ariaInvalid: input.getAttribute('aria-invalid'),
+                    describedBy: input.getAttribute('aria-describedby')?.split(/\s+/) ?? [],
+                    errorVisible: Boolean(error && !error.hasAttribute('hidden'))
+                };
+            }, fieldAttributes);
+        await expect.poll(read, { message: name }).toEqual({
+            ...expected,
+            partStates: Array.from({ length: 6 }, () => expected.states)
+        });
+        const { partStates, ...state } = await read();
+        expect(partStates).toHaveLength(6);
+        this.checkpoints.push({ name, state });
+        expect(this.errors).toEqual([]);
     }
 
     async checkpoint(name: string, expected: FieldState) {
@@ -556,7 +614,85 @@ const forms = [
     }
 ];
 
-const scenarios = [...defaults, ...editing, ...interactions, ...forms];
+const fieldComposition = [
+    {
+        name: 'field-blur',
+        async run(d: NumberFieldDriver) {
+            await d.compositionCheckpoint('required state starts neutral', compositionState([], ''));
+            await expect(d.input).toHaveAttribute('aria-labelledby', 'amount-label');
+            await expect(d.nativeInput).toHaveAttribute('name', 'amount');
+            await expect(d.page.locator('#amount-label')).toHaveAttribute('for', (await d.input.getAttribute('id'))!);
+            await d.page.locator('#amount-label').click();
+            await expect(d.input).toBeFocused();
+            await d.compositionCheckpoint('label focus reaches all parts', compositionState(['focused'], ''));
+            await d.blur();
+            await d.compositionCheckpoint(
+                'first blur of an unchanged required field',
+                compositionState([d.framework === 'angular' ? 'invalid' : 'valid', 'touched'], '')
+            );
+            await d.type('0');
+            await d.compositionCheckpoint(
+                'zero is filled and clears the required error',
+                compositionState(['valid', 'touched', 'dirty', 'filled', 'focused'], '0')
+            );
+            if (d.page.context().browser()?.browserType().name() !== 'webkit') {
+                const area = await d.page.getByText('Scrub amount', { exact: true }).boundingBox();
+                if (!area) throw new Error('Scrub area is unavailable');
+                await d.page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
+                await d.page.mouse.down();
+                const cursor = d.page.locator('body > [data-cursor]');
+                await expect(cursor).toHaveAttribute('data-scrubbing', '');
+                await expect(cursor).toHaveAttribute('data-filled', '');
+                await expect(cursor).toHaveAttribute('data-dirty', '');
+                await d.page.mouse.up();
+            }
+            await d.type('');
+            await d.blur();
+            await d.compositionCheckpoint(
+                'returning to the initial value clears dirty',
+                compositionState(['invalid', 'touched'], '')
+            );
+            await d.input.press('F2');
+            await expect(d.input).toBeDisabled();
+            await expect(d.nativeInput).toBeDisabled();
+            await d.compositionCheckpoint('disabling clears focus and suppresses the error', {
+                ...compositionState(['touched'], ''),
+                entries: []
+            });
+        }
+    },
+    {
+        name: 'field-submit',
+        async run(d: NumberFieldDriver) {
+            const submissions = d.page.locator('[data-submissions]');
+            await d.compositionCheckpoint('off-grid value starts neutral', compositionState(['filled'], '1.25'));
+            await d.submit();
+            await expect(submissions).toHaveText('0');
+            await expect(d.input).toBeFocused();
+            await d.compositionCheckpoint(
+                'submit links the step error and focuses the visible input',
+                compositionState(['invalid', 'filled', 'focused'], '1.25')
+            );
+            await d.type('2');
+            await d.compositionCheckpoint(
+                'an accepted edit clears the submit error',
+                compositionState(['valid', 'dirty', 'filled', 'focused'], '2')
+            );
+            await d.submit();
+            await expect(submissions).toHaveText('1');
+            await d.blur();
+            await d.page.getByRole('button', { name: 'Reset' }).click();
+            await d.compositionCheckpoint(
+                'native reset',
+                d.framework === 'angular'
+                    ? compositionState(['filled'], '1.25')
+                    : compositionState(['valid', 'touched', 'dirty', 'filled'], '2')
+            );
+        }
+    }
+];
+
+const scenarios = [...defaults, ...editing, ...interactions, ...forms, ...fieldComposition];
 
 const run = createParityRunner({
     differences: new URL('../expected-differences.json', import.meta.url),

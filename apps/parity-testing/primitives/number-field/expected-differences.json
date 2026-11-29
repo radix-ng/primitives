@@ -14,5 +14,61 @@
         "angular": ["4"],
         "react": ["5"],
         "category": "native-reset"
+    },
+    {
+        "scenario": "field-blur",
+        "checkpoint": "first blur of an unchanged required field",
+        "field": "states",
+        "angular": ["invalid", "touched"],
+        "react": ["valid", "touched"],
+        "category": "pristine-required-blur"
+    },
+    {
+        "scenario": "field-blur",
+        "checkpoint": "first blur of an unchanged required field",
+        "field": "ariaInvalid",
+        "angular": "true",
+        "react": null,
+        "category": "pristine-required-blur"
+    },
+    {
+        "scenario": "field-blur",
+        "checkpoint": "first blur of an unchanged required field",
+        "field": "describedBy",
+        "angular": ["amount-hint", "amount-description", "amount-error"],
+        "react": ["amount-hint", "amount-description"],
+        "category": "pristine-required-blur"
+    },
+    {
+        "scenario": "field-blur",
+        "checkpoint": "first blur of an unchanged required field",
+        "field": "errorVisible",
+        "angular": true,
+        "react": false,
+        "category": "pristine-required-blur"
+    },
+    {
+        "scenario": "field-submit",
+        "checkpoint": "native reset",
+        "field": "states",
+        "angular": ["filled"],
+        "react": ["valid", "touched", "dirty", "filled"],
+        "category": "native-reset"
+    },
+    {
+        "scenario": "field-submit",
+        "checkpoint": "native reset",
+        "field": "text",
+        "angular": "1.25",
+        "react": "2",
+        "category": "native-reset"
+    },
+    {
+        "scenario": "field-submit",
+        "checkpoint": "native reset",
+        "field": "entries",
+        "angular": ["1.25"],
+        "react": ["2"],
+        "category": "native-reset"
     }
 ]

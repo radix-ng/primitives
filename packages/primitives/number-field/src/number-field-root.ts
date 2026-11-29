@@ -1,6 +1,7 @@
 import {
     booleanAttribute,
     computed,
+    DestroyRef,
     Directive,
     effect,
     inject,
@@ -29,6 +30,7 @@ import {
     useNativeFormControl,
     watch
 } from '@radix-ng/primitives/core';
+import { injectFieldRootContext, useFieldNativeValidity } from '@radix-ng/primitives/field';
 import { provideNumberFieldRootContext } from './number-field-context';
 import {
     DEFAULT_STEP,
@@ -93,11 +95,13 @@ export interface RdxNumberFieldValueCommitEvent {
         role: 'group',
         '[attr.data-disabled]': 'isDisabled() ? "" : undefined',
         '[attr.data-readonly]': 'readonly() ? "" : undefined',
-        '[attr.data-required]': 'required() ? "" : undefined',
+        '[attr.data-required]': 'requiredState() ? "" : undefined',
         '[attr.data-invalid]': 'displayValid() === false ? "" : undefined',
         '[attr.data-valid]': 'displayValid() === true ? "" : undefined',
         '[attr.data-touched]': 'touchedState() ? "" : undefined',
         '[attr.data-dirty]': 'dirtyState() ? "" : undefined',
+        '[attr.data-filled]': 'filledState() ? "" : undefined',
+        '[attr.data-focused]': 'focusedState() ? "" : undefined',
         '[attr.data-scrubbing]': 'isScrubbing() ? "" : undefined'
     }
 })
@@ -110,6 +114,10 @@ export class RdxNumberFieldRoot
     private hasCvaValue = false;
     private onChange?: (value: number | null) => void;
     private onTouched?: () => void;
+    private fieldInitialValue: number | null = null;
+
+    /** @ignore */
+    readonly field = injectFieldRootContext(true);
 
     /** The id of the input element. */
     readonly id = input<string>(injectId('rdx-number-field-'));
@@ -228,14 +236,24 @@ export class RdxNumberFieldRoot
     hasPendingCommit = false;
 
     /** @ignore */
-    readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
+    readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled() || Boolean(this.field?.disabledState()));
+
+    /** @ignore */
+    readonly requiredState = computed(() => this.required() || Boolean(this.field?.requiredState()));
+
+    /** @ignore */
+    readonly effectiveName = computed(() => this.field?.name() ?? this.name());
 
     /** @ignore */
     readonly invalidState = this.formUi.invalidState;
     /** @ignore */
-    readonly touchedState = this.formUi.touchedState;
+    readonly touchedState = computed(() => this.field?.touchedState() ?? this.formUi.touchedState());
     /** @ignore */
-    readonly dirtyState = this.formUi.dirtyState;
+    readonly dirtyState = computed(() => this.field?.dirtyState() ?? this.formUi.dirtyState());
+    /** @ignore */
+    readonly filledState = computed(() => this.field?.filledState() ?? false);
+    /** @ignore */
+    readonly focusedState = computed(() => this.field?.focusedState() ?? false);
 
     private readonly formatter = useNumberFormatter(this.locale, this.format);
     private readonly parser = useNumberParser(this.locale, this.format);
@@ -244,7 +262,7 @@ export class RdxNumberFieldRoot
     readonly currentValue = computed(() => this.value() ?? null);
 
     private readonly nativeFormControl = useNativeFormControl({
-        name: this.name,
+        name: this.effectiveName,
         form: this.form,
         disabled: this.isDisabled,
         value: this.currentValue,
@@ -253,12 +271,12 @@ export class RdxNumberFieldRoot
         input: {
             anchor: () => this.inputEl() ?? null,
             type: () => 'number',
-            name: this.name,
+            name: this.effectiveName,
             value: () => String(this.currentValue() ?? ''),
             min: this.min,
             max: this.max,
             step: this.step,
-            required: this.required,
+            required: this.requiredState,
             readOnly: this.readonly,
             onChange: (value, event) => this.handleNativeValue(value, event),
             onFocus: () => this.focusInput(),
@@ -305,7 +323,10 @@ export class RdxNumberFieldRoot
     constructor() {
         super();
 
-        watch([], () => this.value.set(this.initialValue()));
+        watch([], () => {
+            this.fieldInitialValue = this.initialValue();
+            this.value.set(this.fieldInitialValue);
+        });
 
         // Keep the visible input in sync with the value whenever it changes externally or the
         // formatting options change. Skipped while the user is typing (`allowInputSync === false`).
@@ -317,6 +338,27 @@ export class RdxNumberFieldRoot
                 }
             });
         });
+
+        const field = this.field;
+        if (field) {
+            const focusTarget = () => (this.isDisabled() ? null : (this.inputEl() ?? null));
+            const unregister = field.registerControlState({
+                filled: () => this.currentValue() !== null,
+                blurred: this.formUi.touchedState,
+                changed: this.formUi.dirtyState,
+                ownsNativeEdit: (target) => target === this.inputEl() || target === this.authoredNativeInput(),
+                ...useFieldNativeValidity(
+                    () => {
+                        const element = this.authoredNativeInput() ?? this.nativeFormControl.inputElement();
+                        return element ? [{ element, focusTarget, participates: () => true }] : [];
+                    },
+                    focusTarget,
+                    ['badInput', 'customError', 'rangeOverflow', 'rangeUnderflow', 'stepMismatch', 'valueMissing']
+                )
+            });
+            watch([this.currentValue], () => field.notifyEdited(), { defer: true });
+            inject(DestroyRef).onDestroy(unregister);
+        }
     }
 
     /** @ignore */
@@ -403,6 +445,7 @@ export class RdxNumberFieldRoot
      * output for Signal Forms.
      */
     markAsTouched(): void {
+        this.field?.setTouched(true);
         this.formUi.markAsTouched();
     }
 
@@ -439,6 +482,9 @@ export class RdxNumberFieldRoot
     override reset(): void {
         super.reset();
         this.resetDraft();
+        this.fieldInitialValue = this.currentValue();
+        this.field?.setDirty(false);
+        this.field?.setTouched(false);
     }
 
     private resetDraft(): void {
@@ -586,5 +632,6 @@ export class RdxNumberFieldRoot
         this.value.set(value);
         this.onChange?.(value);
         this.formUi.markDirty();
+        this.field?.setDirty(value !== this.fieldInitialValue);
     }
 }

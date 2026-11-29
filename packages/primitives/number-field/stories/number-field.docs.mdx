@@ -1,5 +1,6 @@
 import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as Stories from './number-field.stories';
+import { RdxNumberFieldInput } from '../src/number-field-input';
 import { RdxNumberFieldRoot } from '../src/number-field-root';
 import { RdxNumberFieldScrubArea } from '../src/number-field-scrub-area';
 
@@ -81,6 +82,30 @@ Native reset restores the field's initial value, or the connected Reactive Forms
 value. To include the native number input in the server-rendered HTML, use the optional
 [Hidden Input](#hidden-input) directive.
 
+## Field validation
+
+Wrap Number Field in `rdxFieldRoot` to associate its visible input with a label, description, and
+shown errors. Field's `name` takes precedence when the number is submitted. Field's `required` and
+`disabled` also apply to Number Field. `rdxFormRoot` reveals blocked submission errors and focuses
+the visible input.
+
+Import `RdxFormRoot` from `@radix-ng/primitives/form` and `RdxFieldRoot`, `RdxFieldLabel`,
+`RdxFieldDescription`, and `RdxFieldError` from `@radix-ng/primitives/field`.
+
+```html
+<form rdxFormRoot>
+  <div name="amount" validationMode="onSubmit" required rdxFieldRoot>
+    <label rdxFieldLabel>Amount</label>
+    <p rdxFieldDescription>Enter a multiple of 0.5, starting at 0.</p>
+    <div min="0" step="0.5" rdxNumberFieldRoot>
+      <input rdxNumberFieldInput />
+    </div>
+    <p rdxFieldError #error="rdxFieldError">{{ error.messages().join(' ') }}</p>
+  </div>
+  <button type="submit">Save measurement</button>
+</form>
+```
+
 ## Change events
 
 `onValueChange` emits `{ value, eventDetails }` for each proposed value. Call `eventDetails.cancel()`
@@ -153,15 +178,21 @@ Install `@lucide/angular` for the example icons. The shared [styling setup](./?p
 
 ## API Reference
 
-The state attributes below are shared by most parts; each part's table lists the ones it exposes.
+The visible parts are Root, Group, Input, Increment, Decrement, Scrub Area, and Scrub Area Cursor.
 
-| Attribute        | Parts                                                | Present when                     |
-| ---------------- | ---------------------------------------------------- | -------------------------------- |
-| `data-disabled`  | Root, Group, Input, Increment, Decrement, Scrub Area | The field or button is disabled. |
-| `data-readonly`  | Root, Group, Input, Increment, Decrement, Scrub Area | The field is read-only.          |
-| `data-required`  | Root, Group, Input                                   | The field is required.           |
-| `data-scrubbing` | Root, Group, Scrub Area                              | A scrub gesture is in progress.  |
-| `data-pressed`   | Increment, Decrement                                 | The stepper button is held.      |
+| Attribute | Parts | Present when |
+| --------- | ----- | ------------ |
+| `data-disabled` | All visible parts | The field is disabled, or the stepper is disabled or at its bound. |
+| `data-readonly` | All visible parts | The field is read-only. |
+| `data-required` | All visible parts | The field is required. |
+| `data-scrubbing` | All visible parts | A scrub gesture is in progress. |
+| `data-valid` | All visible parts | The displayed validation state is valid. |
+| `data-invalid` | All visible parts | The displayed validation state is invalid. |
+| `data-touched` | All visible parts | The control's interaction state is touched. |
+| `data-dirty` | All visible parts | The control's interaction state is dirty. |
+| `data-filled` | All visible parts | The enclosing Field is filled, including when the numeric value is zero. |
+| `data-focused` | All visible parts | The enclosing Field reports focus on the visible input. |
+| `data-pressed` | Increment, Decrement | The stepper button is held. |
 
 ### Root
 
@@ -169,21 +200,17 @@ The state attributes below are shared by most parts; each part's table lists the
 
 <ArgTypes of={RdxNumberFieldRoot} />
 
-**Data attributes:** `data-disabled`, `data-readonly`, `data-required`, `data-scrubbing`.
-
 ### Group
 
 `RdxNumberFieldGroup` groups the input with the stepper buttons (`role="group"`). It reads its
 state from the root context and has no inputs.
 
-**Data attributes:** `data-disabled`, `data-readonly`, `data-required`, `data-scrubbing`.
-
 ### Input
 
-`RdxNumberFieldInput` the native text input that displays the formatted value and accepts typed
-input. It reads everything from the root context and has no inputs.
+Apply `RdxNumberFieldInput` to the text input that displays the formatted value and accepts typed
+input. Pass `aria-describedby` to add ID references alongside Field descriptions and visible errors.
 
-**Data attributes:** `data-disabled`, `data-readonly`, `data-required`.
+<ArgTypes of={RdxNumberFieldInput} />
 
 ### Hidden Input
 
@@ -197,15 +224,11 @@ server. This input takes over validation, autofill and submission from the gener
 optional `disabled` input and is automatically disabled when the value reaches `max`/`min`. They are
 also natively disabled while the field is read-only.
 
-**Data attributes:** `data-disabled`, `data-readonly`, `data-pressed` (while held).
-
 ### Scrub Area
 
 `RdxNumberFieldScrubArea` an interactive area where the user clicks and drags to change the value.
 
 <ArgTypes of={RdxNumberFieldScrubArea} />
-
-**Data attributes:** `data-disabled`, `data-readonly`, `data-scrubbing`.
 
 ### Scrub Area Cursor
 
