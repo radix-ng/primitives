@@ -24,44 +24,44 @@ import {
         RdxScrollAreaCorner
     ],
     template: `
-        <div class="border-border bg-background h-64 w-72 overflow-hidden border" rdxScrollAreaRoot>
-            <div class="h-full w-full rounded-[inherit]" rdxScrollAreaViewport>
-                <div class="flex w-max gap-2 p-3" rdxScrollAreaContent>
-                    @for (col of columns; track col) {
-                        <div class="flex flex-col gap-2">
-                            @for (row of rows; track row) {
-                                <div
-                                    class="bg-muted text-foreground flex h-10 w-14 items-center justify-center rounded-md text-xs font-medium"
-                                >
-                                    {{ col * rows.length + row + 1 }}
-                                </div>
-                            }
-                        </div>
-                    }
+        <div class="bg-background size-80 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
+            <div
+                class="border-border focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
+                rdxScrollAreaViewport
+            >
+                <div class="ps-3 pe-6 pt-3 pb-6" rdxScrollAreaContent>
+                    <ul class="grid w-max list-none grid-cols-[repeat(10,6.25rem)] gap-3">
+                        @for (item of items; track item) {
+                            <li
+                                class="text-muted-foreground flex size-25 items-center justify-center bg-neutral-200 text-sm font-bold dark:bg-neutral-800"
+                            >
+                                {{ item }}
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
 
             <div
-                class="data-[scrolling]:bg-muted/40 flex w-2.5 touch-none p-0.5 transition-opacity select-none"
+                class="pointer-events-none m-px flex w-4 bg-black/12 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
                 rdxScrollAreaScrollbar
                 orientation="vertical"
             >
-                <div class="bg-foreground/30 hover:bg-foreground/50 w-full transition-colors" rdxScrollAreaThumb></div>
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
 
             <div
-                class="data-[scrolling]:bg-muted/40 flex h-2.5 touch-none p-0.5 transition-opacity select-none"
+                class="pointer-events-none m-px flex h-4 bg-black/12 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
                 rdxScrollAreaScrollbar
                 orientation="horizontal"
             >
-                <div class="bg-foreground/30 hover:bg-foreground/50 h-full transition-colors" rdxScrollAreaThumb></div>
+                <div class="bg-foreground h-full" rdxScrollAreaThumb></div>
             </div>
 
-            <div class="bg-muted/40" rdxScrollAreaCorner></div>
+            <div rdxScrollAreaCorner></div>
         </div>
     `
 })
 export class ScrollAreaBothExample {
-    readonly columns = Array.from({ length: 10 }, (_, i) => i);
-    readonly rows = Array.from({ length: 20 }, (_, i) => i);
+    protected readonly items = Array.from({ length: 100 }, (_, index) => index + 1);
 }

@@ -24,20 +24,30 @@ import {
         RdxScrollAreaThumb
     ],
     template: `
-        <div class="border-border bg-background h-56 w-72 overflow-hidden border" rdxScrollAreaRoot>
+        <div
+            class="bg-muted has-focus-visible:outline-ring h-48 w-96 max-w-[calc(100vw-4rem)] has-focus-visible:outline-2"
+            rdxScrollAreaRoot
+        >
             <div
-                class="h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,transparent,#000_var(--scroll-area-overflow-y-start,0px),#000_calc(100%-var(--scroll-area-overflow-y-end,0px)),transparent)]"
+                class="bg-muted h-full [mask-image:linear-gradient(to_bottom,transparent,black_min(40px,var(--scroll-area-overflow-y-start,0px)),black_calc(100%_-_min(40px,var(--scroll-area-overflow-y-end,0px))),transparent)] mask-no-repeat outline-none"
                 rdxScrollAreaViewport
             >
-                <div class="text-foreground space-y-3 p-4 text-sm leading-relaxed" rdxScrollAreaContent>
+                <div
+                    class="text-foreground flex flex-col gap-4 py-2 ps-3 pe-5 text-sm leading-[1.375rem]"
+                    rdxScrollAreaContent
+                >
                     @for (paragraph of paragraphs; track $index) {
                         <p>{{ paragraph }}</p>
                     }
                 </div>
             </div>
 
-            <div class="flex w-2.5 touch-none p-0.5 select-none" rdxScrollAreaScrollbar orientation="vertical">
-                <div class="bg-foreground/30 hover:bg-foreground/50 w-full transition-colors" rdxScrollAreaThumb></div>
+            <div
+                class="pointer-events-none m-px flex w-4 bg-black/8 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
+                rdxScrollAreaScrollbar
+                orientation="vertical"
+            >
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `

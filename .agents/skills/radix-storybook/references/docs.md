@@ -35,24 +35,25 @@ Use the pinned Base UI source described in [the upstream reference guide](../../
    Add behavior/a11y prose (exposed `aria-*`, context-only parts) on the next line.
 2. **`<ArgTypes of={Directive} />`** — only for parts with inputs/outputs (no empty tables; context-only
    parts get prose instead, see above).
-3. **Data attributes table** (`**Data attributes**` bold label, not a heading), when the part sets any
-   `data-*`. Shape: `| Attribute | Present when |`, one `data-*` per row in backticks, descriptions end
-   with a period. Mirror Base UI's wording where it maps cleanly.
-4. **CSS variables table** (`**CSS variables**` bold label), when the part sets any `--*` custom property.
-   Shape: `| Variable | Description |`.
+3. **Data attributes table** (`**Data attributes**`) with `| Attribute | Description |`.
+   Give each full `data-*` name its own row. Describe when a boolean attribute is present or
+   which values a non-boolean attribute exposes.
+4. **CSS variables table** (`**CSS variables**`) with `| CSS Variable | Description |`.
+   Give each full `--*` name its own row. Describe its value, units and the axis or state it measures.
 
-- **Ground every `data-*` / `--*` in source — never invent.** Read the part's `host: {}` bindings (and any
-  `style.--*` / `setProperty`); list exactly what's there. This is the same "trace it to a real handler"
-  rule as Keyboard Interactions. Internal inline-style manipulation (temporary `node.style.height = 'auto'`
-  for measuring, toggling `transitionDuration`/`animationName`) is **not** a public CSS variable — only
-  list `--*` properties actually bound on the host.
+- **Description parity.** Compare the names, part ownership and descriptions against the pinned Base UI
+  declarations. Preserve the upstream meaning when the behavior matches. Describe the actual Angular
+  condition, value and units when they differ, and include Angular-specific public hooks. Trace each row
+  to the part's host bindings or imperative writes. Include the same hook under each part that exposes it.
+- **Public hooks.** Document CSS properties a consumer can use for styling. Keep private measurement
+  details out of the table. End descriptions with a period.
 - **Take the host tag from the selector / Anatomy, never assume.** When rolling this out to other primitives,
   derive each part's element from its `@Directive({ selector })`: a tag-qualified selector (`button[rdxFoo]`)
   → that tag is required; a plain attribute selector (`[rdxFoo]`) → use the tag shown in that primitive's
   Anatomy block as the recommended host. Do not copy Collapsible's tags (`<button>`/`<div>`) onto another
   primitive by analogy — verify per part.
-- **Per-part, not one global section.** Prefer Base UI's layout (each table inside its part's `###`) over a
-  single top-level `## Data attributes` section. Drop the global section once a primitive uses per-part tables.
+- **Per-part tables.** Keep the tables inside each part's `###` section. When migrating a shared table,
+  move its rows into the corresponding parts. See [Scroll Area](../../../../packages/primitives/scroll-area/stories/scroll-area.docs.mdx#api-reference).
 - **Subtitle (`#### …`) matches Base UI's** one-liner where one exists (e.g. Collapsible → "A collapsible
   panel controlled by a button.").
 - **Reference page to copy:** `packages/primitives/collapsible/stories/collapsible.docs.mdx`.

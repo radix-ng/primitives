@@ -27,29 +27,33 @@ import {
         RdxScrollAreaThumb
     ],
     template: `
-        <div class="border-border bg-background w-80 overflow-hidden border" rdxScrollAreaRoot>
+        <div class="bg-background w-80 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
             <div
-                class="w-full rounded-[inherit]"
+                class="border-border focus-visible:outline-ring w-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
                 rdxScrollAreaViewport
                 tabindex="0"
                 role="region"
                 aria-label="Scrollable items"
             >
-                <div class="flex gap-3 p-3" rdxScrollAreaContent>
-                    @for (item of items; track item) {
-                        <figure class="shrink-0">
-                            <div
-                                class="bg-muted text-foreground flex h-28 w-28 items-center justify-center text-2xl font-bold"
+                <div class="ps-3 pe-3 pt-3 pb-6" rdxScrollAreaContent>
+                    <ul class="flex w-max list-none gap-3">
+                        @for (item of items; track item) {
+                            <li
+                                class="text-muted-foreground flex size-25 shrink-0 items-center justify-center bg-neutral-200 text-sm font-bold dark:bg-neutral-800"
                             >
                                 {{ item }}
-                            </div>
-                        </figure>
-                    }
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
 
-            <div class="flex h-2.5 touch-none p-0.5 select-none" rdxScrollAreaScrollbar orientation="horizontal">
-                <div class="bg-foreground/30 hover:bg-foreground/50 h-full transition-colors" rdxScrollAreaThumb></div>
+            <div
+                class="pointer-events-none m-px flex h-4 bg-black/12 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
+                rdxScrollAreaScrollbar
+                orientation="horizontal"
+            >
+                <div class="bg-foreground h-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `

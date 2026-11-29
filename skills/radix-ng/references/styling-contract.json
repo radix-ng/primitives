@@ -2167,68 +2167,173 @@
       "dataAttributes": [
         {
           "attribute": "data-has-overflow-x",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "Content overflows on that axis."
+          "parts": "Root",
+          "values": "Present when the scroll area content is wider than the viewport."
         },
         {
           "attribute": "data-has-overflow-y",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "Content overflows on that axis."
-        },
-        {
-          "attribute": "data-overflow-x-start",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "There is hidden content past that edge."
+          "parts": "Root",
+          "values": "Present when the scroll area content is taller than the viewport."
         },
         {
           "attribute": "data-overflow-x-end",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "There is hidden content past that edge."
+          "parts": "Root",
+          "values": "Present when overflow past the horizontal end edge exceeds the threshold."
         },
         {
-          "attribute": "data-overflow-y-start",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "There is hidden content past that edge."
+          "attribute": "data-overflow-x-start",
+          "parts": "Root",
+          "values": "Present when overflow past the horizontal start edge exceeds the threshold."
         },
         {
           "attribute": "data-overflow-y-end",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "There is hidden content past that edge."
+          "parts": "Root",
+          "values": "Present when overflow past the vertical end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-start",
+          "parts": "Root",
+          "values": "Present when overflow past the vertical start edge exceeds the threshold."
         },
         {
           "attribute": "data-scrolling",
-          "parts": "Root, Viewport, Content, Scrollbar",
-          "values": "A scroll is currently in progress."
+          "parts": "Root",
+          "values": "Present when the user scrolls inside the scroll area."
+        },
+        {
+          "attribute": "data-has-overflow-x",
+          "parts": "Viewport",
+          "values": "Present when the scroll area content is wider than the viewport."
+        },
+        {
+          "attribute": "data-has-overflow-y",
+          "parts": "Viewport",
+          "values": "Present when the scroll area content is taller than the viewport."
+        },
+        {
+          "attribute": "data-overflow-x-end",
+          "parts": "Viewport",
+          "values": "Present when overflow past the horizontal end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-x-start",
+          "parts": "Viewport",
+          "values": "Present when overflow past the horizontal start edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-end",
+          "parts": "Viewport",
+          "values": "Present when overflow past the vertical end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-start",
+          "parts": "Viewport",
+          "values": "Present when overflow past the vertical start edge exceeds the threshold."
         },
         {
           "attribute": "data-id",
           "parts": "Viewport",
-          "values": "The root id with a -viewport suffix."
+          "values": "The generated Scroll Area ID with a -viewport suffix."
         },
         {
-          "attribute": "data-orientation",
+          "attribute": "data-scrolling",
+          "parts": "Viewport",
+          "values": "Present when the user scrolls inside the scroll area."
+        },
+        {
+          "attribute": "data-has-overflow-x",
+          "parts": "Content",
+          "values": "Present when the scroll area content is wider than the viewport."
+        },
+        {
+          "attribute": "data-has-overflow-y",
+          "parts": "Content",
+          "values": "Present when the scroll area content is taller than the viewport."
+        },
+        {
+          "attribute": "data-overflow-x-end",
+          "parts": "Content",
+          "values": "Present when overflow past the horizontal end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-x-start",
+          "parts": "Content",
+          "values": "Present when overflow past the horizontal start edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-end",
+          "parts": "Content",
+          "values": "Present when overflow past the vertical end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-start",
+          "parts": "Content",
+          "values": "Present when overflow past the vertical start edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-scrolling",
+          "parts": "Content",
+          "values": "Present when the user scrolls inside the scroll area."
+        },
+        {
+          "attribute": "data-has-overflow-x",
           "parts": "Scrollbar",
-          "values": "\"horizontal\" / \"vertical\"."
+          "values": "Present when the scroll area content is wider than the viewport."
+        },
+        {
+          "attribute": "data-has-overflow-y",
+          "parts": "Scrollbar",
+          "values": "Present when the scroll area content is taller than the viewport."
         },
         {
           "attribute": "data-hovering",
           "parts": "Scrollbar",
-          "values": "The pointer is over the scroll area."
+          "values": "Present when the pointer is over the scroll area."
         },
         {
           "attribute": "data-id",
           "parts": "Scrollbar",
-          "values": "The root id with a -scrollbar suffix."
+          "values": "The generated Scroll Area ID with a -scrollbar suffix."
+        },
+        {
+          "attribute": "data-orientation",
+          "parts": "Scrollbar",
+          "values": "The orientation of the scrollbar, either horizontal or vertical."
+        },
+        {
+          "attribute": "data-overflow-x-end",
+          "parts": "Scrollbar",
+          "values": "Present when overflow past the horizontal end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-x-start",
+          "parts": "Scrollbar",
+          "values": "Present when overflow past the horizontal start edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-end",
+          "parts": "Scrollbar",
+          "values": "Present when overflow past the vertical end edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-overflow-y-start",
+          "parts": "Scrollbar",
+          "values": "Present when overflow past the vertical start edge exceeds the threshold."
+        },
+        {
+          "attribute": "data-scrolling",
+          "parts": "Scrollbar",
+          "values": "Present when the user scrolls along the current axis."
         },
         {
           "attribute": "data-orientation",
           "parts": "Thumb",
-          "values": "\"horizontal\" | \"vertical\"."
+          "values": "The orientation of the scrollbar, either horizontal or vertical."
         },
         {
           "attribute": "data-scrolling",
           "parts": "Thumb",
-          "values": "Present while a scroll is in progress on its axis."
+          "values": "Present when the user scrolls along the current axis."
         }
       ]
     },

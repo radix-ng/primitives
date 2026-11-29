@@ -31504,7 +31504,7 @@ import {
     template: `
         <div class="bg-background h-34 w-96 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
             <div
-                class="border-foreground focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
+                class="border-border focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
                 rdxScrollAreaViewport
                 tabindex="0"
                 role="region"
@@ -31529,7 +31529,7 @@ import {
                 rdxScrollAreaScrollbar
                 orientation="vertical"
             >
-                <div class="bg-primary w-full" rdxScrollAreaThumb></div>
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `
@@ -31622,7 +31622,7 @@ import {
     template: `
         <div class="bg-background h-34 w-96 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
             <div
-                class="border-foreground focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
+                class="border-border focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
                 rdxScrollAreaViewport
                 tabindex="0"
                 role="region"
@@ -31647,7 +31647,7 @@ import {
                 rdxScrollAreaScrollbar
                 orientation="vertical"
             >
-                <div class="bg-primary w-full" rdxScrollAreaThumb></div>
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `
@@ -31682,29 +31682,33 @@ import {
         RdxScrollAreaThumb
     ],
     template: `
-        <div class="border-border bg-background w-80 overflow-hidden border" rdxScrollAreaRoot>
+        <div class="bg-background w-80 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
             <div
-                class="w-full rounded-[inherit]"
+                class="border-border focus-visible:outline-ring w-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
                 rdxScrollAreaViewport
                 tabindex="0"
                 role="region"
                 aria-label="Scrollable items"
             >
-                <div class="flex gap-3 p-3" rdxScrollAreaContent>
-                    @for (item of items; track item) {
-                        <figure class="shrink-0">
-                            <div
-                                class="bg-muted text-foreground flex h-28 w-28 items-center justify-center text-2xl font-bold"
+                <div class="ps-3 pe-3 pt-3 pb-6" rdxScrollAreaContent>
+                    <ul class="flex w-max list-none gap-3">
+                        @for (item of items; track item) {
+                            <li
+                                class="text-muted-foreground flex size-25 shrink-0 items-center justify-center bg-neutral-200 text-sm font-bold dark:bg-neutral-800"
                             >
                                 {{ item }}
-                            </div>
-                        </figure>
-                    }
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
 
-            <div class="flex h-2.5 touch-none p-0.5 select-none" rdxScrollAreaScrollbar orientation="horizontal">
-                <div class="bg-foreground/30 hover:bg-foreground/50 h-full transition-colors" rdxScrollAreaThumb></div>
+            <div
+                class="pointer-events-none m-px flex h-4 bg-black/12 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
+                rdxScrollAreaScrollbar
+                orientation="horizontal"
+            >
+                <div class="bg-foreground h-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `
@@ -31746,46 +31750,46 @@ import {
         RdxScrollAreaCorner
     ],
     template: `
-        <div class="border-border bg-background h-64 w-72 overflow-hidden border" rdxScrollAreaRoot>
-            <div class="h-full w-full rounded-[inherit]" rdxScrollAreaViewport>
-                <div class="flex w-max gap-2 p-3" rdxScrollAreaContent>
-                    @for (col of columns; track col) {
-                        <div class="flex flex-col gap-2">
-                            @for (row of rows; track row) {
-                                <div
-                                    class="bg-muted text-foreground flex h-10 w-14 items-center justify-center rounded-md text-xs font-medium"
-                                >
-                                    {{ col * rows.length + row + 1 }}
-                                </div>
-                            }
-                        </div>
-                    }
+        <div class="bg-background size-80 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
+            <div
+                class="border-border focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
+                rdxScrollAreaViewport
+            >
+                <div class="ps-3 pe-6 pt-3 pb-6" rdxScrollAreaContent>
+                    <ul class="grid w-max list-none grid-cols-[repeat(10,6.25rem)] gap-3">
+                        @for (item of items; track item) {
+                            <li
+                                class="text-muted-foreground flex size-25 items-center justify-center bg-neutral-200 text-sm font-bold dark:bg-neutral-800"
+                            >
+                                {{ item }}
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
 
             <div
-                class="data-[scrolling]:bg-muted/40 flex w-2.5 touch-none p-0.5 transition-opacity select-none"
+                class="pointer-events-none m-px flex w-4 bg-black/12 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
                 rdxScrollAreaScrollbar
                 orientation="vertical"
             >
-                <div class="bg-foreground/30 hover:bg-foreground/50 w-full transition-colors" rdxScrollAreaThumb></div>
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
 
             <div
-                class="data-[scrolling]:bg-muted/40 flex h-2.5 touch-none p-0.5 transition-opacity select-none"
+                class="pointer-events-none m-px flex h-4 bg-black/12 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
                 rdxScrollAreaScrollbar
                 orientation="horizontal"
             >
-                <div class="bg-foreground/30 hover:bg-foreground/50 h-full transition-colors" rdxScrollAreaThumb></div>
+                <div class="bg-foreground h-full" rdxScrollAreaThumb></div>
             </div>
 
-            <div class="bg-muted/40" rdxScrollAreaCorner></div>
+            <div rdxScrollAreaCorner></div>
         </div>
     `
 })
 export class ScrollAreaBothExample {
-    readonly columns = Array.from({ length: 10 }, (_, i) => i);
-    readonly rows = Array.from({ length: 20 }, (_, i) => i);
+    protected readonly items = Array.from({ length: 100 }, (_, index) => index + 1);
 }
 ```
 
@@ -31822,20 +31826,30 @@ import {
         RdxScrollAreaThumb
     ],
     template: `
-        <div class="border-border bg-background h-56 w-72 overflow-hidden border" rdxScrollAreaRoot>
+        <div
+            class="bg-muted has-focus-visible:outline-ring h-48 w-96 max-w-[calc(100vw-4rem)] has-focus-visible:outline-2"
+            rdxScrollAreaRoot
+        >
             <div
-                class="h-full w-full rounded-[inherit] [mask-image:linear-gradient(to_bottom,transparent,#000_var(--scroll-area-overflow-y-start,0px),#000_calc(100%-var(--scroll-area-overflow-y-end,0px)),transparent)]"
+                class="bg-muted h-full [mask-image:linear-gradient(to_bottom,transparent,black_min(40px,var(--scroll-area-overflow-y-start,0px)),black_calc(100%_-_min(40px,var(--scroll-area-overflow-y-end,0px))),transparent)] mask-no-repeat outline-none"
                 rdxScrollAreaViewport
             >
-                <div class="text-foreground space-y-3 p-4 text-sm leading-relaxed" rdxScrollAreaContent>
+                <div
+                    class="text-foreground flex flex-col gap-4 py-2 ps-3 pe-5 text-sm leading-[1.375rem]"
+                    rdxScrollAreaContent
+                >
                     @for (paragraph of paragraphs; track $index) {
                         <p>{{ paragraph }}</p>
                     }
                 </div>
             </div>
 
-            <div class="flex w-2.5 touch-none p-0.5 select-none" rdxScrollAreaScrollbar orientation="vertical">
-                <div class="bg-foreground/30 hover:bg-foreground/50 w-full transition-colors" rdxScrollAreaThumb></div>
+            <div
+                class="pointer-events-none m-px flex w-4 bg-black/8 opacity-0 data-hovering:pointer-events-auto data-hovering:opacity-100 data-scrolling:pointer-events-auto data-scrolling:opacity-100 data-scrolling:duration-0 motion-safe:transition-opacity dark:bg-white/12"
+                rdxScrollAreaScrollbar
+                orientation="vertical"
+            >
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `
@@ -31883,20 +31897,16 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
         RdxTabsIndicator
     ],
     template: `
-        <div
-            class="border-border bg-background text-foreground w-80 overflow-hidden border"
-            rdxTabsRoot
-            defaultValue="overview"
-        >
-            <div class="border-border border-b" rdxScrollAreaRoot>
+        <div class="bg-background w-80 max-w-[calc(100vw-4rem)]" rdxTabsRoot defaultValue="overview">
+            <div rdxScrollAreaRoot>
                 <div
-                    class="relative flex w-full [mask-image:linear-gradient(to_right,transparent,#000_var(--scroll-area-overflow-x-start,0px),#000_calc(100%-var(--scroll-area-overflow-x-end,0px)),transparent)]"
+                    class="focus-visible:outline-ring relative isolate z-1 -mb-px flex gap-1 [mask-image:linear-gradient(to_right,transparent,black_min(24px,var(--scroll-area-overflow-x-start,0px)),black_calc(100%_-_min(24px,var(--scroll-area-overflow-x-end,0px))),transparent)] mask-no-repeat focus-visible:outline-2 focus-visible:-outline-offset-1 rtl:[mask-image:linear-gradient(to_left,transparent,black_min(24px,var(--scroll-area-overflow-x-start,0px)),black_calc(100%_-_min(24px,var(--scroll-area-overflow-x-end,0px))),transparent)]"
                     rdxTabsList
                     rdxScrollAreaViewport
                 >
                     @for (tab of tabs; track tab.value) {
                         <button
-                            class="text-muted-foreground hover:text-foreground focus-visible:ring-ring data-[active]:text-foreground shrink-0 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2"
+                            class="text-muted-foreground hover:text-foreground focus-visible:outline-ring data-active:text-foreground flex h-[calc(2rem+1px)] shrink-0 items-center px-2 text-sm leading-5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-1 dark:text-neutral-300"
                             [value]="tab.value"
                             rdxTabsTab
                         >
@@ -31904,17 +31914,24 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
                         </button>
                     }
 
-                    <!-- Lives inside the scrolling list, so it tracks the active tab even while scrolled. -->
                     <span
-                        class="bg-primary pointer-events-none absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] transition-all duration-300 ease-out"
+                        class="border-border bg-background pointer-events-none absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150 motion-safe:ease-in-out"
                         rdxTabsIndicator
                     ></span>
                 </div>
             </div>
 
-            @for (tab of tabs; track tab.value) {
-                <div class="p-4 text-sm leading-6 outline-none" [value]="tab.value" rdxTabsPanel>{{ tab.content }}</div>
-            }
+            <div class="border-border grid min-h-32 grid-cols-1 border">
+                @for (tab of tabs; track tab.value) {
+                    <div
+                        class="text-foreground focus-visible:outline-ring col-start-1 row-start-1 flex items-center justify-center p-4 text-center text-sm focus-visible:outline-2 focus-visible:-outline-offset-1"
+                        [value]="tab.value"
+                        rdxTabsPanel
+                    >
+                        {{ tab.content }}
+                    </div>
+                }
+            </div>
         </div>
     `
 })
@@ -31934,51 +31951,64 @@ export class ScrollAreaTabsExample {
 
 ## API Reference
 
-The overflow attributes below are shared by Root, Viewport, Content, and Scrollbar; the per-part
-tables list the extras each one adds.
-
-| Attribute                                                                                         | Parts                              | Present when                            |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------- |
-| `data-has-overflow-x` / `data-has-overflow-y`                                                     | Root, Viewport, Content, Scrollbar | Content overflows on that axis.         |
-| `data-overflow-x-start` / `data-overflow-x-end` / `data-overflow-y-start` / `data-overflow-y-end` | Root, Viewport, Content, Scrollbar | There is hidden content past that edge. |
-| `data-scrolling`                                                                                  | Root, Viewport, Content, Scrollbar | A scroll is currently in progress.      |
-
 ### Root
 
-Groups all parts of the scroll area and owns the shared scroll/overflow state.
+Groups the parts of the scroll area. Apply `rdxScrollAreaRoot` to a container such as a `<div>`.
+Set `overflowEdgeThreshold` to control when content past an edge triggers its `data-overflow-*` attribute.
 
-Exposes the shared overflow attributes above.
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-scrolling`        | Present when the user scrolls inside the scroll area.                       |
 
 **CSS variables**
 
-| Variable                      | Description                              |
-| ----------------------------- | ---------------------------------------- |
-| `--scroll-area-corner-width`  | Width of the corner between scrollbars.  |
-| `--scroll-area-corner-height` | Height of the corner between scrollbars. |
+| CSS Variable                  | Description                         |
+| ----------------------------- | ----------------------------------- |
+| `--scroll-area-corner-height` | The height of the corner in pixels. |
+| `--scroll-area-corner-width`  | The width of the corner in pixels.  |
 
 ### Viewport
 
-The actual scrollable container (`overflow: scroll` with the native scrollbar hidden). Wrap your
-`Content` in it. Reads everything from context — no inputs.
+The native scrollable element. Apply `rdxScrollAreaViewport` to a container such as a `<div>`
+and wrap your `Content` in it.
 
 The Viewport adds a shared stylesheet to the document head to hide native scrollbars, including
 in server-rendered HTML. Hydration reuses the stylesheet. It takes its nonce from Angular's
 `CSP_NONCE`. To provide your own scrollbar-hiding CSS, set `disableStyleElements` on every
 Scroll Area Root in the document. Overflow and tab order are measured in the browser.
 
-Exposes the shared overflow attributes and `tabindex` (`0` while it overflows, `-1` otherwise).
-The Viewport has no default ARIA role. Supply a role and accessible name when the Viewport
-serves a named region or another widget such as a tab list.
+The Viewport has `tabindex="0"` while content overflows and `tabindex="-1"` otherwise.
+Supply a role and accessible name when it serves a named region or another widget such as a tab list.
 
-| Attribute | Value                                  |
-| --------- | -------------------------------------- |
-| `data-id` | The root id with a `-viewport` suffix. |
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-id`               | The generated Scroll Area ID with a `-viewport` suffix.                     |
+| `data-scrolling`        | Present when the user scrolls inside the scroll area.                       |
 
 **CSS variables**
 
-| Variable                                                            | Description                                |
-| ------------------------------------------------------------------- | ------------------------------------------ |
-| `--scroll-area-overflow-x-start` / `-x-end` / `-y-start` / `-y-end` | Distance of hidden content past each edge. |
+| CSS Variable                     | Description                                            |
+| -------------------------------- | ------------------------------------------------------ |
+| `--scroll-area-overflow-x-end`   | The distance from the horizontal end edge in pixels.   |
+| `--scroll-area-overflow-x-start` | The distance from the horizontal start edge in pixels. |
+| `--scroll-area-overflow-y-end`   | The distance from the vertical end edge in pixels.     |
+| `--scroll-area-overflow-y-start` | The distance from the vertical start edge in pixels.   |
 
 Apply masks directly to the Viewport. On browsers that support registering non-inheriting CSS
 properties, the overflow distances start at `0px` on descendants. A direct child can opt in
@@ -31988,48 +32018,70 @@ WebKit retains normal inheritance for these properties.
 
 ### Content
 
-A wrapper around the scrollable content that observes size changes to keep the thumb in sync. Reads
-everything from context — no inputs. Exposes the shared overflow attributes.
+Wraps the scrollable content and observes size changes to keep the thumb in sync. Apply
+`rdxScrollAreaContent` to a container such as a `<div>` inside the Viewport.
+
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-scrolling`        | Present when the user scrolls inside the scroll area.                       |
 
 ### Scrollbar
 
-A vertical or horizontal scrollbar track. Hosts the `Thumb` and defaults to
-`aria-hidden="true"`. Pressing the track or thumb preserves focus. A drag suspends CSS scroll
-snap on the Viewport until it ends. The track and its children stay in the DOM and are hidden
-when the axis fits. Set `keepMounted` to keep the track visible even when the axis fits.
+A vertical or horizontal scrollbar track. Apply `rdxScrollAreaScrollbar` to a `<div>` that hosts
+the `Thumb`. The track defaults to `aria-hidden="true"`.
 
-Exposes the shared overflow attributes and these additional hooks:
+Pressing the track or thumb preserves focus. A drag suspends CSS scroll snap on the Viewport
+until it ends. The track and its children stay in the DOM and are hidden when the axis fits.
+Set `keepMounted` to keep the track visible even when the axis fits.
 
-| Attribute          | Present when / value                    |
-| ------------------ | --------------------------------------- |
-| `data-orientation` | `"horizontal"` / `"vertical"`.          |
-| `data-hovering`    | The pointer is over the scroll area.    |
-| `data-id`          | The root id with a `-scrollbar` suffix. |
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-hovering`         | Present when the pointer is over the scroll area.                           |
+| `data-id`               | The generated Scroll Area ID with a `-scrollbar` suffix.                    |
+| `data-orientation`      | The orientation of the scrollbar, either `horizontal` or `vertical`.        |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-scrolling`        | Present when the user scrolls along the current axis.                       |
 
 **CSS variables**
 
-| Variable                     | Description            |
-| ---------------------------- | ---------------------- |
-| `--scroll-area-thumb-width`  | Computed thumb width.  |
-| `--scroll-area-thumb-height` | Computed thumb height. |
+| CSS Variable                 | Description                                           |
+| ---------------------------- | ----------------------------------------------------- |
+| `--scroll-area-thumb-height` | The computed height of the vertical thumb in pixels.  |
+| `--scroll-area-thumb-width`  | The computed width of the horizontal thumb in pixels. |
 
 ### Thumb
 
-The draggable indicator inside a `Scrollbar`. Reads everything from context — no inputs.
+The draggable indicator inside a Scrollbar. Apply `rdxScrollAreaThumb` to a `<div>`.
 During rubber-band overscroll the thumb temporarily overrides the size variable for its axis
 and shrinks against the active edge.
 
 **Data attributes**
 
-| Attribute          | Value                                              |
-| ------------------ | -------------------------------------------------- |
-| `data-orientation` | `"horizontal"` \| `"vertical"`.                    |
-| `data-scrolling`   | Present while a scroll is in progress on its axis. |
+| Attribute          | Description                                                          |
+| ------------------ | -------------------------------------------------------------------- |
+| `data-orientation` | The orientation of the scrollbar, either `horizontal` or `vertical`. |
+| `data-scrolling`   | Present when the user scrolls along the current axis.                |
 
 ### Corner
 
-A small box at the intersection of the two scrollbars. The element stays in the DOM and is hidden
-unless content overflows on both axes. Defaults to `aria-hidden="true"` and reads state from context.
+A small box at the intersection of the two scrollbars. Apply `rdxScrollAreaCorner` to a
+`<div>`. The element stays in the DOM and is hidden unless content overflows on both axes.
+It defaults to `aria-hidden="true"`.
 
 ---
 

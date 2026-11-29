@@ -113,53 +113,66 @@ lets a horizontal `mask-image` fade the tabs at whichever edge still has more to
 
 ## API Reference
 
-The overflow attributes below are shared by Root, Viewport, Content, and Scrollbar; the per-part
-tables list the extras each one adds.
-
-| Attribute                                                                                         | Parts                              | Present when                            |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------- |
-| `data-has-overflow-x` / `data-has-overflow-y`                                                     | Root, Viewport, Content, Scrollbar | Content overflows on that axis.         |
-| `data-overflow-x-start` / `data-overflow-x-end` / `data-overflow-y-start` / `data-overflow-y-end` | Root, Viewport, Content, Scrollbar | There is hidden content past that edge. |
-| `data-scrolling`                                                                                  | Root, Viewport, Content, Scrollbar | A scroll is currently in progress.      |
-
 ### Root
 
-Groups all parts of the scroll area and owns the shared scroll/overflow state.
+Groups the parts of the scroll area. Apply `rdxScrollAreaRoot` to a container such as a `<div>`.
+Set `overflowEdgeThreshold` to control when content past an edge triggers its `data-overflow-*` attribute.
 
 <ArgTypes of={RdxScrollAreaRoot} />
 
-Exposes the shared overflow attributes above.
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-scrolling`        | Present when the user scrolls inside the scroll area.                       |
 
 **CSS variables**
 
-| Variable                      | Description                              |
-| ----------------------------- | ---------------------------------------- |
-| `--scroll-area-corner-width`  | Width of the corner between scrollbars.  |
-| `--scroll-area-corner-height` | Height of the corner between scrollbars. |
+| CSS Variable                  | Description                         |
+| ----------------------------- | ----------------------------------- |
+| `--scroll-area-corner-height` | The height of the corner in pixels. |
+| `--scroll-area-corner-width`  | The width of the corner in pixels.  |
 
 ### Viewport
 
-The actual scrollable container (`overflow: scroll` with the native scrollbar hidden). Wrap your
-`Content` in it. Reads everything from context — no inputs.
+The native scrollable element. Apply `rdxScrollAreaViewport` to a container such as a `<div>`
+and wrap your `Content` in it.
 
 The Viewport adds a shared stylesheet to the document head to hide native scrollbars, including
 in server-rendered HTML. Hydration reuses the stylesheet. It takes its nonce from Angular's
 `CSP_NONCE`. To provide your own scrollbar-hiding CSS, set `disableStyleElements` on every
 Scroll Area Root in the document. Overflow and tab order are measured in the browser.
 
-Exposes the shared overflow attributes and `tabindex` (`0` while it overflows, `-1` otherwise).
-The Viewport has no default ARIA role. Supply a role and accessible name when the Viewport
-serves a named region or another widget such as a tab list.
+The Viewport has `tabindex="0"` while content overflows and `tabindex="-1"` otherwise.
+Supply a role and accessible name when it serves a named region or another widget such as a tab list.
 
-| Attribute | Value                                  |
-| --------- | -------------------------------------- |
-| `data-id` | The root id with a `-viewport` suffix. |
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-id`               | The generated Scroll Area ID with a `-viewport` suffix.                     |
+| `data-scrolling`        | Present when the user scrolls inside the scroll area.                       |
 
 **CSS variables**
 
-| Variable                                                            | Description                                |
-| ------------------------------------------------------------------- | ------------------------------------------ |
-| `--scroll-area-overflow-x-start` / `-x-end` / `-y-start` / `-y-end` | Distance of hidden content past each edge. |
+| CSS Variable                     | Description                                            |
+| -------------------------------- | ------------------------------------------------------ |
+| `--scroll-area-overflow-x-end`   | The distance from the horizontal end edge in pixels.   |
+| `--scroll-area-overflow-x-start` | The distance from the horizontal start edge in pixels. |
+| `--scroll-area-overflow-y-end`   | The distance from the vertical end edge in pixels.     |
+| `--scroll-area-overflow-y-start` | The distance from the vertical start edge in pixels.   |
 
 Apply masks directly to the Viewport. On browsers that support registering non-inheriting CSS
 properties, the overflow distances start at `0px` on descendants. A direct child can opt in
@@ -169,47 +182,69 @@ WebKit retains normal inheritance for these properties.
 
 ### Content
 
-A wrapper around the scrollable content that observes size changes to keep the thumb in sync. Reads
-everything from context — no inputs. Exposes the shared overflow attributes.
+Wraps the scrollable content and observes size changes to keep the thumb in sync. Apply
+`rdxScrollAreaContent` to a container such as a `<div>` inside the Viewport.
+
+**Data attributes**
+
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-scrolling`        | Present when the user scrolls inside the scroll area.                       |
 
 ### Scrollbar
 
-A vertical or horizontal scrollbar track. Hosts the `Thumb` and defaults to
-`aria-hidden="true"`. Pressing the track or thumb preserves focus. A drag suspends CSS scroll
-snap on the Viewport until it ends. The track and its children stay in the DOM and are hidden
-when the axis fits. Set `keepMounted` to keep the track visible even when the axis fits.
+A vertical or horizontal scrollbar track. Apply `rdxScrollAreaScrollbar` to a `<div>` that hosts
+the `Thumb`. The track defaults to `aria-hidden="true"`.
+
+Pressing the track or thumb preserves focus. A drag suspends CSS scroll snap on the Viewport
+until it ends. The track and its children stay in the DOM and are hidden when the axis fits.
+Set `keepMounted` to keep the track visible even when the axis fits.
 
 <ArgTypes of={RdxScrollAreaScrollbar} />
 
-Exposes the shared overflow attributes and these additional hooks:
+**Data attributes**
 
-| Attribute          | Present when / value                    |
-| ------------------ | --------------------------------------- |
-| `data-orientation` | `"horizontal"` / `"vertical"`.          |
-| `data-hovering`    | The pointer is over the scroll area.    |
-| `data-id`          | The root id with a `-scrollbar` suffix. |
+| Attribute               | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `data-has-overflow-x`   | Present when the scroll area content is wider than the viewport.            |
+| `data-has-overflow-y`   | Present when the scroll area content is taller than the viewport.           |
+| `data-hovering`         | Present when the pointer is over the scroll area.                           |
+| `data-id`               | The generated Scroll Area ID with a `-scrollbar` suffix.                    |
+| `data-orientation`      | The orientation of the scrollbar, either `horizontal` or `vertical`.        |
+| `data-overflow-x-end`   | Present when overflow past the horizontal end edge exceeds the threshold.   |
+| `data-overflow-x-start` | Present when overflow past the horizontal start edge exceeds the threshold. |
+| `data-overflow-y-end`   | Present when overflow past the vertical end edge exceeds the threshold.     |
+| `data-overflow-y-start` | Present when overflow past the vertical start edge exceeds the threshold.   |
+| `data-scrolling`        | Present when the user scrolls along the current axis.                       |
 
 **CSS variables**
 
-| Variable                     | Description            |
-| ---------------------------- | ---------------------- |
-| `--scroll-area-thumb-width`  | Computed thumb width.  |
-| `--scroll-area-thumb-height` | Computed thumb height. |
+| CSS Variable                 | Description                                           |
+| ---------------------------- | ----------------------------------------------------- |
+| `--scroll-area-thumb-height` | The computed height of the vertical thumb in pixels.  |
+| `--scroll-area-thumb-width`  | The computed width of the horizontal thumb in pixels. |
 
 ### Thumb
 
-The draggable indicator inside a `Scrollbar`. Reads everything from context — no inputs.
+The draggable indicator inside a Scrollbar. Apply `rdxScrollAreaThumb` to a `<div>`.
 During rubber-band overscroll the thumb temporarily overrides the size variable for its axis
 and shrinks against the active edge.
 
 **Data attributes**
 
-| Attribute          | Value                                              |
-| ------------------ | -------------------------------------------------- |
-| `data-orientation` | `"horizontal"` \| `"vertical"`.                    |
-| `data-scrolling`   | Present while a scroll is in progress on its axis. |
+| Attribute          | Description                                                          |
+| ------------------ | -------------------------------------------------------------------- |
+| `data-orientation` | The orientation of the scrollbar, either `horizontal` or `vertical`. |
+| `data-scrolling`   | Present when the user scrolls along the current axis.                |
 
 ### Corner
 
-A small box at the intersection of the two scrollbars. The element stays in the DOM and is hidden
-unless content overflows on both axes. Defaults to `aria-hidden="true"` and reads state from context.
+A small box at the intersection of the two scrollbars. Apply `rdxScrollAreaCorner` to a
+`<div>`. The element stays in the DOM and is hidden unless content overflows on both axes.
+It defaults to `aria-hidden="true"`.

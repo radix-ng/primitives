@@ -20,7 +20,7 @@ import {
     template: `
         <div class="bg-background h-34 w-96 max-w-[calc(100vw-4rem)]" rdxScrollAreaRoot>
             <div
-                class="border-foreground focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
+                class="border-border focus-visible:outline-ring h-full border focus-visible:outline-2 focus-visible:-outline-offset-1"
                 rdxScrollAreaViewport
                 tabindex="0"
                 role="region"
@@ -45,7 +45,7 @@ import {
                 rdxScrollAreaScrollbar
                 orientation="vertical"
             >
-                <div class="bg-primary w-full" rdxScrollAreaThumb></div>
+                <div class="bg-foreground w-full" rdxScrollAreaThumb></div>
             </div>
         </div>
     `

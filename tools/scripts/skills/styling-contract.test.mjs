@@ -90,6 +90,23 @@ test('Select Popup exports the documented presence and positioning hooks', () =>
     );
 });
 
+test('Scroll Area exports separate descriptions for each axis and part', () => {
+    const hooks = parseDataAttributes(doc('scroll-area'));
+    const description = (parts, attribute) =>
+        hooks.find((hook) => hook.parts === parts && hook.attribute === attribute)?.values;
+    for (const part of ['Root', 'Viewport', 'Content', 'Scrollbar']) {
+        assert.match(description(part, 'data-has-overflow-x'), /wider than the viewport/);
+        assert.match(description(part, 'data-has-overflow-y'), /taller than the viewport/);
+        assert.match(description(part, 'data-overflow-x-end'), /horizontal end edge/);
+        assert.match(description(part, 'data-overflow-y-start'), /vertical start edge/);
+    }
+    assert.match(description('Viewport', 'data-id'), /-viewport/);
+    assert.match(description('Scrollbar', 'data-id'), /-scrollbar/);
+    for (const part of ['Scrollbar', 'Thumb']) {
+        assert.match(description(part, 'data-scrolling'), /axis/);
+    }
+});
+
 test('Tabs bracketed hooks retain each part and quoted direction values', () => {
     const hooks = parseDataAttributes(doc('tabs'));
     assert.equal(

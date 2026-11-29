@@ -22,20 +22,16 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
         RdxTabsIndicator
     ],
     template: `
-        <div
-            class="border-border bg-background text-foreground w-80 overflow-hidden border"
-            rdxTabsRoot
-            defaultValue="overview"
-        >
-            <div class="border-border border-b" rdxScrollAreaRoot>
+        <div class="bg-background w-80 max-w-[calc(100vw-4rem)]" rdxTabsRoot defaultValue="overview">
+            <div rdxScrollAreaRoot>
                 <div
-                    class="relative flex w-full [mask-image:linear-gradient(to_right,transparent,#000_var(--scroll-area-overflow-x-start,0px),#000_calc(100%-var(--scroll-area-overflow-x-end,0px)),transparent)]"
+                    class="focus-visible:outline-ring relative isolate z-1 -mb-px flex gap-1 [mask-image:linear-gradient(to_right,transparent,black_min(24px,var(--scroll-area-overflow-x-start,0px)),black_calc(100%_-_min(24px,var(--scroll-area-overflow-x-end,0px))),transparent)] mask-no-repeat focus-visible:outline-2 focus-visible:-outline-offset-1 rtl:[mask-image:linear-gradient(to_left,transparent,black_min(24px,var(--scroll-area-overflow-x-start,0px)),black_calc(100%_-_min(24px,var(--scroll-area-overflow-x-end,0px))),transparent)]"
                     rdxTabsList
                     rdxScrollAreaViewport
                 >
                     @for (tab of tabs; track tab.value) {
                         <button
-                            class="text-muted-foreground hover:text-foreground focus-visible:ring-ring data-[active]:text-foreground shrink-0 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2"
+                            class="text-muted-foreground hover:text-foreground focus-visible:outline-ring data-active:text-foreground flex h-[calc(2rem+1px)] shrink-0 items-center px-2 text-sm leading-5 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-1 dark:text-neutral-300"
                             [value]="tab.value"
                             rdxTabsTab
                         >
@@ -43,17 +39,24 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
                         </button>
                     }
 
-                    <!-- Lives inside the scrolling list, so it tracks the active tab even while scrolled. -->
                     <span
-                        class="bg-primary pointer-events-none absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] transition-all duration-300 ease-out"
+                        class="border-border bg-background pointer-events-none absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150 motion-safe:ease-in-out"
                         rdxTabsIndicator
                     ></span>
                 </div>
             </div>
 
-            @for (tab of tabs; track tab.value) {
-                <div class="p-4 text-sm leading-6 outline-none" [value]="tab.value" rdxTabsPanel>{{ tab.content }}</div>
-            }
+            <div class="border-border grid min-h-32 grid-cols-1 border">
+                @for (tab of tabs; track tab.value) {
+                    <div
+                        class="text-foreground focus-visible:outline-ring col-start-1 row-start-1 flex items-center justify-center p-4 text-center text-sm focus-visible:outline-2 focus-visible:-outline-offset-1"
+                        [value]="tab.value"
+                        rdxTabsPanel
+                    >
+                        {{ tab.content }}
+                    </div>
+                }
+            </div>
         </div>
     `
 })

@@ -5,13 +5,13 @@ import { expect, Page, test } from '@playwright/test';
  * metrics, the thumb `translate3d` tracking, the focusable-viewport rule, and the `data-scrolling`
  * toggle can only be exercised here. Drives the built Storybook.
  */
-async function gotoStory(page: Page, storyId: string): Promise<string[]> {
+async function gotoStory(page: Page, storyId: string, theme = 'light'): Promise<string[]> {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => {
         if (m.type() === 'error') errors.push(m.text());
     });
-    await page.goto(`/iframe.html?id=${storyId}&viewMode=story`);
+    await page.goto(`/iframe.html?id=${storyId}&viewMode=story&globals=theme:${theme}`);
     await page.waitForSelector('#storybook-root', { state: 'attached' });
     return errors;
 }
@@ -60,6 +60,40 @@ test.describe('Scroll Area behavior', () => {
 
         expect(errors).toEqual([]);
     });
+
+    for (const theme of ['light', 'dark']) {
+        test(`scrollbars share the hover, thumb and focus styles in ${theme}`, async ({ page }) => {
+            for (const story of ['default', 'horizontal', 'both-scrollbars', 'gradient-fade']) {
+                await page.mouse.move(0, 0);
+                const errors = await gotoStory(page, `primitives-scroll-area--${story}`, theme);
+                await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+                const scrollViewport = page.locator(viewport);
+                const tracks = page.locator(scrollbar);
+                await expect(tracks).toHaveCount(story === 'both-scrollbars' ? 2 : 1);
+                for (const track of await tracks.all()) {
+                    await expect(track).toHaveCSS('opacity', '0');
+                    await expect(track).toHaveCSS('pointer-events', 'none');
+                }
+
+                await scrollViewport.focus();
+                const focusOutline = story === 'gradient-fade' ? page.locator('[rdxScrollAreaRoot]') : scrollViewport;
+                await expect(focusOutline).toHaveCSS('outline-width', '2px');
+
+                await scrollViewport.hover();
+                for (const track of await tracks.all()) {
+                    await expect(track).toHaveCSS('opacity', '1');
+                    await expect(track).toHaveCSS('pointer-events', 'auto');
+                    const orientation = await track.getAttribute('data-orientation');
+                    await expect(track).toHaveCSS(orientation === 'horizontal' ? 'height' : 'width', '16px');
+                    const handle = track.locator(thumb);
+                    const foreground = await handle.evaluate((node) => getComputedStyle(node).color);
+                    await expect(handle).toHaveCSS('background-color', foreground);
+                }
+                expect(errors).toEqual([]);
+            }
+        });
+    }
 
     test('the scrollable Tabs list keeps its role and arrow navigation', async ({ page }) => {
         const errors = await gotoStory(page, 'primitives-scroll-area--combining-with-tabs');
