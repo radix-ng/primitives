@@ -1,3 +1,31 @@
+## 1.4.2 (2026-11-29)
+
+### 🚀 Features
+
+- **toast:** support model-driven positioning ([e439ebd1](https://github.com/radix-ng/primitives/commit/e439ebd1))
+
+### 🩹 Fixes
+
+- **scroll-area:** align server styles and overflow variables ([6348a59f](https://github.com/radix-ng/primitives/commit/6348a59f))
+- **scroll-area:** align scrollbar interaction with Base UI ([25b86127](https://github.com/radix-ng/primitives/commit/25b86127))
+- **toast:** align action and close button behavior ([6ed6c275](https://github.com/radix-ng/primitives/commit/6ed6c275))
+- **toast:** align swipe dismissal with Base UI ([a18ebb18](https://github.com/radix-ng/primitives/commit/a18ebb18))
+- **toast:** skip onRemove for interrupted exits ([f3806d6b](https://github.com/radix-ng/primitives/commit/f3806d6b))
+- **toggle-group:** align item identity and toolbar focus ([a5baa438](https://github.com/radix-ng/primitives/commit/a5baa438))
+- ⚠️  **toast:** align queue, focus, and motion with Base UI ([46e7d26a](https://github.com/radix-ng/primitives/commit/46e7d26a))
+- **otp-field:** align value and form ownership ([27f3323a](https://github.com/radix-ng/primitives/commit/27f3323a))
+
+### ⚠️  Breaking Changes
+
+- **toast:** align queue, focus, and motion with Base UI  ([46e7d26a](https://github.com/radix-ng/primitives/commit/46e7d26a))
+  Use data-starting-style and data-ending-style on Toast Root.
+  Use data-behind on Toast Content for collapsed-stack styles.
+  Toast Root uses dialog or alertdialog according to priority.
+
+### ❤️ Thank You
+
+- Oleg Pimenov @pimenovoleg
+
 ## 1.4.1 (2026-11-26)
 
 ### 🚀 Features

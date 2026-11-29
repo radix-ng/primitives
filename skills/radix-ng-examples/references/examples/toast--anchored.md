@@ -2,7 +2,7 @@
 
 > One example from the [Toast](../components/toast.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.1` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.2` — if the installed version differs, verify the API against the installed package.
 
 Pin a toast to an element with `rdxToastPositioner`. A toast with `positionerProps.anchor` disables
 the stack's swipe gesture. Click **Move toast here** to update the anchor and placement of the
