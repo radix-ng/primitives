@@ -1,21 +1,24 @@
 name: Publish
 
-# Rules that triggers the workflows
 on:
   release:
-    types:
-      - created
+    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write # needed for provenance data generation
 
 jobs:
   publish:
     name: Publish
+    if: startsWith(github.ref, 'refs/tags/primitives@')
     runs-on: ubuntu-latest
+    concurrency:
+      group: npm-publish-primitives
+      queue: max
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance.
     outputs:
       version: ${{ steps.publish-package.outputs.version }}
       dist_tag: ${{ steps.publish-package.outputs.dist_tag }}
@@ -24,34 +27,41 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          persist-credentials: false
 
       - uses: ./.github/actions/setup
 
-      - name: Build
-        run: pnpm primitives:build
-
-      - name: Build Schematics
-        run: pnpm primitives:build:schematics
-
-      - name: Publish package 📦
+      - name: Publish package
         id: publish-package
-        run: |
-          VERSION="$(node -p "require('./packages/primitives/package.json').version")"
-          if [[ "$VERSION" == *-* ]]; then
-            # Prerelease (e.g. 1.0.0-beta.0) -> publish under its identifier dist-tag (beta/rc/alpha),
-            # never "latest", so `npm i @radix-ng/primitives` keeps resolving the stable release.
-            TAG="$(printf '%s' "$VERSION" | sed -E 's/^[0-9.]+-([0-9A-Za-z]+).*/\1/')"
-          else
-            TAG="latest"
-          fi
-          echo "Publishing $VERSION under dist-tag: $TAG"
-          npx nx release publish --tag "$TAG"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "dist_tag=$TAG" >> "$GITHUB_OUTPUT"
         shell: bash
         env:
           NPM_CONFIG_PROVENANCE: true
+        run: |
+          version="$(node -p "require('./packages/primitives/package.json').version")"
+          if [[ "$GITHUB_REF" != "refs/tags/primitives@$version" || ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Expected a release tag matching package version $version, got $GITHUB_REF."
+            exit 1
+          fi
+
+          tag=latest
+          if [[ "$version" == *-* ]]; then
+            channel="${version#*-}"
+            tag="${channel%%.*}"
+            if [[ ! "$tag" =~ ^[a-z][a-z0-9-]*$ || "$tag" == latest || "$tag" == x || "$tag" =~ ^v[0-9]+$ ]]; then
+              tag=next
+            fi
+          fi
+
+          registry=https://registry.npmjs.org
+          versions="$(npm view @radix-ng/primitives versions --json --registry="$registry" --prefer-online)"
+          published="$(node -p 'JSON.parse(process.argv[1]).includes(process.argv[2])' "$versions" "$version")"
+          if [[ "$published" == true ]]; then
+            echo "$version is already on npm. Skipping publish to preserve the current dist-tags."
+          else
+            # nx.json scopes publishing to primitives. A CLI project filter skips task dependencies.
+            pnpm exec nx release publish --registry="$registry" --tag "$tag"
+          fi
+          printf 'version=%s\ndist_tag=%s\n' "$version" "$tag" >> "$GITHUB_OUTPUT"
 
   deploy-docs:
     name: Deploy documentation
@@ -60,7 +70,6 @@ jobs:
       ${{
         needs.publish.result == 'success' &&
         needs.publish.outputs.dist_tag == 'latest' &&
-        startsWith(github.ref, 'refs/tags/') &&
         github.event.release.prerelease != true
       }}
     uses: ./.github/workflows/deploy-docs.yml

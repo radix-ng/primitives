@@ -25,13 +25,18 @@ The [Chromatic workflow](../../.github/workflows/chromatic.yml) publishes visual
 
 ## Release process
 
-Releases use Nx. Read `release` in [nx.json](../../nx.json) for project selection, version actions, changelog generation and Git/GitHub behavior. The current repository version comes from the library manifest; release history lives in [CHANGELOG.md](../../packages/primitives/CHANGELOG.md).
+Use `pnpm release:dry-run` to choose a bump in Nx's version menu and preview the changes. Run `pnpm release:primitives` from a clean `main` checkout and choose the bump or enter an exact version in the same menu. Either command also accepts a bump such as `patch` or an exact version such as `1.4.3` as an argument.
 
-Use the combined `nx release <version> --skip-publish` flow with an explicit intended version. The repository's release configuration spans versioning, changelog and Git actions; those steps belong to the combined command. Keep `--skip-publish` so the local command prepares the release while npm publication remains CI-driven. The root manifest contains the dry-run and release script aliases.
+Nx commits the version, changelog and regenerated consumer skills, pushes the commit and the `primitives@<version>` tag, and creates the GitHub Release. The version actions and changelog options live in [nx.json](../../nx.json). Nx uses `GITHUB_TOKEN` or `GH_TOKEN` when set and can use a `gh auth` session. A fine-grained token for `radix-ng/primitives` needs **Contents: Read and write**. [Nx authentication](https://nx.dev/docs/kb/automate-github-releases#authenticating-with-github)
 
-Creating a GitHub Release triggers the [publish workflow](../../.github/workflows/publish.yml), which builds the library and schematics before publishing. The workflow derives the npm dist-tag from the package version: prerelease identifiers receive their corresponding tag; stable releases use `latest`. It also configures npm provenance. Mark a prerelease GitHub Release as **Pre-release** rather than **Latest**.
+[Publish](../../.github/workflows/publish.yml) runs when a GitHub Release is published. It checks that the manifest matches the release tag and runs `nx release publish`, which builds the package with schematics and publishes it using npm trusted publishing with provenance. Stable versions use `latest` and proceed to documentation deployment. Prereleases use their channel, such as `rc` for `1.5.0-rc.0`, or `next` when the channel is unusable, as in `1.5.0-0`.
 
-Local GitHub Release creation needs GitHub authentication (`GITHUB_TOKEN` / `GH_TOKEN` or `gh auth`). Review the configured release actions when preparing a release; generating version notes and publishing are distinct steps.
+### Retry a release
+
+- If the atomic Git push fails, fix the push and send the prepared commit and tag together, for example `git push --atomic origin main refs/tags/primitives@1.4.3`.
+- If GitHub rejects release creation after the push, check the token used by Nx and create the GitHub Release from the existing tag and its [changelog entry](../../packages/primitives/CHANGELOG.md).
+- If npm publication fails, choose **Re-run failed jobs** in the original Publish run. For a new run on a tag that contains this workflow, use `gh workflow run publish.yml --ref 'primitives@1.4.3'`. Publication skips a version already on npm and preserves the current dist-tags.
+- If only documentation failed, follow the deployment retry instructions below.
 
 ## Applications and documentation
 
@@ -69,7 +74,7 @@ Apply these steps in order; configure credentials before merging the workflow an
 
 1. In Vercel, select the existing project serving `radix-ng.com`, confirm its organization and project IDs, repository root directory, `main` as the production branch, domain assignment and production environment variables. Create a Vercel token with access to that project. Add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as repository **GitHub Actions secrets**, available to the Publish workflow. These are separate from the production environment variables downloaded by `vercel pull`.
 2. Merge the workflows and `vercel.json` together so both deployment paths use the committed Vercel build command and output directory.
-3. Run **Deploy documentation** on `main` once its manifest version matches npm `latest`, or create a stable GitHub Release from a commit containing both workflows. After deployment, verify `https://radix-ng.com/docs/` and `https://radix-ng.com/playground/` against the deployment's checkout SHA.
+3. Run **Deploy documentation** on `main` once its manifest version matches npm `latest`, or create a stable GitHub Release using `pnpm release:primitives` from a commit containing both workflows. After deployment, verify `https://radix-ng.com/docs/` and `https://radix-ng.com/playground/` against the deployment's checkout SHA.
 
 ### Retry a failed deployment
 

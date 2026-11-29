@@ -14,7 +14,7 @@
         },
         "build": {
             "executor": "@nx/angular:package",
-            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "outputs": ["{workspaceRoot}/dist/{projectName}"],
             "options": {
                 "project": "packages/primitives/ng-package.json",
                 "tsConfig": "packages/primitives/tsconfig.lib.json"
@@ -50,12 +50,10 @@
         },
         "build:schematics": {
             "executor": "nx:run-commands",
+            "dependsOn": ["build", "schematics"],
             "options": {
                 "parallel": false,
                 "commands": [
-                    {
-                        "command": "nx schematics primitives"
-                    },
                     {
                         "command": "cpy 'dist/primitives-schematics/**/*' '!dist/primitives-schematics/package.json' dist/primitives"
                     },
@@ -78,7 +76,7 @@
             }
         },
         "nx-release-publish": {
-            "dependsOn": ["build"],
+            "dependsOn": ["build:schematics"],
             "options": {
                 "packageRoot": "{workspaceRoot}/dist/{projectName}"
             }

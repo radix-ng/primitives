@@ -84,7 +84,7 @@ dev-mode misuse feedback. **New checks go through it, not a new ad-hoc `console.
 - Branch from `main`; PR back to `main`
 - CI gate (must pass before merge): lint (prettier + stylelint + eslint), unit tests, library build, schematics build
 - Chromatic runs on push to `main` for visual regression
-- Release: `nx release` managed via Nx release tooling; `release:primitives` for library-only release
+- Release the library with `pnpm release:primitives` from `main` and choose the version in Nx. See [the release process](deployment.md#release-process).
 
 ## Linting — zero-warning policy (two gotchas)
 
