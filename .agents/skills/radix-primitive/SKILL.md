@@ -23,7 +23,7 @@ Read [patterns](../../../docs/engineering/patterns.md) and the matching [pinned 
 ## Shared implementation and verification
 
 - Preserve accepted Angular adaptations; a React store/ref is not by itself a reason to add one. See [composition](../../../docs/engineering/composition.md) for projection, thin positioners, portals and dismissal.
-- If introducing an external runtime package, update library peers, the local development dependency and `ng-add`; see [installation](../../../docs/engineering/installation.md).
+- For a new runtime import, update library peers and local development dependencies. Check the packed manifest and `ng-add` using the [installation guide](../../../docs/engineering/installation.md).
 - Add meaningful behavior/a11y checks; a creation-only spec is not sufficient. Use [radix-testing](../radix-testing/SKILL.md) to select affected checks and consumers.
 - Use [radix-storybook](../radix-storybook/SKILL.md) for demos/docs. Regenerate the consumer bundle after public API, MDX or demo-source changes.
 - Build a new entry with `pnpm primitives:build`. For an existing family, use the same build when runtime/public API changes require it, plus focused specs and lint for changed TypeScript (`--max-warnings=0`). Expand coverage for shared dependencies or failures.

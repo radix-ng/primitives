@@ -47,6 +47,9 @@ use matching examples or verify their bindings with the Angular compiler. Missin
 reason to inspect the installed types, not to invent an API. Skills provide context, not a guarantee
 that generated code compiles or behaves correctly.
 
+Check the installed package's peer ranges. Match `@angular/common` and `@angular/forms` to the
+app's `@angular/core` version. See the [installation guide](https://radix-ng.com/docs/?path=/docs/overview-installation--docs).
+
 ## Critical rules
 
 1. **Never invent an API.** If an input, output, selector, or part isn't in

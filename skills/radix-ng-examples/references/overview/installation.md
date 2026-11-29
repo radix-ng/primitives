@@ -2,7 +2,7 @@
 
 A quick tutorial to walk through installing the package and using your first primitive.
 
-Radix NG supports **Angular 21+**.
+Radix NG supports **Angular 21 and 22**.
 
 ## Installing the packages
 
@@ -13,8 +13,10 @@ ng add @radix-ng/primitives
 ```
 
 The schematic updates `package.json` and installs the packages with your configured package
-manager. It adds:
+manager. It adds missing dependencies:
 
+- `@angular/common` and `@angular/forms` — required by the shared runtime. The schematic uses the
+  application's `@angular/core` version specifier for these packages.
 - `@floating-ui/dom` — powers positioning for floating primitives (Popover, Tooltip, Select, …).
 - `@internationalized/date` — powers calendar and date/time primitives.
 - `@internationalized/number` — powers locale-aware number primitives.
@@ -47,10 +49,12 @@ prefer Nx generator syntax, you can run the schematic directly:
 nx g @radix-ng/primitives:ng-add
 ```
 
-Alternatively, install the packages manually:
+Alternatively, run these commands in an Angular project with its dependencies installed:
 
 ```bash
-npm install @radix-ng/primitives @floating-ui/dom @internationalized/date @internationalized/number
+angular_version=$(node -p "require('@angular/core/package.json').version")
+npm install @radix-ng/primitives "@angular/common@$angular_version" "@angular/forms@$angular_version" \
+  @floating-ui/dom @internationalized/date @internationalized/number
 ```
 
 ## Import the parts

@@ -55,7 +55,9 @@ Compare it with `version` in `radix-ng/references/api-contract/<slug>.json` and
 The bundle's version is the source package version, not a certification that it matches your app.
 
 **The installed package wins.** When versions differ, inspect its exported declarations and `.d.ts`
-files before applying an example. Check the installed package's Angular peer dependencies as well.
+files before applying an example. Check the installed package's peer ranges and confirm that
+`@angular/common` and `@angular/forms` match the app's `@angular/core` version. Use the
+[installation guide](../overview/installation.md) to resolve missing peers.
 Use documentation from the matching release when available, and let Angular's template compiler
 verify selectors, inputs, outputs and value types. Current online docs can be newer than your install.
 

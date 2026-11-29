@@ -6,16 +6,12 @@ import {
     NodeDependency,
     NodeDependencyType
 } from '@schematics/angular/utility/dependencies';
-import { getPackageVersionFromPackageJson } from './package-config';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { getPackageVersionFromPackageJson, type PackageJson } from './package-config';
 import { Schema } from './schema';
 
 const PACKAGE_NAME = '@radix-ng/primitives';
-const PEER_DEPENDENCIES: Record<string, string> = {
-    '@floating-ui/dom': '^1.7.4',
-    '@internationalized/date': '^3.12.2',
-    '@internationalized/number': '^3.6.7'
-};
-
 const AGENT_INSTRUCTIONS_START = '<!-- @radix-ng/primitives:start -->';
 const AGENT_INSTRUCTIONS_END = '<!-- @radix-ng/primitives:end -->';
 
@@ -28,6 +24,8 @@ This project uses \`@radix-ng/primitives\` — signals-first, headless Angular U
 - Primitives are **headless** directives: they ship no styles. Style them by targeting the
   \`data-*\` state attributes they expose (\`[data-state="open"]\`, \`[data-disabled]\`, …),
   never internal classes.
+- Match \`@angular/common\` and \`@angular/forms\` to the application's \`@angular/core\` version.
+  Check the installed Radix NG manifest for the supported peer ranges.
 - Import each primitive from its secondary entry point, e.g.
   \`import { RdxAccordionRootDirective } from '@radix-ng/primitives/accordion';\`
 - Compound primitives (Dialog, Select, Menu, Accordion, …) are assembled from nested parts
@@ -102,37 +100,17 @@ export function ngAdd(options: Schema = {}): Rule {
             throw new SchematicsException('Could not find @angular/core in package.json.');
         }
 
-        const getPeerVersion = (name: string): string => {
-            const version = PEER_DEPENDENCIES[name];
-
-            if (!version) {
-                throw new SchematicsException(`Could not find ${name} in ${PACKAGE_NAME} peer dependencies.`);
-            }
-
-            return version;
-        };
-
-        const dependencies: NodeDependency[] = [
-            { name: '@angular/common', type: NodeDependencyType.Default, version: ngCoreVersionTag, overwrite: false },
-            {
-                name: '@floating-ui/dom',
+        const { peerDependencies = {}, peerDependenciesMeta = {} } = JSON.parse(
+            readFileSync(join(__dirname, '../../package.json'), 'utf8')
+        ) as PackageJson;
+        const dependencies: NodeDependency[] = Object.entries(peerDependencies)
+            .filter(([name]) => name !== '@angular/core' && !peerDependenciesMeta[name]?.optional)
+            .map(([name, range]) => ({
+                name,
                 type: NodeDependencyType.Default,
-                version: getPeerVersion('@floating-ui/dom'),
+                version: name.startsWith('@angular/') ? ngCoreVersionTag : range,
                 overwrite: false
-            },
-            {
-                name: '@internationalized/date',
-                type: NodeDependencyType.Default,
-                version: getPeerVersion('@internationalized/date'),
-                overwrite: false
-            },
-            {
-                name: '@internationalized/number',
-                type: NodeDependencyType.Default,
-                version: getPeerVersion('@internationalized/number'),
-                overwrite: false
-            }
-        ];
+            }));
         const added: string[] = [];
         const existing: string[] = [];
 

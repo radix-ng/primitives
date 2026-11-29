@@ -14,6 +14,7 @@ export interface PackageJson {
     name: string;
     optionalDependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
     version: string;
 }
 

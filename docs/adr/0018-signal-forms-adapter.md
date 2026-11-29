@@ -6,9 +6,8 @@
 > implements both contracts; `[formField]` precedence is CVA → custom-control → native, and the form still
 > writes the `FormUiControl` surface into the directive either way), so there is no reason to hard-break
 > the Reactive/template ecosystem for a one-month-old API. Existing CVAs stay **dual**; `select` gained
-> the same dual contract on 2026-07-11, while `date-field`, `time-field`, and `editable` remain explicitly Signal-only. The
-> core stays form-agnostic; Signal Forms ships as the **optional** adapter pair in
-> `@radix-ng/primitives/signal-forms`.
+> the same dual contract on 2026-07-11, while `date-field`, `time-field`, and `editable` remain explicitly Signal-only.
+> Signal Forms ships as an opt-in adapter pair in `@radix-ng/primitives/signal-forms`.
 
 - Status: Accepted
 - Date: 2026-06-20 (implementation completed 2026-06-22)
@@ -83,23 +82,23 @@ Ship a Signal Forms integration as an **optional, tree-shakeable adapter layer**
 
 ### 1. A dedicated entry: `@radix-ng/primitives/signal-forms`
 
-The adapters live in a new secondary entry, **not** in `field` / `form`. Only this entry imports
-`@angular/forms/signals` and declares the `@angular/forms` peer dependency. `field`, `form`, and the
-control entries stay free of any `@angular/forms` coupling, so a Reactive- or template-forms consumer of
-`rdxInput` / `rdxCheckbox` never pulls Signal Forms into their dependency graph. (This realizes ADR 0004
-step 6 — "re-evaluate whether the adapter belongs in `field` or a separate entry if it introduces a peer
-dependency": it does, so it gets its own entry.)
+The adapters live in the `@radix-ng/primitives/signal-forms` secondary entry. Its imports from
+`@angular/forms/signals` stay within that entry. Shared CVA helpers in Core use `@angular/forms`.
+This lets Reactive Forms and template-driven consumers use `rdxInput` and `rdxCheckbox` independently
+of the Signal Forms adapter. This uses the separate-entry option considered in
+[ADR 0004](0004-field-signal-forms-adapter.md).
 
-### 2. Support Angular 21 and 22 (no break); controls stay dual
+### 2. Support Angular 21 and 22 with dual controls
 
-Keep the library peers at `^21.0.0 || ^22.0.0` for both `@angular/core` **and** `@angular/forms`.
+The library declares `@angular/common`, `@angular/core` and `@angular/forms` as required peers
+at `^21.0.0 || ^22.0.0`. The original optional Forms declaration assumed that only forms adapters
+loaded it. The published Core entry imports Forms and Common, including when an application
+uses a primitive such as Scroll Area. See the [installation contract](../engineering/installation.md).
 Controls keep `ControlValueAccessor` (Reactive / template-driven forms — stable on 21 and 22) **and** the
 Signal Forms control contract; a control implements both at once. `touched` uses the **dual shape**
 (`touched = model<boolean>()` set on interaction **plus** `touch = output<void>()`), covering the 21.x
-`touchedChange` listener and the stable-22 `touch` output. `@angular/forms` is an **optional** peer:
-non-form primitives don't pull it, the CVA controls need it on 21+22, and the opt-in `signal-forms` entry
-needs the stable-22 `@angular/forms/signals` API — a soft, documented constraint (npm cannot express a
-per-entry peer range).
+`touchedChange` listener and the stable-22 `touch` output. The opt-in `signal-forms` entry needs the
+stable Angular 22 `@angular/forms/signals` API, a documented constraint at the secondary entry.
 
 (An earlier draft proposed dropping 21 / going Signal-Forms-only; that is recorded and **rejected** in
 [ADR 0019](0019-signal-forms-only.md) — keeping CVA dual is cheap and avoids breaking the Reactive
@@ -212,9 +211,9 @@ consumers.
    reflected as `data-*` + `aria-invalid`. Keep CVA.
 3. **Shim:** keep `core/src/signal-forms/form-control.ts` union-typed (covers both API generations);
    re-confirm the five `implements` compile.
-4. **Peer:** keep `@angular/core` at `^21.0.0 || ^22.0.0` and add `@angular/forms` at the same range as an
-   **optional** peer (`peerDependenciesMeta`). No `ng-add` change — `@angular/forms` is Angular-family /
-   opt-in; document that the `signal-forms` entry itself needs stable Angular 22.
+4. **Peers:** keep Angular Common, Core and Forms at the same required range. Have `ng add`
+   fill in missing Common and Forms dependencies using the application's Core version specifier.
+   Document the stable Angular 22 requirement for the `signal-forms` entry.
 5. **New entry:** scaffold `packages/primitives/signal-forms/` (`ng-package.json`, `index.ts`, register
    `@radix-ng/primitives/signal-forms` in `tsconfig.base.json` paths); implement `[rdxSignalField]` +
    `[rdxSignalForm]` importing the real `@angular/forms/signals` API.
