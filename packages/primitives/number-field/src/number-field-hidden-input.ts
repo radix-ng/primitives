@@ -3,9 +3,8 @@ import { injectNumberFieldRootContext } from './number-field-context';
 
 /**
  * The optional hidden native `input[type=number]` that mirrors the field value for browser constraint
- * validation (min/max/step/required) and autofill. When present it also owns native form serialization;
- * without it the root generates a plain hidden entry. Place it inside the root, alongside the visible
- * `[rdxNumberFieldInput]`.
+ * validation (min/max/step/required) and autofill. Use it when the input needs to be authored in
+ * the template, including server-rendered forms. Otherwise Root creates a numeric input in the browser.
  *
  * @see https://base-ui.com/react/components/number-field
  */
@@ -27,7 +26,8 @@ import { injectNumberFieldRootContext } from './number-field-context';
         '[attr.required]': 'rootContext.required() ? "" : undefined',
         style: 'transform: translateX(-100%); position: absolute; overflow: hidden; pointer-events: none; opacity: 0; margin: 0;',
         '(focus)': 'onFocus()',
-        '(change)': 'onChange($event)'
+        '(change)': 'onChange($event)',
+        '(invalid)': 'rootContext.markAsTouched()'
     }
 })
 export class RdxNumberFieldHiddenInput {
@@ -35,8 +35,7 @@ export class RdxNumberFieldHiddenInput {
 
     constructor() {
         const input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
-        this.rootContext.registerNativeInput(input);
-        inject(DestroyRef).onDestroy(() => this.rootContext.registerNativeInput(null));
+        inject(DestroyRef).onDestroy(this.rootContext.registerNativeInput(input));
     }
 
     /** Move focus to the visible input when the hidden one is focused (e.g. via form validation). */
@@ -47,13 +46,8 @@ export class RdxNumberFieldHiddenInput {
     /** Handle browser autofill, which writes directly to the hidden numeric input. */
     onChange(event: Event): void {
         const root = this.rootContext;
-        if (event.defaultPrevented || root.isDisabled() || root.readonly()) {
-            return;
-        }
-
-        const nextValue = (event.target as HTMLInputElement).valueAsNumber;
-        const parsedValue = Number.isNaN(nextValue) ? null : nextValue;
-
-        root.setValue(parsedValue, 'none', event);
+        const input = event.target as HTMLInputElement;
+        root.handleNativeValue(input.value, event);
+        input.value = String(root.currentValue() ?? '');
     }
 }

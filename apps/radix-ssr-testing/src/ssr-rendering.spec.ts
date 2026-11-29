@@ -856,6 +856,7 @@ describe('SSR rendering', () => {
         const inputs = [...parsed.querySelectorAll<HTMLInputElement>('input[rdxnumberfieldinput]')];
         expect(inputs.map((input) => input.value)).toEqual(['0', '', '11']);
         expect(parsed.querySelector<HTMLInputElement>('input[rdxnumberfieldhiddeninput]')?.value).toBe('0');
+        expect(parsed.querySelector('[data-rdx-native-input]')).toBeNull();
         expect(html).toMatch(/ngh=/);
     });
     it('serializes the Input default and initial empty values with a native Field label', async () => {

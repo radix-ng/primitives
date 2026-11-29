@@ -31,6 +31,7 @@ import {
 } from '@radix-ng/primitives/core';
 import { provideNumberFieldRootContext } from './number-field-context';
 import {
+    DEFAULT_STEP,
     hasNumberFormatRoundingOptions,
     numberOrUndefined,
     removeFloatingPointErrors,
@@ -38,7 +39,14 @@ import {
     useNumberFormatter,
     useNumberParser
 } from './number-field.utils';
-import { Direction, InputMode, NumberFieldChangeReason, NumberFieldCommitReason, REASONS } from './types';
+import {
+    Direction,
+    InputMode,
+    NumberFieldChangeReason,
+    NumberFieldCommitReason,
+    NumberFieldStep,
+    REASONS
+} from './types';
 
 const INPUT_REASONS: NumberFieldChangeReason[] = [
     REASONS.inputChange,
@@ -113,10 +121,13 @@ export class RdxNumberFieldRoot
     readonly max = input<number | undefined, NumberInput>(undefined, { transform: numberOrUndefined });
 
     /**
-     * Amount to increment and decrement with the buttons, arrow keys and scrub area.
+     * Native step constraint and amount for buttons, arrow keys and scrub interactions.
+     * Use `any` to disable step validation while keeping an interactive step of 1.
      * @default 1
      */
-    readonly step = input<number, NumberInput>(1, { transform: numberAttribute });
+    readonly step = input<NumberFieldStep, NumberInput>(DEFAULT_STEP, {
+        transform: (value) => (value === 'any' ? value : numberAttribute(value, DEFAULT_STEP))
+    });
 
     /**
      * The step used when incrementing while the Alt key is held. Snaps to multiples of this value.
@@ -203,8 +214,8 @@ export class RdxNumberFieldRoot
     /** @ignore The native input element, registered by `[rdxNumberFieldInput]`. */
     readonly inputEl = signal<HTMLInputElement | undefined>(undefined);
 
-    /** @ignore Optional native number input that owns constraints/autofill and form serialization. */
-    readonly nativeInputEl = signal<HTMLInputElement | null>(null);
+    /** A consumer-authored number input takes precedence when present. */
+    private readonly authoredNativeInput = signal<HTMLInputElement | null>(null);
 
     /**
      * @ignore Gate that prevents the formatted value from overwriting in-progress typing.
@@ -232,15 +243,27 @@ export class RdxNumberFieldRoot
     /** @ignore The current numeric value (`null` when empty). */
     readonly currentValue = computed(() => this.value() ?? null);
 
-    // The hidden number input remains an opt-in constraint-validation/autofill bridge and owns native
-    // serialization when present. Otherwise the shared layer supplies a plain hidden form control.
     private readonly nativeFormControl = useNativeFormControl({
         name: this.name,
         form: this.form,
         disabled: this.isDisabled,
         value: this.currentValue,
         serialize: serializeNativeFormValue,
-        hasNativeControl: computed(() => this.nativeInputEl() !== null),
+        hasNativeControl: computed(() => this.authoredNativeInput() !== null),
+        input: {
+            anchor: () => this.inputEl() ?? null,
+            type: () => 'number',
+            name: this.name,
+            value: () => String(this.currentValue() ?? ''),
+            min: this.min,
+            max: this.max,
+            step: this.step,
+            required: this.required,
+            readOnly: this.readonly,
+            onChange: (value, event) => this.handleNativeValue(value, event),
+            onFocus: () => this.focusInput(),
+            onInvalid: () => this.markAsTouched()
+        },
         defaultValue: () => this.initialValue(),
         onReset: (value) => {
             // Reactive and template-driven forms use their own reset baseline.
@@ -323,6 +346,7 @@ export class RdxNumberFieldRoot
 
     /** @ignore Whether `text` is a valid partial number for the current locale and bounds. */
     isValidPartial(text: string): boolean {
+        if (this.allowOutOfRange()) return this.parser().isValidPartialNumber(text);
         return this.parser().isValidPartialNumber(text, this.min(), this.max());
     }
 
@@ -334,7 +358,8 @@ export class RdxNumberFieldRoot
         if (event?.shiftKey) {
             return this.largeStep();
         }
-        return this.step();
+        const step = this.step();
+        return step === 'any' ? DEFAULT_STEP : step;
     }
 
     /** @ignore Registers the native input element. */
@@ -353,8 +378,19 @@ export class RdxNumberFieldRoot
     }
 
     /** @ignore Registers the optional native constraint/autofill input. */
-    registerNativeInput(el: HTMLInputElement | null): void {
-        this.nativeInputEl.set(el);
+    registerNativeInput(el: HTMLInputElement): () => void {
+        this.authoredNativeInput.set(el);
+        return () => {
+            if (this.authoredNativeInput() === el) this.authoredNativeInput.set(null);
+        };
+    }
+
+    /** @ignore Accepts the browser's locale-independent number value. */
+    handleNativeValue(value: string, event: Event): void {
+        if (event.defaultPrevented || this.isDisabled() || this.readonly()) return;
+
+        const number = value === '' ? NaN : Number(value);
+        this.setValue(Number.isNaN(number) ? null : number, REASONS.none, event);
     }
 
     /** @ignore Sets the displayed text without changing the numeric value. */

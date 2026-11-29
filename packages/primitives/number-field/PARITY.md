@@ -7,8 +7,7 @@ Primary counterpart: [number-field](https://github.com/mui/base-ui/tree/cf696d6f
 Pinned exported parts/functions: `Root`, `Group`, `Increment`, `Decrement`, `Input`, `ScrubArea`, `ScrubAreaCursor`.
 
 **Scope.** Paired browsers cover value initialization, late defaults, text edits, keyboard,
-steppers, wheel, scrub, and readonly native validation. Angular form ownership and reset have
-focused tests.
+steppers, wheel, scrub, and native forms. Angular form adapters have focused tests.
 
 **Breaking changes are permitted; backward compatibility does not constrain the target.** Apply the
 [state ownership/defaults contract](../../../docs/engineering/state-ownership.md) per field. Inputs,
@@ -61,12 +60,12 @@ boundaries explicitly instead of converting all models to readonly inputs.
 “Source” identifies a local implementation fact. “Compare/verify/audit” is pending work. Priorities
 describe the target work, not a certificate or a reproduced defect count.
 
-| Area                         | Current observation / required target comparison                                                                                                                                              | Priority        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Value ownership and defaults | The model and CVA share one value. The supplied value takes precedence and an uncontrolled default seeds the field once. See [form precedence cases](#form-precedence-cases).                 | Verified subset |
-| Draft versus committed value | Paired cases cover [blur](#text-precision-and-blur), paste over a selection, caret restoration, and French decimal/group separators. External writes during a live draft and IME remain open. | Verified subset |
-| Numeric interaction          | Paired cases cover precise stepper arithmetic, hold at a bound, canceled keyboard steps, empty negative ranges, wheel commits, and scrub release and unmount.                                 | Verified subset |
-| Native constraints           | The authored numeric input mirrors readonly state. An empty readonly required field serializes and does not prevent native submission.                                                        | Verified subset |
+| Area                         | Current observation / required target comparison                                                                                                                                                    | Priority        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Value ownership and defaults | The model and CVA share one value. The supplied value takes precedence and an uncontrolled default seeds the field once. See [form precedence cases](#form-precedence-cases).                       | Verified subset |
+| Draft versus committed value | Paired cases cover [blur](#text-precision-and-blur), paste over a selection, caret restoration, and French decimal/group separators. External writes during a live draft and IME remain open.       | Verified subset |
+| Numeric interaction          | Paired cases cover precise stepper arithmetic, hold at a bound, canceled keyboard steps, empty negative ranges, wheel commits, and scrub release and unmount.                                       | Verified subset |
+| Native forms                 | The generated numeric input handles step and range validity, required, readonly and disabled states, external form ownership, and native submission. See [native form bridge](#native-form-bridge). | Verified subset |
 
 Also compare the actual emitted per-part attributes/CSS variables with both the pinned declaration
 files and runtime state mapping. Check native hosts, event reasons/details/default prevention,
@@ -90,9 +89,24 @@ empty and falsy values. Local edits remain writable through Angular's form model
 
 The [paired suite](../../../apps/parity-testing/primitives/number-field/README.md) compares six
 initial/default scenarios with the [pinned Number Field Root](https://github.com/mui/base-ui/blob/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/number-field/root/NumberFieldRoot.tsx).
-It checks visible text, native serialization through the authored number input, external writes and
+It checks visible text, native serialization through the generated number input, external writes and
 keyboard changes with commit counts. [Angular units](__tests__/number-field.spec.ts) cover form
 adapters, interaction state and native reset.
+
+## Native form bridge
+
+The ordinary template produces a browser-owned `input[type="number"]` after hydration. For
+server-rendered markup, the optional `RdxNumberFieldHiddenInput` can supply this control. The
+paired suite checks native submission and `FormData`, retargeting to an external `form`, required
+validation and visible input focus, fractional values with `step="any"`, numeric step mismatch,
+out-of-range drafts, and disabled and readonly fields.
+
+Resetting an unrelated form or canceling the owning form's reset preserves the current value.
+After an uncanceled reset, Angular restores its captured initial value or the connected Angular
+form's reset baseline. The pinned Base UI fixture keeps its last accepted value. The reset pair
+records the resulting visible and submitted values as reviewed differences.
+[Form ownership decision](../../../docs/adr/0025-separate-angular-forms-from-browser-input-bridge.md)
+· [Expected differences](../../../apps/parity-testing/primitives/number-field/expected-differences.json)
 
 ## Evidence inventory and next checks
 

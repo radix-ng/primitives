@@ -11,10 +11,12 @@ function ReactNumberField() {
     const [value, setValue] = useState<number | null | undefined>(settings.value);
     const [defaultValue, setDefaultValue] = useState<number | undefined>(settings.defaultValue);
     const [showScrub, setShowScrub] = useState(true);
+    const [formOwner, setFormOwner] = useState(settings.form);
 
     return (
         <>
-            <form>
+            <form id="external" />
+            <form id="local">
                 <NumberField.Root
                     name="amount"
                     value={value}
@@ -23,6 +25,10 @@ function ReactNumberField() {
                     locale={settings.locale ?? 'en'}
                     min={settings.min}
                     max={settings.max}
+                    step={settings.step}
+                    form={formOwner}
+                    disabled={settings.disabled}
+                    allowOutOfRange={settings.allowOutOfRange}
                     snapOnStep={settings.snapOnStep}
                     allowWheelScrub={settings.allowWheelScrub}
                     readOnly={settings.readOnly}
@@ -55,6 +61,19 @@ function ReactNumberField() {
             <button type="button" onClick={() => setShowScrub(false)}>
                 Remove scrub area
             </button>
+            {settings.form && (
+                <>
+                    <button type="button" onClick={() => setFormOwner(undefined)}>
+                        Use local form
+                    </button>
+                    <button type="button" onClick={() => setFormOwner('')}>
+                        Unset form owner
+                    </button>
+                    <button type="button" onClick={() => setFormOwner('external')}>
+                        Use external form
+                    </button>
+                </>
+            )}
         </>
     );
 }

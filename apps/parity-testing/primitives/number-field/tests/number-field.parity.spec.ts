@@ -44,6 +44,10 @@ class NumberFieldDriver {
         return this.page.locator('[data-root]');
     }
 
+    get nativeInput() {
+        return this.page.locator('input[type=number]');
+    }
+
     async goto(name: string) {
         if (name.startsWith('scrub-')) {
             await this.page.addInitScript(() => {
@@ -53,6 +57,7 @@ class NumberFieldDriver {
         }
         await this.page.goto('/' + this.framework + '.html?case=' + name);
         await expect(this.input).toBeVisible();
+        await expect(this.nativeInput).toHaveCount(1);
         this.metadata = await this.page.evaluate(() => window.numberFieldParity.reference);
     }
 
@@ -94,14 +99,25 @@ class NumberFieldDriver {
         await expect(this.input).not.toBeFocused();
     }
 
+    async submit(form = 'local') {
+        await this.page.locator(`#${form}`).evaluate((element: HTMLFormElement) => element.requestSubmit());
+    }
+
+    async expectSubmissions(expected: Probe['submissions']) {
+        await expect.poll(() => this.page.evaluate(() => window.numberFieldParity.submissions)).toEqual(expected);
+    }
+
     async checkpoint(name: string, expected: FieldState) {
         const read = () =>
-            this.input.evaluate((input: HTMLInputElement) => ({
-                text: input.value,
-                submitted: new FormData(input.closest('form')!).getAll('amount'),
-                changes: window.numberFieldParity.changes,
-                commits: window.numberFieldParity.commits
-            }));
+            this.input.evaluate((input: HTMLInputElement) => {
+                const form = input.ownerDocument.querySelector<HTMLInputElement>('input[type=number]')?.form;
+                return {
+                    text: input.value,
+                    submitted: form ? new FormData(form).getAll('amount') : [],
+                    changes: window.numberFieldParity.changes,
+                    commits: window.numberFieldParity.commits
+                };
+            });
         await expect.poll(read, { message: name }).toEqual(expected);
         this.checkpoints.push({ name, state: await read() });
         expect(this.errors).toEqual([]);
@@ -381,7 +397,166 @@ const interactions = [
     }))
 ];
 
-const scenarios = [...defaults, ...editing, ...interactions];
+const forms = [
+    {
+        name: 'form-step-any',
+        async run(d: NumberFieldDriver) {
+            await expect(d.nativeInput).toHaveAttribute('step', 'any');
+            await d.checkpoint('fractional value is serialized', fieldState(1.25));
+            await d.submit();
+            await d.expectSubmissions([{ form: 'local', values: ['1.25'] }]);
+            await d.input.press('ArrowUp');
+            await d.input.press('Alt+ArrowUp');
+            await d.checkpoint(
+                'any uses the unit step and preserves the small step',
+                fieldState(
+                    2.35,
+                    '2.35',
+                    [2.25, 2.35].map((value) => ({ value, reason: 'keyboard' })),
+                    [commit(2.25, 'keyboard', 'keydown'), commit(2.35, 'keyboard', 'keydown')]
+                )
+            );
+        }
+    },
+    {
+        name: 'form-step-mismatch',
+        async run(d: NumberFieldDriver) {
+            await expect
+                .poll(() => d.nativeInput.evaluate((input: HTMLInputElement) => input.validity.stepMismatch))
+                .toBe(true);
+            await d.submit();
+            await d.expectSubmissions([]);
+            await expect(d.input).toBeFocused();
+            await d.input.press('Home');
+            await d.checkpoint(
+                'the minimum is a valid step',
+                fieldState(0, '0', [{ value: 0, reason: 'keyboard' }], [commit(0, 'keyboard', 'keydown')])
+            );
+            await d.submit();
+            await d.expectSubmissions([{ form: 'local', values: ['0'] }]);
+        }
+    },
+    {
+        name: 'form-out-of-range',
+        async run(d: NumberFieldDriver) {
+            await d.input.selectText();
+            await d.input.pressSequentially('-2');
+            const changes = [{ value: -2, reason: 'input-change' }];
+            await d.checkpoint('the draft can go below the minimum', fieldState(-2, '-2', changes));
+            await d.blur();
+            const blurCommit = commit(-2, 'input-blur', 'focusout');
+            await d.checkpoint('blur preserves the out-of-range value', fieldState(-2, '-2', changes, [blurCommit]));
+            await expect
+                .poll(() => d.nativeInput.evaluate((input: HTMLInputElement) => input.validity.rangeUnderflow))
+                .toBe(true);
+            await d.submit();
+            await d.expectSubmissions([]);
+            await d.input.press('ArrowUp');
+            await d.checkpoint(
+                'stepping still clamps to the native minimum',
+                fieldState(
+                    0,
+                    '0',
+                    [...changes, { value: 0, reason: 'keyboard' }],
+                    [blurCommit, commit(0, 'keyboard', 'keydown')]
+                )
+            );
+            await d.submit();
+            await d.expectSubmissions([{ form: 'local', values: ['0'] }]);
+        }
+    },
+    {
+        name: 'form-external-owner',
+        async run(d: NumberFieldDriver) {
+            await expect(d.nativeInput).toHaveAttribute('form', 'external');
+            await d.checkpoint('the external owner receives the only entry', fieldState(5));
+            await d.submit();
+            await d.submit('external');
+            const submissions = [
+                { form: 'local', values: [] },
+                { form: 'external', values: ['5'] }
+            ];
+            await d.expectSubmissions(submissions);
+            await d.page.getByRole('button', { name: 'Use local form' }).click();
+            await expect(d.nativeInput).not.toHaveAttribute('form');
+            await d.checkpoint('removing the external id restores the ancestor owner', fieldState(5));
+            await d.submit();
+            await d.page.getByRole('button', { name: 'Unset form owner' }).click();
+            await d.checkpoint('an empty form id leaves the numeric input unowned', {
+                ...fieldState(5),
+                submitted: []
+            });
+            // Restoring an explicit owner also works after a blank form id in Firefox.
+            await d.page.getByRole('button', { name: 'Use external form' }).click();
+            await d.checkpoint('a valid form id explicitly assigns a new owner', fieldState(5));
+            await d.submit('external');
+            await d.expectSubmissions([
+                ...submissions,
+                { form: 'local', values: ['5'] },
+                { form: 'external', values: ['5'] }
+            ]);
+        }
+    },
+    {
+        name: 'form-external-required',
+        async run(d: NumberFieldDriver) {
+            await d.checkpoint('the external required control starts empty', fieldState(null));
+            await expect
+                .poll(() => d.nativeInput.evaluate((input: HTMLInputElement) => input.validity.valueMissing))
+                .toBe(true);
+            await d.submit('external');
+            await d.expectSubmissions([]);
+            await expect(d.input).toBeFocused();
+            await d.input.press('ArrowUp');
+            await d.checkpoint(
+                'entering a number satisfies the external constraint',
+                fieldState(0, '0', [{ value: 0, reason: 'keyboard' }], [commit(0, 'keyboard', 'keydown')])
+            );
+            await d.submit('external');
+            await d.expectSubmissions([{ form: 'external', values: ['0'] }]);
+        }
+    },
+    {
+        name: 'form-external-disabled',
+        async run(d: NumberFieldDriver) {
+            await expect(d.nativeInput).toBeDisabled();
+            await d.checkpoint('disabled numeric input contributes no entry', { ...fieldState(5), submitted: [] });
+            await d.submit('external');
+            await d.expectSubmissions([{ form: 'external', values: [] }]);
+        }
+    },
+    {
+        name: 'form-external-reset',
+        async run(d: NumberFieldDriver) {
+            await d.checkpoint('the initial default belongs to the external form', fieldState(4));
+            await d.input.press('ArrowUp');
+            const changes = [{ value: 5, reason: 'keyboard' }];
+            const commits = [commit(5, 'keyboard', 'keydown')];
+            const edited = fieldState(5, '5', changes, commits);
+            await d.page.getByRole('button', { name: 'Change default' }).click();
+            await d.page.locator('#local').evaluate(async (form: HTMLFormElement) => {
+                form.reset();
+                await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            });
+            await d.checkpoint('reset of the ancestor form leaves the external value alone', edited);
+
+            const owner = d.page.locator('#external');
+            await owner.evaluate(async (form: HTMLFormElement) => {
+                form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+                form.reset();
+                await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            });
+            await d.checkpoint('canceled reset preserves the edit', edited);
+            await owner.evaluate((form: HTMLFormElement) => form.reset());
+            await d.checkpoint(
+                'owner reset',
+                d.framework === 'angular' ? fieldState(4, '4', changes, commits) : edited
+            );
+        }
+    }
+];
+
+const scenarios = [...defaults, ...editing, ...interactions, ...forms];
 
 const run = createParityRunner({
     differences: new URL('../expected-differences.json', import.meta.url),

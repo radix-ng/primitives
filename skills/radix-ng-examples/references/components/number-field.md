@@ -49,9 +49,62 @@ Import all parts and piece them together.
 </div>
 ```
 
-Add `<input rdxNumberFieldHiddenInput />` only when browser-native numeric constraint validation
-(`min` / `max` / `step` / `required`) or autofill is required. Normal named form serialization is
-provided by the root, so it does not need an extra input.
+## API Reference
+
+The state attributes below are shared by most parts; each part's table lists the ones it exposes.
+
+| Attribute        | Parts                                                | Present when                     |
+| ---------------- | ---------------------------------------------------- | -------------------------------- |
+| `data-disabled`  | Root, Group, Input, Increment, Decrement, Scrub Area | The field or button is disabled. |
+| `data-readonly`  | Root, Group, Input, Increment, Decrement, Scrub Area | The field is read-only.          |
+| `data-required`  | Root, Group, Input                                   | The field is required.           |
+| `data-scrubbing` | Root, Group, Scrub Area                              | A scrub gesture is in progress.  |
+| `data-pressed`   | Increment, Decrement                                 | The stepper button is held.      |
+
+### Root
+
+`RdxNumberFieldRoot` groups all parts and owns the value, parsing/formatting and stepping logic.
+
+**Data attributes:** `data-disabled`, `data-readonly`, `data-required`, `data-scrubbing`.
+
+### Group
+
+`RdxNumberFieldGroup` groups the input with the stepper buttons (`role="group"`). It reads its
+state from the root context and has no inputs.
+
+**Data attributes:** `data-disabled`, `data-readonly`, `data-required`, `data-scrubbing`.
+
+### Input
+
+`RdxNumberFieldInput` the native text input that displays the formatted value and accepts typed
+input. It reads everything from the root context and has no inputs.
+
+**Data attributes:** `data-disabled`, `data-readonly`, `data-required`.
+
+### Hidden Input
+
+Import `RdxNumberFieldHiddenInput` from `@radix-ng/primitives/number-field` and place
+`<input rdxNumberFieldHiddenInput />` inside the root to render the native number input on the
+server. This input takes over validation, autofill and submission from the generated control.
+
+### Increment / Decrement
+
+`RdxNumberFieldIncrement` and `RdxNumberFieldDecrement` step the value up and down. Each accepts an
+optional `disabled` input and is automatically disabled when the value reaches `max`/`min`. They are
+also natively disabled while the field is read-only.
+
+**Data attributes:** `data-disabled`, `data-readonly`, `data-pressed` (while held).
+
+### Scrub Area
+
+`RdxNumberFieldScrubArea` an interactive area where the user clicks and drags to change the value.
+
+**Data attributes:** `data-disabled`, `data-readonly`, `data-scrubbing`.
+
+### Scrub Area Cursor
+
+`RdxNumberFieldScrubAreaCursor` an optional custom cursor shown while scrubbing, portaled to the
+document body. Hidden on Safari and for touch input. It has no inputs.
 
 ## Examples
 

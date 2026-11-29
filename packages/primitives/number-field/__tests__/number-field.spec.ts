@@ -53,7 +53,7 @@ class TestComponent {
     readonly defaultValue = signal<number | undefined>(undefined);
     readonly min = signal<number | undefined>(undefined);
     readonly max = signal<number | undefined>(undefined);
-    readonly step = signal(1);
+    readonly step = signal<number | 'any'>(1);
     readonly name = signal<string | undefined>(undefined);
     readonly disabled = signal(false);
     readonly readonly = signal(false);
@@ -68,8 +68,16 @@ class TestComponent {
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RdxNumberFieldRoot, RdxNumberFieldInput],
     template: `
-        <form>
-            <div [(value)]="value" [defaultValue]="42" name="amount" rdxNumberFieldRoot>
+        <form id="number-field-external"></form>
+        <form id="number-field-local">
+            <div
+                [(value)]="value"
+                [defaultValue]="42"
+                [form]="form()"
+                [required]="required()"
+                name="amount"
+                rdxNumberFieldRoot
+            >
                 <input rdxNumberFieldInput />
             </div>
         </form>
@@ -77,6 +85,8 @@ class TestComponent {
 })
 class GeneratedNativeInputHost {
     readonly value = signal<number | null>(12);
+    readonly form = signal<string | undefined>(undefined);
+    readonly required = signal(false);
 }
 
 @Component({
@@ -356,6 +366,7 @@ describe('RdxNumberField', () => {
         component.value.set(7);
         component.min.set(1);
         component.max.set(9);
+        component.step.set('any');
         component.required.set(true);
         fixture.detectChanges();
 
@@ -365,6 +376,7 @@ describe('RdxNumberField', () => {
         expect(hiddenInput.value).toBe('7');
         expect(hiddenInput.getAttribute('min')).toBe('1');
         expect(hiddenInput.getAttribute('max')).toBe('9');
+        expect(hiddenInput.step).toBe('any');
         expect(hiddenInput.hasAttribute('required')).toBe(true);
 
         expect(root.parentElement?.querySelector('[data-rdx-native-form-control]')).toBeNull();
@@ -372,14 +384,63 @@ describe('RdxNumberField', () => {
         expect(new FormData(fixture.nativeElement.querySelector('form')).getAll('quantity')).toEqual(['7']);
     });
 
-    it('generates a native form entry when the optional number input is omitted', () => {
+    it('generates a numeric form input without authoring a Hidden Input', () => {
         const generatedFixture = TestBed.createComponent(GeneratedNativeInputHost);
         generatedFixture.detectChanges();
 
-        const form = generatedFixture.nativeElement.querySelector('form') as HTMLFormElement;
+        const form = generatedFixture.nativeElement.querySelector('#number-field-local') as HTMLFormElement;
         const serializedInput = form.querySelector('[data-rdx-native-form-control]') as HTMLInputElement;
-        expect(serializedInput.type).toBe('hidden');
+        expect(serializedInput.type).toBe('number');
         expect(new FormData(form).getAll('amount')).toEqual(['12']);
+    });
+
+    it('associates validation and reset with the external form even inside another form', async () => {
+        const generatedFixture = TestBed.createComponent(GeneratedNativeInputHost);
+        const host = generatedFixture.componentInstance;
+        host.form.set('number-field-external');
+        host.required.set(true);
+        host.value.set(null);
+        generatedFixture.detectChanges();
+
+        const local = generatedFixture.nativeElement.querySelector('#number-field-local') as HTMLFormElement;
+        const external = generatedFixture.nativeElement.querySelector('#number-field-external') as HTMLFormElement;
+        expect(local.checkValidity()).toBe(true);
+        expect(external.checkValidity()).toBe(false);
+        expect(new FormData(external).getAll('amount')).toEqual(['']);
+
+        host.value.set(3);
+        generatedFixture.detectChanges();
+        expect(external.checkValidity()).toBe(true);
+        expect(new FormData(local).getAll('amount')).toEqual([]);
+        local.reset();
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        generatedFixture.detectChanges();
+        expect(host.value()).toBe(3);
+
+        external.reset();
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        generatedFixture.detectChanges();
+        expect(host.value()).toBeNull();
+        expect(external.checkValidity()).toBe(false);
+    });
+
+    it('accepts coalesced autofill in the generated numeric input', async () => {
+        const generatedFixture = TestBed.createComponent(GeneratedNativeInputHost);
+        generatedFixture.detectChanges();
+        const native = generatedFixture.nativeElement.querySelector('input[type=number]') as HTMLInputElement;
+        const root = generatedFixture.debugElement
+            .query(By.directive(RdxNumberFieldRoot))
+            .injector.get(RdxNumberFieldRoot);
+        const change = vi.fn();
+        root.onValueChange.subscribe(change);
+
+        native.value = '2.5';
+        native.dispatchEvent(new Event('input', { bubbles: true }));
+        native.dispatchEvent(new Event('change', { bubbles: true }));
+        await generatedFixture.whenStable();
+        generatedFixture.detectChanges();
+        expect(generatedFixture.componentInstance.value()).toBe(2.5);
+        expect(change).toHaveBeenCalledOnce();
     });
 
     it('restores the initial model value on native form reset', async () => {

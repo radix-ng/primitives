@@ -14,6 +14,10 @@ interface Settings {
     cancelReason?: string;
     min?: number;
     max?: number;
+    step?: number | 'any';
+    form?: string;
+    disabled?: boolean;
+    allowOutOfRange?: boolean;
     snapOnStep?: boolean;
     allowWheelScrub?: boolean;
     readOnly?: boolean;
@@ -49,12 +53,23 @@ export const interactionCases = {
     'scrub-unmount': { value: 6 }
 } satisfies Record<string, Settings>;
 
+export const formCases = {
+    'form-step-any': { value: 1.25, min: 0, step: 'any' },
+    'form-step-mismatch': { value: 1.25, min: 0, step: 0.5 },
+    'form-out-of-range': { value: 1, min: 0, max: 10, allowOutOfRange: true },
+    'form-external-owner': { value: 5, form: 'external' },
+    'form-external-required': { value: null, form: 'external', required: true },
+    'form-external-disabled': { value: 5, form: 'external', disabled: true },
+    'form-external-reset': { value: undefined, defaultValue: 4, form: 'external' }
+} satisfies Record<string, Settings>;
+
 export interface Probe {
     reference: { commit: string; packageVersion: string; digest: string };
     changes: { value: number | null; reason: string }[];
     commits: { value: number | null; reason: string; type: string; trusted: boolean }[];
     nativeEvents: { type: string; trusted: boolean }[];
     scrubClicks: number;
+    submissions: { form: string; values: string[] }[];
 }
 
 declare global {
@@ -69,6 +84,7 @@ export function config(): Settings {
     if (Object.hasOwn(cases, name)) return cases[name as keyof typeof cases];
     if (Object.hasOwn(blurCases, name)) return blurCases[name as keyof typeof blurCases];
     if (Object.hasOwn(interactionCases, name)) return interactionCases[name as keyof typeof interactionCases];
+    if (Object.hasOwn(formCases, name)) return formCases[name as keyof typeof formCases];
     throw new Error('Unknown Number Field case: ' + name);
 }
 
@@ -78,9 +94,15 @@ export function installProbe(): Probe {
         changes: [],
         commits: [],
         nativeEvents: [],
-        scrubClicks: 0
+        scrubClicks: 0,
+        submissions: []
     };
     window.numberFieldParity = probe;
+    document.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const form = event.target as HTMLFormElement;
+        probe.submissions.push({ form: form.id, values: new FormData(form).getAll('amount').map(String) });
+    });
     document.addEventListener(
         'click',
         (event) => {

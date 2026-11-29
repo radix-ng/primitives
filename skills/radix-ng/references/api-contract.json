@@ -5554,7 +5554,7 @@
           "directive": "RdxNumberFieldHiddenInput",
           "selector": "input[rdxNumberFieldHiddenInput]",
           "exportAs": "rdxNumberFieldHiddenInput",
-          "description": "The optional hidden native `input[type=number]` that mirrors the field value for browser constraint\nvalidation (min/max/step/required) and autofill. When present it also owns native form serialization;\nwithout it the root generates a plain hidden entry. Place it inside the root, alongside the visible\n`[rdxNumberFieldInput]`.\n\nSee https://base-ui.com/react/components/number-field",
+          "description": "The optional hidden native `input[type=number]` that mirrors the field value for browser constraint\nvalidation (min/max/step/required) and autofill. Use it when the input needs to be authored in\nthe template, including server-rendered forms. Otherwise Root creates a numeric input in the browser.\n\nSee https://base-ui.com/react/components/number-field",
           "inputs": [],
           "outputs": []
         },
@@ -5681,9 +5681,9 @@
             },
             {
               "name": "step",
-              "type": "number",
-              "default": "1",
-              "description": "Amount to increment and decrement with the buttons, arrow keys and scrub area."
+              "type": "NumberFieldStep",
+              "default": "DEFAULT_STEP",
+              "description": "Native step constraint and amount for buttons, arrow keys and scrub interactions.\nUse `any` to disable step validation while keeping an interactive step of 1."
             },
             {
               "name": "value",

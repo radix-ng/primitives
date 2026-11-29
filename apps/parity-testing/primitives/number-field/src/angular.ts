@@ -2,7 +2,6 @@ import { Component, input, provideZonelessChangeDetection, signal } from '@angul
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
     RdxNumberFieldDecrement,
-    RdxNumberFieldHiddenInput,
     RdxNumberFieldIncrement,
     RdxNumberFieldInput,
     RdxNumberFieldRoot,
@@ -14,16 +13,9 @@ import { config, installProbe } from './contract';
 
 @Component({
     selector: 'parity-number-field-parts',
-    imports: [
-        RdxNumberFieldInput,
-        RdxNumberFieldHiddenInput,
-        RdxNumberFieldDecrement,
-        RdxNumberFieldIncrement,
-        RdxNumberFieldScrubArea
-    ],
+    imports: [RdxNumberFieldInput, RdxNumberFieldDecrement, RdxNumberFieldIncrement, RdxNumberFieldScrubArea],
     template: `
         <input aria-label="Amount" rdxNumberFieldInput />
-        <input rdxNumberFieldHiddenInput />
         <button rdxNumberFieldDecrement>−</button>
         <button rdxNumberFieldIncrement>+</button>
         @if (showScrub()) {
@@ -39,7 +31,8 @@ class NumberFieldParts {
     selector: 'parity-number-field',
     imports: [NumberFieldParts, RdxNumberFieldRoot],
     template: `
-        <form>
+        <form id="external"></form>
+        <form id="local">
             @if (bound) {
                 <div
                     [(value)]="value"
@@ -48,6 +41,10 @@ class NumberFieldParts {
                     [locale]="settings.locale ?? 'en'"
                     [min]="settings.min"
                     [max]="settings.max"
+                    [step]="settings.step"
+                    [form]="formOwner()"
+                    [disabled]="settings.disabled"
+                    [allowOutOfRange]="settings.allowOutOfRange"
                     [snapOnStep]="settings.snapOnStep"
                     [allowWheelScrub]="settings.allowWheelScrub"
                     [readonly]="settings.readOnly"
@@ -64,6 +61,7 @@ class NumberFieldParts {
                 <div
                     [defaultValue]="defaultValue()"
                     [format]="settings.format"
+                    [form]="formOwner()"
                     (onValueChange)="recordChange($event)"
                     (onValueCommitted)="recordCommit($event)"
                     name="amount"
@@ -79,6 +77,11 @@ class NumberFieldParts {
             <button (click)="value.set(8)" type="button">Write value</button>
         }
         <button (click)="showScrub.set(false)" type="button">Remove scrub area</button>
+        @if (settings.form) {
+            <button (click)="formOwner.set(undefined)" type="button">Use local form</button>
+            <button (click)="formOwner.set('')" type="button">Unset form owner</button>
+            <button (click)="formOwner.set('external')" type="button">Use external form</button>
+        }
     `
 })
 class AngularNumberField {
@@ -87,6 +90,7 @@ class AngularNumberField {
     protected readonly value = signal<number | null>(this.settings.value ?? null);
     protected readonly defaultValue = signal<number | undefined>(this.settings.defaultValue);
     protected readonly showScrub = signal(true);
+    protected readonly formOwner = signal(this.settings.form);
     protected readonly probe = installProbe();
 
     protected recordChange({ value, eventDetails }: RdxNumberFieldValueChangeEvent): void {

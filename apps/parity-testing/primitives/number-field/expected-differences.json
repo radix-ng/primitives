@@ -1,1 +1,18 @@
-[]
+[
+    {
+        "scenario": "form-external-reset",
+        "checkpoint": "owner reset",
+        "field": "text",
+        "angular": "4",
+        "react": "5",
+        "category": "native-reset"
+    },
+    {
+        "scenario": "form-external-reset",
+        "checkpoint": "owner reset",
+        "field": "submitted",
+        "angular": ["4"],
+        "react": ["5"],
+        "category": "native-reset"
+    }
+]

@@ -3,6 +3,9 @@
  */
 export type InputMode = 'numeric' | 'decimal' | 'text';
 
+/** Native step constraint. The interactive step is 1 when any numeric value is allowed. */
+export type NumberFieldStep = number | 'any';
+
 /**
  * Direction of a step-based value change (`1` to increase, `-1` to decrease).
  */

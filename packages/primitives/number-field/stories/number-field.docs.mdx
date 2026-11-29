@@ -59,9 +59,27 @@ Import all parts and piece them together.
 </div>
 ```
 
-Add `<input rdxNumberFieldHiddenInput />` only when browser-native numeric constraint validation
-(`min` / `max` / `step` / `required`) or autofill is required. Normal named form serialization is
-provided by the root, so it does not need an extra input.
+## Native forms
+
+The root creates a visually hidden `input[type="number"]` in the browser. It submits under the
+root's `name` and supports native autofill and validation for `min`, `max`, `step`, and `required`.
+Set `form` to the ID of an external form to associate the field with it. An explicit `min` anchors
+the browser's step grid. With `step="any"`, the browser accepts any fractional increment, and the
+arrow keys and stepper buttons still change the value by 1.
+
+```html
+<form id="measurement">
+  <button type="submit">Save measurement</button>
+</form>
+<div [id]="'amount-input'" form="measurement" name="amount" step="any" required rdxNumberFieldRoot>
+  <label for="amount-input">Amount</label>
+  <input rdxNumberFieldInput />
+</div>
+```
+
+Native reset restores the field's initial value, or the connected Reactive Forms control's reset
+value. To include the native number input in the server-rendered HTML, use the optional
+[Hidden Input](#hidden-input) directive.
 
 ## Change events
 
@@ -169,10 +187,9 @@ input. It reads everything from the root context and has no inputs.
 
 ### Hidden Input
 
-`RdxNumberFieldHiddenInput` is an optional hidden `input[type=number]` that mirrors the value for
-browser constraint validation and autofill. Set `name` (and optionally `form`) on the root. When this
-part is present it owns native form serialization; otherwise the root generates a plain hidden entry,
-so it is not required for `FormData` alone.
+Import `RdxNumberFieldHiddenInput` from `@radix-ng/primitives/number-field` and place
+`<input rdxNumberFieldHiddenInput />` inside the root to render the native number input on the
+server. This input takes over validation, autofill and submission from the generated control.
 
 ### Increment / Decrement
 

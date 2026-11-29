@@ -26,6 +26,7 @@ import { injectNumberFieldRootContext } from './number-field-context';
         '[disabled]': 'rootContext.isDisabled()',
         '[attr.readonly]': 'rootContext.readonly() ? "" : undefined',
         '[required]': 'rootContext.required()',
+        '[attr.form]': 'rootContext.form()',
         '[attr.data-disabled]': 'rootContext.isDisabled() ? "" : undefined',
         '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
         '[attr.data-required]': 'rootContext.required() ? "" : undefined',

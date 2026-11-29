@@ -21,7 +21,7 @@ export type RdxNativeInputRef = (input: HTMLInputElement | null) => void;
 export interface RdxNativeFormInputOptions {
     /** Visible control whose bounds anchor the browser's native validation message. */
     anchor?: () => HTMLElement | null;
-    type: () => 'text' | 'hidden' | 'checkbox';
+    type: () => 'text' | 'number' | 'hidden' | 'checkbox';
     /** A consumer-authored input can take over the primary input without suppressing fallback entries. */
     enabled?: () => boolean;
     name: () => string | undefined;
@@ -31,6 +31,9 @@ export interface RdxNativeFormInputOptions {
     autoComplete?: () => string | undefined;
     required?: () => boolean;
     readOnly?: () => boolean;
+    min?: () => number | undefined;
+    max?: () => number | undefined;
+    step?: () => number | 'any' | undefined;
     ref?: () => RdxNativeInputRef | undefined;
     onChange?: (value: string, event: Event) => void | Promise<void>;
     onClick?: (input: HTMLInputElement, event: MouseEvent) => void;
@@ -267,12 +270,15 @@ export function useNativeFormControl<T>(options: RdxNativeFormControlOptions<T>)
     };
 
     const ownerForm = (): HTMLFormElement | null => {
+        const input = inputElement();
+        if (input) return input.form;
         const formId = options.form();
-        const candidate = formId
-            ? ownerDocument.getElementById(formId)
-            : typeof (host as Element).closest === 'function'
-              ? (host as Element).closest('form')
-              : host.parentElement?.closest('form');
+        const candidate =
+            formId !== undefined
+                ? ownerDocument.getElementById(formId)
+                : typeof (host as Element).closest === 'function'
+                  ? (host as Element).closest('form')
+                  : host.parentElement?.closest('form');
 
         return candidate?.localName === 'form' ? (candidate as HTMLFormElement) : null;
     };
@@ -295,6 +301,9 @@ export function useNativeFormControl<T>(options: RdxNativeFormControlOptions<T>)
         const autoComplete = options.input?.autoComplete?.();
         const required = options.input?.required?.() ?? false;
         const readOnly = options.input?.readOnly?.() ?? false;
+        const min = options.input?.min?.();
+        const max = options.input?.max?.();
+        const step = options.input?.step?.();
         const nextRef = options.input?.ref?.();
         options.input?.anchor?.();
 
@@ -322,10 +331,13 @@ export function useNativeFormControl<T>(options: RdxNativeFormControlOptions<T>)
                 name: primaryName,
                 form,
                 id: primaryId,
-                autocomplete: autoComplete
+                autocomplete: autoComplete,
+                min,
+                max,
+                step
             })) {
                 if (value === undefined) input.removeAttribute(attribute);
-                else input.setAttribute(attribute, value);
+                else input.setAttribute(attribute, String(value));
             }
             Object.assign(input.style, {
                 position: primaryName ? 'absolute' : 'fixed',
@@ -347,7 +359,7 @@ export function useNativeFormControl<T>(options: RdxNativeFormControlOptions<T>)
                 left: primaryName ? '' : '0'
             });
             if (!input.hasAttribute('data-rdx-native-form-control')) {
-                input.defaultValue = primaryName ? (defaultValues[0] ?? '') : '';
+                input.defaultValue = primaryName || primaryType === 'number' ? (defaultValues[0] ?? '') : '';
                 if (primaryType === 'checkbox') input.defaultChecked = primaryChecked;
                 input.setAttribute('data-rdx-native-form-control', '');
             }
@@ -391,7 +403,7 @@ export function useNativeFormControl<T>(options: RdxNativeFormControlOptions<T>)
             input.name = name!;
             input.disabled = disabled;
 
-            if (form) {
+            if (form !== undefined) {
                 input.setAttribute('form', form);
             } else {
                 input.removeAttribute('form');
