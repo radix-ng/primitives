@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Directive, inject, input, output, PLATFORM_ID, signal } from '@angular/core';
+import { afterRenderEffect, Directive, ElementRef, inject, input, output, signal } from '@angular/core';
 import { watch } from '@radix-ng/primitives/core';
 import { injectAvatarRootContext } from './avatar-context.token';
 import { HTMLAttributeReferrerPolicy, RdxImageLoadingStatus } from './types';
@@ -14,16 +13,19 @@ import { HTMLAttributeReferrerPolicy, RdxImageLoadingStatus } from './types';
         // The host is a native `<img>` (selector `img[rdxAvatarImage]`) — its implicit `img` role is
         // already correct, and forcing `role="img"` here would override any consumer override (Base UI
         // adds no role).
-        '[attr.src]': 'src()',
-        '[attr.srcset]': 'srcSet()',
-        '[attr.sizes]': 'sizes()',
         '[attr.crossorigin]': 'crossOrigin()',
         '[attr.referrerpolicy]': 'referrerPolicy()',
-        '[style.display]': '(rootContext.imageLoadingStatus() === "loaded") ? null : "none"'
+        '[attr.sizes]': 'sizes()',
+        '[attr.srcset]': 'srcSet()',
+        '[attr.src]': 'src()',
+        '[style.display]': 'rootContext.imageLoadingStatus() !== "loaded" && !lazy ? "none" : null',
+        '[style.visibility]': 'rootContext.imageLoadingStatus() !== "loaded" && lazy ? "hidden" : null',
+        '(load)': 'syncLoadingStatus()',
+        '(error)': 'syncLoadingStatus()'
     }
 })
 export class RdxAvatarImageDirective {
-    private readonly platformId = inject(PLATFORM_ID);
+    private readonly image = inject<ElementRef<HTMLImageElement>>(ElementRef).nativeElement;
 
     protected readonly rootContext = injectAvatarRootContext();
 
@@ -66,55 +68,24 @@ export class RdxAvatarImageDirective {
 
     private readonly loadingStatus = signal<RdxImageLoadingStatus>('idle');
 
+    protected get lazy(): boolean {
+        // A lazy image needs a layout box before the browser can decide when to fetch it.
+        return this.image.getAttribute('loading')?.toLowerCase() === 'lazy';
+    }
+
     constructor() {
-        // Loading is browser-only; on the server the status stays 'idle'.
-        if (!isPlatformBrowser(this.platformId)) {
-            return;
-        }
-
-        watch(
-            [this.src, this.srcSet, this.sizes, this.crossOrigin, this.referrerPolicy],
-            ([src, srcSet, sizes, crossOrigin, referrer], onCleanup) => {
-                if (!src && !srcSet) {
-                    this.loadingStatus.set('error');
-                    return;
-                }
-
-                const image = new window.Image();
-                this.loadingStatus.set('loading');
-                image.onload = () => this.loadingStatus.set('loaded');
-                image.onerror = () => this.loadingStatus.set('error');
-                // Set the fetch-affecting attributes before `src`/`srcset` so they apply to the request.
-                if (referrer) {
-                    image.referrerPolicy = referrer;
-                }
-                if (crossOrigin !== undefined) {
-                    image.crossOrigin = crossOrigin;
-                }
-                if (srcSet) {
-                    image.srcset = srcSet;
-                }
-                if (sizes) {
-                    image.sizes = sizes;
-                }
-                if (src) {
-                    image.src = src;
-                }
-
-                // A cached/already-decoded image is ready synchronously — resolve immediately so the
-                // fallback delay isn't started for an image that is already available.
-                if (image.complete && image.naturalWidth > 0) {
-                    this.loadingStatus.set('loaded');
-                }
-
-                // Drop handlers for a stale src (or on destroy) so a late load/error
-                // can't overwrite the status for the current one.
-                onCleanup(() => {
-                    image.onload = null;
-                    image.onerror = null;
-                });
+        afterRenderEffect({
+            read: () => {
+                // Recheck the rendered host after source changes and on first render, when a cached
+                // or server-rendered image may already have completed.
+                this.src();
+                this.srcSet();
+                this.sizes();
+                this.crossOrigin();
+                this.referrerPolicy();
+                this.syncLoadingStatus();
             }
-        );
+        });
 
         watch([this.loadingStatus], ([value]) => {
             // Base UI fires the callback only once loading actually starts — skip the initial `idle`.
@@ -124,5 +95,15 @@ export class RdxAvatarImageDirective {
             this.onLoadingStatusChange.emit(value);
             this.rootContext.imageLoadingStatus.set(value);
         });
+    }
+
+    protected syncLoadingStatus(): void {
+        if (!this.image.getAttribute('src') && !this.image.getAttribute('srcset')) {
+            this.loadingStatus.set('error');
+        } else if (!this.image.complete) {
+            this.loadingStatus.set('loading');
+        } else {
+            this.loadingStatus.set(this.image.naturalWidth > 0 ? 'loaded' : 'error');
+        }
     }
 }

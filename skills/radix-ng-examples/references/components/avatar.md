@@ -8,7 +8,7 @@ An image element with a fallback for representing the user.
 
 ## Features
 
-- ✅ Automatic and manual control over when the image renders.
+- ✅ Native image loading, including `loading="lazy"` and responsive sources.
 - ✅ Fallback part accepts any children.
 - ✅ Optionally delay fallback rendering to avoid content flashing.
 
@@ -32,6 +32,10 @@ Assemble the parts: a root, the image, and a fallback shown until the image load
   <span rdxAvatarFallback>AB</span>
 </span>
 ```
+
+For avatars in long lists, set `loading="lazy"` and give the image dimensions. The browser
+chooses when to fetch it. While it loads, the image keeps its layout box and the fallback
+provides the visible label.
 
 ## Examples
 

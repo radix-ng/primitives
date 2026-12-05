@@ -102,7 +102,11 @@ const cases: readonly SsrCase[] = [
         expects: ['role="tooltip"', 'Initial details', 'aria-describedby="rdx-tooltip-content-']
     },
     { selector: 'app-accordion', component: AccordionPage, expects: ['One', 'Four'] },
-    { selector: 'app-avatar', component: AvatarPage, expects: ['A'] },
+    {
+        selector: 'app-avatar',
+        component: AvatarPage,
+        expects: ['>A</span>', 'src="data:image/svg+xml,', 'loading="lazy"', 'visibility: hidden']
+    },
     { selector: 'app-checkbox', component: CheckboxPage, expects: ['data-checked'] },
     // Combobox's popup is portal + presence gated, so on the server (closed) only the input/trigger
     // render — assert the input placeholder and the combobox role.
