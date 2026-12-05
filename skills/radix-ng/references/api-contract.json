@@ -4231,7 +4231,7 @@
             {
               "name": "onFormSubmit",
               "type": "RdxFormSubmitEvent",
-              "description": "Emits the serialized form values when a valid form is submitted."
+              "description": "Handles a valid submit in the application and emits serialized form values."
             }
           ]
         }

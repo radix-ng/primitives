@@ -21,7 +21,7 @@ state on native reset.
 
 - ✅ Maps `errors` (server/external) onto fields by `name`; messages flow to `rdxFieldError`.
 - ✅ Clears a field's external error as soon as the user edits it; `onClearErrors` emits the remaining map.
-- ✅ Intercepts submit (`preventDefault`), emitting `onFormSubmit` with native `FormData` values and any registered portaled values.
+- ✅ Supports native submission to an explicit `action` or submitter `formaction`, and application-handled submission through `onFormSubmit`.
 - ✅ Blocks submit when any field is invalid and focuses the first invalid field, in DOM order.
 - ✅ Handles native `reset`: clears errors and re-syncs each field's touched/dirty/focused/filled state.
 - ✅ Aggregate state via `data-invalid`, `data-dirty`, `data-touched`, and `data-submitting`.
@@ -118,7 +118,14 @@ not participate in browser constraint validation or autofill.
 ### RdxFormRoot
 
 `onFormSubmit` emits `{ values, reason, event }` (`reason` is always `'none'` for a user submit,
-mirroring Base UI's submit `eventDetails`).
+mirroring Base UI's submit `eventDetails`). With a handler, Form prevents navigation and serializes
+native `FormData` together with registered portaled values. A form adapter that owns submission
+handles the event through its own lifecycle.
+
+For native submission, set `action` on the form or `formaction` on the submit button and leave
+`onFormSubmit` unbound. The browser submits valid forms with their native form-associated controls.
+Associate portaled inputs with the form through their `form` attribute to include them in the browser
+request. Forms without an explicit destination stay on the current page.
 
 <ArgTypes of={RdxFormRoot} />
 

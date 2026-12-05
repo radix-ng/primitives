@@ -31,13 +31,12 @@ designed to compose into **Form → Field → Control**.
    reflects field state through `data-*` attributes. `Field` does not run validation; state reaches it
    through explicit inputs or the small Angular Forms / Signal Forms adapters.
 3. **[`Form`](?path=/docs/primitives-form--docs)** — owns the `<form>`. It maps server/external errors
-   onto fields by `name`, clears them as the user edits, intercepts submit (serialized values, focus the
-   first invalid field), and resets field state on native reset. Like Field, it owns no values and runs
-   no validation.
+   onto fields by `name`, clears them as the user edits, coordinates submission and first-invalid
+   focus, and resets field state on native reset. Controls and adapters own the values and validation.
 
 A control works without `Field`, `Field` works with any control, and `Form` is optional on top. Reach
 for `Field` when a control needs a label, description, error text, or shared invalid / disabled /
-required state; reach for `Form` when you also need server-error mapping, submit interception, or reset
+required state; reach for `Form` when you also need server-error mapping, submit handling, or reset
 handling across the whole form.
 
 ## Angular forms and browser forms
@@ -72,9 +71,10 @@ rides the native `<form>`:
   (explicit or inferred by `rdxNgControlField` from `formControlName` / `ngModel`);
   the matched field becomes invalid and its messages flow to `rdxFieldError` (`err.messages()`). Editing
   the field clears its error and `onClearErrors` emits the remaining map (treat it like any `*Change`).
-- **Submit** — `onFormSubmit` fires with the form's values serialized from `FormData`
-  (`{ values, event }`); navigation is always prevented. If any field is invalid the Form blocks the
-  emit and focuses the first invalid field instead.
+- **Submit** — an invalid registered field blocks submission and receives focus. For application
+  handling, bind `(onFormSubmit)` to receive serialized form values and keep the current page.
+  For browser submission, set an explicit `action` or submitter `formaction` and leave
+  `onFormSubmit` unbound. A form adapter can also own submission.
 - **Reset** — native `reset` clears external errors and re-syncs every field's touched/dirty/focused/filled.
 
 `onFormSubmit` vs `(ngSubmit)`: the Form never `stopPropagation`s, so Reactive Forms' `(ngSubmit)` keeps

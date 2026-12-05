@@ -3,13 +3,16 @@ import {
     DestroyRef,
     Directive,
     ElementRef,
+    EventEmitter,
     inject,
     input,
     linkedSignal,
     output,
+    OutputRef,
     signal,
     Signal
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
 import {
     compareNodeDocumentPosition,
     createContext,
@@ -212,8 +215,10 @@ export class RdxFormRoot {
     /** Emits the remaining error map after a field's external error is cleared by a user edit (or reset). */
     readonly onClearErrors = output<RdxFormErrors>();
 
-    /** Emits the serialized form values when a valid form is submitted. */
-    readonly onFormSubmit = output<RdxFormSubmitEvent>();
+    private readonly formSubmitEvents = new EventEmitter<RdxFormSubmitEvent>();
+
+    /** Handles a valid submit in the application and emits serialized form values. */
+    readonly onFormSubmit: OutputRef<RdxFormSubmitEvent> = outputFromObservable(this.formSubmitEvents);
 
     private readonly fields = signal<RdxFormFieldRegistration[]>([]);
 
@@ -367,9 +372,6 @@ export class RdxFormRoot {
     }
 
     onSubmit(event: SubmitEvent): void {
-        // SPA submits never navigate; never stopPropagation so Reactive Forms `(ngSubmit)` keeps firing.
-        event.preventDefault();
-
         // Record the attempt *before* reading validity. Display-gating uses `submitAttempted` to reveal
         // errors (a `validationMode` of `onBlur`/`onSubmit`), but the Form aggregates *actual* invalidity,
         // so a pristine invalid form is blocked and its errors revealed instead of submitting.
@@ -386,6 +388,7 @@ export class RdxFormRoot {
             !(stateProvider.invalid?.() ?? false) &&
             this.fields().some((field) => field.invalid());
         if (hasRegistryOnlyInvalidity) {
+            event.preventDefault();
             this.focusFirstInvalidField();
             return;
         }
@@ -395,21 +398,40 @@ export class RdxFormRoot {
         // action and therefore does not also emit `onFormSubmit` (which would run user side effects twice).
         const delegatedSubmit = stateProvider?.submit?.();
         if (delegatedSubmit) {
+            event.preventDefault();
             void this.finishDelegatedSubmit(delegatedSubmit);
             return;
         }
 
         if (this.aggregate('invalid')) {
+            event.preventDefault();
             this.focusFirstInvalidField();
             return;
         }
 
+        // Angular also supports RxJS 6, where EventEmitter only has the observers array.
+        const hasHandler = this.formSubmitEvents.observed ?? this.formSubmitEvents.observers.length > 0;
+        const hasNativeDestination = this.form.hasAttribute('action') || event.submitter?.hasAttribute('formaction');
+        if (!hasHandler && hasNativeDestination) {
+            // The form's novalidate lets Fields handle validation first. Also check native controls
+            // outside those Fields before allowing navigation.
+            if (
+                !event.defaultPrevented &&
+                !event.submitter?.hasAttribute('formnovalidate') &&
+                !this.form.reportValidity()
+            ) {
+                event.preventDefault();
+            }
+            return;
+        }
+
+        event.preventDefault();
         const data = new FormData(this.form);
         for (const field of this.fields()) {
             for (const entry of field.portaledEntries?.() ?? []) data.append(...entry);
         }
         const values = serializeFormData(data);
-        this.onFormSubmit.emit({ values, reason: 'none', event });
+        this.formSubmitEvents.emit({ values, reason: 'none', event });
     }
 
     private async finishDelegatedSubmit(submission: Promise<boolean>): Promise<void> {

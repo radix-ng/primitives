@@ -59,3 +59,24 @@ test('composed model bindings retain two-way metadata; independently aliased out
     assert.deepEqual(outputOnly.inputsClass, []);
     assert.deepEqual(outputOnly.outputsClass.map(compodocBindingName), ['changed']);
 });
+
+test('typed observable outputs are included in direct and composed metadata', () => {
+    const [source, wrapper] = composeHostDirectives([
+        {
+            name: 'Source',
+            propertiesClass: [
+                { name: 'submit', defaultValue: 'outputFromObservable(this.events)', type: 'OutputRef<SubmitEvent>' },
+                { name: 'otherRef', defaultValue: 'this.delegate.output', type: 'OutputRef<string>' }
+            ]
+        },
+        { name: 'Wrapper', hostDirectives: [{ name: 'Source', outputs: ['submit: handled'] }] }
+    ]);
+    assert.deepEqual(
+        source.outputsClass.map((output) => [output.name, output.type]),
+        [['submit', 'SubmitEvent']]
+    );
+    assert.deepEqual(
+        wrapper.outputsClass.map((output) => [output.name, output.type]),
+        [['handled', 'SubmitEvent']]
+    );
+});

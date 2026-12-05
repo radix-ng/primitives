@@ -1,5 +1,6 @@
 interface CompodocMember {
     name?: string;
+    type?: string;
     defaultValue?: string;
     bindingAlias?: string;
 }
@@ -8,6 +9,7 @@ interface CompodocEntry {
     name?: string;
     inputsClass?: CompodocMember[];
     outputsClass?: CompodocMember[];
+    propertiesClass?: CompodocMember[];
     hostDirectives?: { name: string; inputs?: string[]; outputs?: string[] }[];
 }
 
@@ -22,8 +24,8 @@ export function compodocBindingName(member: CompodocMember): string | undefined 
 }
 
 /**
- * Compodoc records hostDirectives separately without adding their exposed members to ArgTypes.
- * Expand only the explicitly exposed bindings, recursively, for both Storybook and consumer exports.
+ * Recover bindings Compodoc omits from ArgTypes, including typed observable outputs.
+ * Expand only explicitly exposed host directive bindings, recursively, for Storybook and consumer exports.
  * Clone metadata so normalization on one wrapper cannot change the source directive or another alias.
  */
 export function composeHostDirectives<T extends CompodocEntry>(entries: readonly T[]): T[] {
@@ -40,6 +42,14 @@ export function composeHostDirectives<T extends CompodocEntry>(entries: readonly
         const result = { ...entry };
         for (const kind of ['inputsClass', 'outputsClass'] as const) {
             const members = new Map((entry[kind] ?? []).map((member) => [compodocBindingName(member), { ...member }]));
+            if (kind === 'outputsClass') {
+                for (const property of entry.propertiesClass ?? []) {
+                    if (!property.defaultValue?.startsWith('outputFromObservable(')) continue;
+                    const type = /^OutputRef<(.+)>$/.exec(property.type ?? '')?.[1];
+                    const name = compodocBindingName(property);
+                    if (type && name && !members.has(name)) members.set(name, { ...property, type });
+                }
+            }
             for (const host of entry.hostDirectives ?? []) {
                 const source = byName.get(host.name);
                 if (!source) continue;

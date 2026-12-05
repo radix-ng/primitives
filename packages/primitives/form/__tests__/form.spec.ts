@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RdxFieldControl, RdxFieldError, RdxFieldRoot } from '@radix-ng/primitives/field';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { _importsForm, RdxFormErrors, RdxFormSubmitEvent } from '../index';
+import { _importsForm, RdxFormErrors, RdxFormRoot, RdxFormSubmitEvent } from '../index';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -35,6 +35,17 @@ class FormHost {
     readonly submitted = signal<RdxFormSubmitEvent | null>(null);
     readonly cleared = signal<RdxFormErrors | null>(null);
 }
+
+@Component({
+    imports: [RdxFormRoot],
+    template: `
+        <form action="/received" rdxFormRoot>
+            <input name="email" required />
+            <button type="submit" formnovalidate>Send without checking</button>
+        </form>
+    `
+})
+class NativeFormHost {}
 
 describe('RdxFormRoot', () => {
     let fixture: ComponentFixture<FormHost>;
@@ -133,7 +144,8 @@ describe('RdxFormRoot', () => {
     });
 
     describe('submit', () => {
-        it('prevents default and emits serialized values when valid', async () => {
+        it('prevents default and emits serialized values when valid even with an explicit action', async () => {
+            formEl().setAttribute('action', '/received');
             input('email-input').value = 'a@b.c';
             input('password-input').value = 'secret';
             const event = new Event('submit', { bubbles: true, cancelable: true });
@@ -273,5 +285,47 @@ describe('RdxFormRoot', () => {
         submit();
         await settle();
         expect(handler).toHaveBeenCalled();
+    });
+});
+
+describe('RdxFormRoot native actions', () => {
+    function setup() {
+        const fixture = TestBed.createComponent(NativeFormHost);
+        fixture.detectChanges();
+        const element = fixture.debugElement.query(By.directive(RdxFormRoot));
+        return { form: element.nativeElement as HTMLFormElement, root: element.injector.get(RdxFormRoot) };
+    }
+
+    it('lets the browser submit after the application handler unsubscribes', () => {
+        const { form, root } = setup();
+        form.querySelector('input')!.value = 'ada@example.com';
+        const handler = vi.fn();
+        const subscription = root.onFormSubmit.subscribe(handler);
+
+        expect(form.dispatchEvent(new SubmitEvent('submit', { cancelable: true }))).toBe(false);
+        expect(handler).toHaveBeenCalledOnce();
+        subscription.unsubscribe();
+        expect(form.dispatchEvent(new SubmitEvent('submit', { cancelable: true }))).toBe(true);
+
+        form.removeAttribute('action');
+        expect(form.dispatchEvent(new SubmitEvent('submit', { cancelable: true }))).toBe(false);
+    });
+
+    it('checks unregistered native controls and honors the submitter validation override', () => {
+        const { form } = setup();
+        const submitter = form.querySelector('button')!;
+
+        expect(form.dispatchEvent(new SubmitEvent('submit', { cancelable: true }))).toBe(false);
+        expect(form.dispatchEvent(new SubmitEvent('submit', { cancelable: true, submitter }))).toBe(true);
+    });
+
+    it('lets a form adapter handle the submit even with a native action', () => {
+        const { form, root } = setup();
+        form.querySelector('input')!.value = 'ada@example.com';
+        const submit = vi.fn(async () => true);
+        root.setStateProvider({ submit });
+
+        expect(form.dispatchEvent(new SubmitEvent('submit', { cancelable: true }))).toBe(false);
+        expect(submit).toHaveBeenCalledOnce();
     });
 });
