@@ -1,0 +1,161 @@
+import { Component, input, provideZonelessChangeDetection, signal } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import {
+    RdxComboboxGroup,
+    RdxComboboxGroupLabel,
+    RdxComboboxInput,
+    RdxComboboxItem,
+    RdxComboboxList,
+    RdxComboboxPopup,
+    RdxComboboxPortal,
+    RdxComboboxPositioner,
+    RdxComboboxRoot,
+    RdxComboboxTrigger,
+    type RdxComboboxCollection,
+    type RdxComboboxGroupData,
+    type RdxComboboxOpenChange,
+    type RdxComboboxValueChange
+} from '@radix-ng/primitives/combobox';
+import '../../../../radix-storybook/.storybook/main.css';
+import {
+    fruit,
+    grouped,
+    groups,
+    installProbe,
+    itemClass,
+    late,
+    native,
+    owned,
+    popupClass,
+    serverResults
+} from './contract';
+
+@Component({
+    selector: 'parity-combobox-parts',
+    imports: [
+        RdxComboboxGroup,
+        RdxComboboxGroupLabel,
+        RdxComboboxInput,
+        RdxComboboxItem,
+        RdxComboboxList,
+        RdxComboboxPopup,
+        RdxComboboxPortal,
+        RdxComboboxPositioner,
+        RdxComboboxTrigger
+    ],
+    template: `
+        <input class="border px-2" aria-label="Fruit" rdxComboboxInput />
+        <button aria-label="Toggle options" rdxComboboxTrigger>Toggle</button>
+        <ng-template rdxComboboxPortal>
+            <div rdxComboboxPositioner>
+                <div [class]="popupClass" rdxComboboxPopup>
+                    <div rdxComboboxList>
+                        @if (grouped) {
+                            @for (group of resultGroups(root().filteredCollection()); track group.label) {
+                                <div rdxComboboxGroup>
+                                    <div data-group rdxComboboxGroupLabel>{{ group.label }}</div>
+                                    @for (item of group.items; track item) {
+                                        <div [class]="itemClass" [value]="item" rdxComboboxItem>{{ item }}</div>
+                                    }
+                                </div>
+                            }
+                        } @else {
+                            @for (item of root().filteredItems(); track item) {
+                                <div [class]="itemClass" [value]="item" rdxComboboxItem>{{ item }}</div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    `
+})
+class AngularComboboxParts {
+    readonly root = input.required<RdxComboboxRoot>();
+    protected readonly grouped = grouped;
+    protected readonly popupClass = popupClass;
+    protected readonly itemClass = itemClass;
+
+    protected resultGroups(collection: RdxComboboxCollection) {
+        return collection as readonly RdxComboboxGroupData[];
+    }
+}
+
+@Component({
+    selector: 'parity-combobox',
+    imports: [RdxComboboxRoot, AngularComboboxParts],
+    template: `
+        <form id="owner"><button type="submit">Submit</button></form>
+        <form id="local">
+            @if (owned) {
+                <div
+                    #root="rdxComboboxRoot"
+                    [value]="selection()"
+                    [open]="open()"
+                    [defaultValue]="defaultValue()"
+                    [defaultOpen]="true"
+                    [items]="items"
+                    (onValueChange)="recordSelection($event)"
+                    (onOpenChange)="recordOpen($event)"
+                    form="owner"
+                    name="fruit"
+                    rdxComboboxRoot
+                >
+                    <parity-combobox-parts [root]="root" />
+                </div>
+            } @else {
+                <div
+                    #root="rdxComboboxRoot"
+                    [defaultValue]="defaultValue()"
+                    [defaultOpen]="defaultOpen()"
+                    [defaultInputValue]="defaultQuery()"
+                    [required]="required"
+                    [items]="items"
+                    [filteredItems]="externalItems()"
+                    (onValueChange)="recordSelection($event)"
+                    (onOpenChange)="recordOpen($event)"
+                    form="owner"
+                    name="fruit"
+                    rdxComboboxRoot
+                >
+                    <parity-combobox-parts [root]="root" />
+                </div>
+            }
+        </form>
+        <button (click)="replaceDefaults()" type="button">Replace defaults</button>
+        <button (click)="open.set(true)" type="button">Open from parent</button>
+        <button (click)="selection.set('Pear')" type="button">Select Pear from parent</button>
+        <button (click)="externalItems.set(serverResults)" type="button">Server results</button>
+        <button (click)="externalItems.set([])" type="button">No server results</button>
+    `
+})
+class AngularCombobox {
+    protected readonly owned = owned;
+    protected readonly items = grouped ? groups : fruit;
+    protected readonly selection = signal<string | null>(null);
+    protected readonly open = signal(false);
+    protected readonly defaultValue = signal<string | undefined>(owned ? 'Pear' : undefined);
+    protected readonly defaultOpen = signal(owned);
+    protected readonly defaultQuery = signal<string | undefined>(undefined);
+    protected readonly externalItems = signal<RdxComboboxCollection | undefined>(undefined);
+    protected readonly required = native;
+    protected readonly serverResults = serverResults;
+    private readonly probe = installProbe();
+
+    protected replaceDefaults(): void {
+        if (!late) return;
+        this.defaultValue.set('Apple');
+        this.defaultOpen.set(true);
+        this.defaultQuery.set('Ap');
+    }
+
+    protected recordSelection(change: RdxComboboxValueChange): void {
+        this.probe.selections.push({ value: change.value as string | null, reason: change.reason });
+        if (owned && change.value === 'Apple') change.eventDetails.cancel();
+    }
+
+    protected recordOpen(change: RdxComboboxOpenChange): void {
+        this.probe.openings.push({ open: change.open, reason: change.reason });
+    }
+}
+void bootstrapApplication(AngularCombobox, { providers: [provideZonelessChangeDetection()] });

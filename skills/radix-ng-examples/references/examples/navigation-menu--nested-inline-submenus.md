@@ -6,9 +6,8 @@
 
 A second level that stays in the same panel: inside the outer content, render another
 `rdxNavigationMenuRoot` with only a `List` and a `Viewport` (no Portal). Set `defaultValue` and cancel
-close requests with `onOpenChange` to keep the inline panel persistent. Ignoring a null `onValueChange`
-does not veto a change to an Angular model. Each viewport handles arrows within its own content;
-Tab leaves the outer popup through the next top-level navigation item.
+close requests with `onOpenChange` to keep the inline panel persistent. Each viewport handles arrows
+within its own content. Tab leaves the outer popup through the next top-level navigation item.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';

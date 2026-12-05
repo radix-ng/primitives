@@ -1,0 +1,18 @@
+[
+    {
+        "scenario": "native-form",
+        "checkpoint": "native reset",
+        "field": "text",
+        "angular": "",
+        "react": "Apricot",
+        "category": "native-reset"
+    },
+    {
+        "scenario": "native-form",
+        "checkpoint": "native reset",
+        "field": "submitted",
+        "angular": [""],
+        "react": ["Apricot"],
+        "category": "native-reset"
+    }
+]

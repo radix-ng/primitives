@@ -250,6 +250,15 @@ Install `@lucide/angular` when an example imports it.
 The exported Root exposes `unmount()` to finish a manually held close.
 Bind `[keepMounted]` on `rdxDrawerPortal` to retain the hidden view and its state.
 
+Use `[snapPoint]` for a parent-owned position. An explicit `null` leaves the open drawer
+unsnapped. Use `[(snapPoint)]` to accept requests through `snapPointChange`, or omit the binding
+and seed the position with `defaultSnapPoint`. Changing a default while open leaves the current
+position in place. A close interaction requests the default point for the next open.
+
+`onSnapPointChange` emits `{ snapPoint, eventDetails }` before changing the position. Call
+`eventDetails.cancel()` to keep the current position. If the parent keeps its existing
+`snapPoint`, the popup settles back there after a swipe.
+
 <ArgTypes of={RdxDrawerRoot} />
 
 ### Popup

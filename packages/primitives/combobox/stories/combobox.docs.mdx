@@ -270,6 +270,24 @@ row's `[index]` to the virtual item's index — exactly as in the example's "Sho
 
 <Canvas of={Stories.Virtualized} />
 
+## Collections and form ownership
+
+Pass a flat collection or groups with an `items` array to `[items]`. For grouped data, loop over
+`root.filteredCollection()` and render each group's items inside `rdxComboboxGroup`. The filtered
+collection retains the group's labels and other metadata. `root.filteredItems()` returns the flat
+option sequence for indexed navigation and virtualization.
+
+Bind `[filteredItems]` when a server or application owns the search results. The supplied collection
+bypasses the built-in filter and limit, and an empty collection shows no results. To browse a
+selected label, the full `items` collection is available when it is also supplied.
+
+`defaultValue`, `defaultInputValue` and `defaultOpen` initialize an uncontrolled root once.
+The `value` model supports Angular Forms, including a supplied empty value. Use `[open]` for
+parent-owned popup state, or `[(open)]` to accept open requests through `openChange`.
+With native forms, the search draft and committed selection are separate. A required
+selection-mode Combobox needs a selection to submit. Set `form` to the external form's ID when
+the form lives elsewhere.
+
 ## Accessibility
 
 ### Keyboard Interactions

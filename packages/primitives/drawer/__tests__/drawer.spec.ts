@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RdxDialogPopup, RdxDialogPortal, RdxDialogRoot } from '@radix-ng/primitives/dialog';
 import {
     createRdxDrawerHandle,
@@ -109,8 +110,8 @@ class SnapHostComponent {
     open = false;
     snapPoints: RdxDrawerSnapPoint[] = ['160px', 0.5, 1];
     defaultSnapPoint: RdxDrawerSnapPoint | undefined = undefined;
-    snapPoint: RdxDrawerSnapPoint | null = null;
-    readonly changed: RdxDrawerSnapPoint[] = [];
+    snapPoint: RdxDrawerSnapPoint | null | undefined = null;
+    readonly changed: { snapPoint: RdxDrawerSnapPoint | null }[] = [];
 }
 
 @Component({
@@ -523,29 +524,44 @@ describe('Drawer', () => {
 
     describe('snap points', () => {
         let snapFixture: ComponentFixture<SnapHostComponent>;
+        const root = () => snapFixture.debugElement.query(By.directive(RdxDrawerRoot)).injector.get(RdxDrawerRoot);
 
         beforeEach(() => {
             snapFixture = TestBed.createComponent(SnapHostComponent);
-            snapFixture.detectChanges();
         });
 
         afterEach(() => snapFixture.destroy());
 
         it('opens at the first snap point by default', () => {
+            snapFixture.componentInstance.snapPoint = undefined;
             snapFixture.componentInstance.open = true;
             snapFixture.changeDetectorRef.markForCheck();
             snapFixture.detectChanges();
 
-            expect(snapFixture.componentInstance.snapPoint).toBe('160px');
+            expect(root().snapPoint()).toBe('160px');
+            expect(snapFixture.componentInstance.snapPoint).toBeUndefined();
         });
 
         it('opens at defaultSnapPoint when provided', () => {
+            snapFixture.componentInstance.snapPoint = undefined;
             snapFixture.componentInstance.defaultSnapPoint = 0.5;
             snapFixture.componentInstance.open = true;
             snapFixture.changeDetectorRef.markForCheck();
             snapFixture.detectChanges();
 
-            expect(snapFixture.componentInstance.snapPoint).toBe(0.5);
+            expect(root().snapPoint()).toBe(0.5);
+        });
+
+        it('preserves a controlled null across open and ignores late defaults', () => {
+            const host = snapFixture.componentInstance;
+            host.defaultSnapPoint = 0.5;
+            snapFixture.detectChanges();
+            host.open = true;
+            host.defaultSnapPoint = 1;
+            snapFixture.changeDetectorRef.markForCheck();
+            snapFixture.detectChanges();
+            expect(root().snapPoint()).toBeNull();
+            expect(host.changed).toEqual([]);
         });
 
         it('keeps a controlled snap point across close (does not clobber the binding)', () => {

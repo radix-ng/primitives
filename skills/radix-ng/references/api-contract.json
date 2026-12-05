@@ -2166,6 +2166,11 @@
               "description": "Auto-highlight behavior:\n- `false` (default): never auto-highlight;\n- `true` (also the bare `autoHighlight` attribute) / `'input-change'`: highlight the first match as the query changes;\n- `'always'`: keep the first navigable item highlighted whenever the popup is open."
             },
             {
+              "name": "defaultInputValue",
+              "type": "string",
+              "description": "Initial input text when no input value is supplied. Defaults to the selected label in single mode."
+            },
+            {
               "name": "defaultOpen",
               "default": "false",
               "description": "Initial open state when uncontrolled."
@@ -2198,6 +2203,12 @@
               "description": "Filter applied to items against the input query.\n- `undefined` (default): locale-aware \"contains\" via {@link useFilter};\n- a function: custom matching;\n- `null`: built-in filtering disabled (the consumer controls which items exist)."
             },
             {
+              "name": "filteredItems",
+              "type": "RdxComboboxCollection",
+              "default": "undefined",
+              "description": "Caller-filtered values or groups, including an empty result."
+            },
+            {
               "name": "form",
               "type": "string",
               "description": "Id of an external form that owns this control."
@@ -2225,8 +2236,8 @@
             },
             {
               "name": "items",
-              "type": "readonly AcceptableValue[]",
-              "description": "The full set of item values, used as the source of truth for filtering and navigation in\n{@link virtualized} mode (where only a window of `RdxComboboxItem` is mounted). The filtered\nsubset is exposed as {@link filteredItems} for an external virtualizer to render."
+              "type": "RdxComboboxCollection",
+              "description": "The full collection of values or groups with an `items` array. Use the filtered collection\nwhen rendering data-driven groups, or the flat filtered values for indexed virtualization."
             },
             {
               "name": "itemToStringLabel",
@@ -2275,9 +2286,9 @@
             },
             {
               "name": "open",
-              "type": "boolean",
-              "default": "false",
-              "description": "Whether the popup is open."
+              "type": "boolean | undefined",
+              "default": "undefined",
+              "description": "Parent-owned popup state. Leave undefined for an uncontrolled popup."
             },
             {
               "name": "openOnInputClick",
@@ -2371,6 +2382,11 @@
               "name": "onValueChange",
               "type": "RdxComboboxValueChange",
               "description": "Emits before the selection changes; call `eventDetails.cancel()` to veto it."
+            },
+            {
+              "name": "openChange",
+              "type": "boolean",
+              "description": "Accepted open requests. Supports two-way binding to `open`."
             },
             {
               "name": "touch",
@@ -3396,14 +3412,14 @@
           "inputs": [
             {
               "name": "defaultSnapPoint",
-              "type": "RdxDrawerSnapPoint",
+              "type": "RdxDrawerSnapPoint | null",
               "description": "The snap point the drawer opens to when uncontrolled; defaults to the first point."
             },
             {
               "name": "snapPoint",
               "type": "RdxDrawerSnapPoint | null",
-              "default": "null",
-              "description": "The active snap point (controlled / uncontrolled with `[(snapPoint)]`)."
+              "default": "undefined",
+              "description": "Parent-owned snap point. An explicit `null` leaves the drawer unsnapped."
             },
             {
               "name": "snapPoints",
@@ -3467,8 +3483,13 @@
           "outputs": [
             {
               "name": "onSnapPointChange",
-              "type": "RdxDrawerSnapPoint",
-              "description": "Emits when the active snap point changes through a gesture."
+              "type": "RdxDrawerSnapPointChange",
+              "description": "Requests a snap point before committing. Call `eventDetails.cancel()` to veto the request."
+            },
+            {
+              "name": "snapPointChange",
+              "type": "RdxDrawerSnapPoint | null",
+              "description": "Accepted snap requests. Supports two-way binding to `snapPoint`."
             },
             {
               "name": "openChange",
@@ -5467,7 +5488,7 @@
             {
               "name": "value",
               "type": "string | null",
-              "default": "null",
+              "default": "undefined",
               "description": "The value of the navigation menu item that should be currently open."
             }
           ],
@@ -5484,8 +5505,13 @@
             },
             {
               "name": "onValueChange",
+              "type": "RdxNavigationMenuOpenChange",
+              "description": "Requests a new active item before committing it. Call `eventDetails.cancel()` to veto the request."
+            },
+            {
+              "name": "valueChange",
               "type": "string | null",
-              "description": "Emits when the open item changes."
+              "description": "Accepted requests. Supports two-way binding to `value`."
             }
           ],
           "twoWay": [

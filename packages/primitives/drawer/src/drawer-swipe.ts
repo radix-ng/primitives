@@ -31,12 +31,11 @@ export interface RdxDrawerSwipeConfig {
     restingOffset: Signal<number>;
     /**
      * Decide where a release lands. `projected` is the resting offset the drag reached (px toward
-     * dismissal, may be negative past fully-open); `velocity` is signed px/ms toward dismissal;
-     * `canDismiss` is false for a cancelled gesture or a closed drawer.
+     * dismissal, may be negative past fully-open); `velocity` is signed px/ms toward dismissal.
      */
-    resolveRelease: (projected: number, velocity: number, canDismiss: boolean) => RdxDrawerRelease;
+    resolveRelease: (projected: number, velocity: number, event: PointerEvent) => RdxDrawerRelease;
     /** Called once per release that resolves to dismissal. */
-    onDismiss: (event: PointerEvent) => void;
+    onDismiss: (event: PointerEvent, restore: () => void) => void;
     /** Called with the 0..1 live dismiss progress so siblings (backdrop) can react; `0` at rest. */
     onProgress?: (strength: number) => void;
 }
@@ -219,11 +218,20 @@ export function useDrawerSwipe(config: RdxDrawerSwipeConfig): void {
                 velocity = 0;
             }
 
-            const release = config.resolveRelease(pendingProjected, velocity, committed && config.enabled());
+            if (!committed || !config.enabled()) {
+                settleTo(config.restingOffset());
+                return;
+            }
+
+            const release = config.resolveRelease(pendingProjected, velocity, event);
 
             if (release.type === 'dismiss') {
                 element().setAttribute('data-swipe-dismiss', '');
-                config.onDismiss(event);
+                config.onDismiss(event, () => {
+                    if (active) return;
+                    element().removeAttribute('data-swipe-dismiss');
+                    settleTo(config.restingOffset());
+                });
                 return;
             }
 

@@ -140,14 +140,14 @@
       "inputs": [
         {
           "name": "defaultSnapPoint",
-          "type": "RdxDrawerSnapPoint",
+          "type": "RdxDrawerSnapPoint | null",
           "description": "The snap point the drawer opens to when uncontrolled; defaults to the first point."
         },
         {
           "name": "snapPoint",
           "type": "RdxDrawerSnapPoint | null",
-          "default": "null",
-          "description": "The active snap point (controlled / uncontrolled with `[(snapPoint)]`)."
+          "default": "undefined",
+          "description": "Parent-owned snap point. An explicit `null` leaves the drawer unsnapped."
         },
         {
           "name": "snapPoints",
@@ -211,8 +211,13 @@
       "outputs": [
         {
           "name": "onSnapPointChange",
-          "type": "RdxDrawerSnapPoint",
-          "description": "Emits when the active snap point changes through a gesture."
+          "type": "RdxDrawerSnapPointChange",
+          "description": "Requests a snap point before committing. Call `eventDetails.cancel()` to veto the request."
+        },
+        {
+          "name": "snapPointChange",
+          "type": "RdxDrawerSnapPoint | null",
+          "description": "Accepted snap requests. Supports two-way binding to `snapPoint`."
         },
         {
           "name": "openChange",

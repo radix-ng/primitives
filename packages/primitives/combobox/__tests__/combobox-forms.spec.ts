@@ -108,17 +108,26 @@ class ComboboxPopupNativeFormHost {
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [_importsCombobox, RdxFieldRoot, RdxFieldLabel],
     template: `
-        <div [invalid]="invalid()" [required]="required()" validationMode="always" rdxFieldRoot>
-            <label rdxFieldLabel>Fruit</label>
-            <div rdxComboboxRoot>
-                <input rdxComboboxInput />
+        <form>
+            <div
+                [disabled]="disabled()"
+                [invalid]="invalid()"
+                [required]="required()"
+                validationMode="always"
+                rdxFieldRoot
+            >
+                <label rdxFieldLabel>Fruit</label>
+                <div name="fruit" rdxComboboxRoot>
+                    <input rdxComboboxInput />
+                </div>
             </div>
-        </div>
+        </form>
     `
 })
 class FieldHost {
     readonly invalid = signal(false);
     readonly required = signal(false);
+    readonly disabled = signal(false);
 }
 
 describe('Combobox forms integration', () => {
@@ -240,6 +249,24 @@ describe('Combobox forms integration', () => {
             const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
             expect(input.getAttribute('data-required')).toBe('');
             expect(input.getAttribute('aria-required')).toBe('true');
+        });
+
+        it('validates the committed selection for a required Field', async () => {
+            host.required.set(true);
+            await settle();
+            const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+            const query = form.querySelector<HTMLInputElement>('[rdxcomboboxinput]')!;
+            query.value = 'Apple';
+            query.dispatchEvent(new Event('input'));
+            await settle();
+
+            expect(form.checkValidity()).toBe(false);
+            expect(new FormData(form).getAll('fruit')).toEqual(['']);
+
+            host.disabled.set(true);
+            await settle();
+            expect(form.checkValidity()).toBe(true);
+            expect(new FormData(form).getAll('fruit')).toEqual([]);
         });
     });
 });

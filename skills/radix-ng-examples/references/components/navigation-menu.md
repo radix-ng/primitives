@@ -11,7 +11,7 @@ A collection of links and menus for website navigation.
 - ✅ A single shared popup, anchored to the active trigger with the Floating UI-based Popper primitive.
 - ✅ Content morphs between items, exposing `data-activation-direction` and a `data-previous` snapshot for slide animations.
 - ✅ Opens on hover with configurable `delay` / `closeDelay`, and a polygon grace area that keeps the popup reachable.
-- ✅ `value` / `defaultValue` model with `onValueChange`, `onOpenChange`, and `onOpenChangeComplete` outputs.
+- ✅ Parent-owned `value`, one-time `defaultValue`, and cancelable `onValueChange` requests.
 - ✅ Keyboard navigation between triggers and top-level links (arrow keys) via the shared Composite primitive.
 - ✅ Enter / Space / orientation arrow keys open a trigger while retaining focus; Tab enters its content, then arrows / Home / End navigate the panel.
 - ✅ Closed triggers and links retain native Tab order; arrows provide additional navigation without removing sibling Tab stops.

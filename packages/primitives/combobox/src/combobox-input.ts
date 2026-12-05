@@ -43,7 +43,7 @@ const attr = (value: boolean) => (value ? '' : undefined);
         '[attr.aria-disabled]': 'disabledState() ? "true" : undefined',
         '[attr.disabled]': 'disabledState() ? "" : undefined',
         '[attr.readonly]': 'rootContext.readonly() ? "" : undefined',
-        '[attr.required]': 'requiredState() ? "" : undefined',
+        '[attr.required]': 'rootContext.inputOwnsFormValue() && requiredState() ? "" : undefined',
         '[attr.name]': 'rootContext.inputOwnsFormValue() ? rootContext.name() : undefined',
         '[attr.form]': 'rootContext.form()',
         '[value]': 'rootContext.inputValue()',

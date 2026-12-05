@@ -7,14 +7,25 @@ import {
     effect,
     inject,
     input,
-    model,
     output,
     signal,
     Signal,
     untracked
 } from '@angular/core';
-import { BooleanInput, createContext, rdxPlatform } from '@radix-ng/primitives/core';
-import { provideRdxDialogVariant, RdxDialogRoot } from '@radix-ng/primitives/dialog';
+import {
+    BooleanInput,
+    createCancelableChangeEventDetails,
+    createContext,
+    RdxCancelableChangeEventDetails,
+    rdxPlatform,
+    watch
+} from '@radix-ng/primitives/core';
+import {
+    provideRdxDialogVariant,
+    RdxDialogRoot,
+    type RdxDialogOpenChange,
+    type RdxDialogOpenChangeReason
+} from '@radix-ng/primitives/dialog';
 import { RdxDrawerProvider } from './drawer-provider';
 import { RdxDrawerSnapPoint } from './drawer-snap';
 import { RdxDrawerSwipeDirection } from './drawer-swipe';
@@ -22,6 +33,11 @@ import { RdxDrawerSwipeDirection } from './drawer-swipe';
 /** The slice of the `CloseWatcher` API used here; it has no TypeScript DOM lib types yet. */
 interface CloseWatcherLike extends EventTarget {
     destroy(): void;
+}
+
+export interface RdxDrawerSnapPointChange {
+    snapPoint: RdxDrawerSnapPoint | null;
+    eventDetails: RdxCancelableChangeEventDetails<RdxDialogOpenChangeReason>;
 }
 
 export interface RdxDrawerRootContext {
@@ -49,8 +65,8 @@ export interface RdxDrawerRootContext {
     activeSnapPoint: Signal<RdxDrawerSnapPoint | null>;
     /** Step at most one snap point per release instead of velocity-skipping. */
     sequentialSnap: Signal<boolean>;
-    /** Sets the active snap point, optionally emitting `onSnapPointChange`. */
-    setActiveSnapPoint: (value: RdxDrawerSnapPoint, emit: boolean) => void;
+    /** Requests a snap point, returning false if the request was canceled. */
+    setActiveSnapPoint: (value: RdxDrawerSnapPoint | null, event: Event) => boolean;
     /** Whether a drawer nested inside this one is open. */
     nestedDrawerOpen: Signal<boolean>;
     /** Number of drawers nested inside this one that are open. */
@@ -87,7 +103,7 @@ const context = (): RdxDrawerRootContext => {
         hasSnapPoints: root.hasSnapPoints,
         activeSnapPoint: root.snapPoint,
         sequentialSnap: root.snapToSequentialPoints,
-        setActiveSnapPoint: (value, emit) => root.setActiveSnapPoint(value, emit),
+        setActiveSnapPoint: (value, event) => root.setActiveSnapPoint(value, event),
         nestedDrawerOpen: root.nestedDrawerOpen,
         nestedDrawerCount: root.nestedDrawerCount,
         frontmostHeight: root.frontmostHeight,
@@ -146,17 +162,27 @@ export class RdxDrawerRoot {
      */
     readonly snapPoints = input<readonly RdxDrawerSnapPoint[]>();
 
-    /** The active snap point (controlled / uncontrolled with `[(snapPoint)]`). */
-    readonly snapPoint = model<RdxDrawerSnapPoint | null>(null);
+    /** Parent-owned snap point. An explicit `null` leaves the drawer unsnapped. */
+    readonly snapPointInput = input<RdxDrawerSnapPoint | null>(undefined, { alias: 'snapPoint' });
+    private readonly initialSnapPoint = signal<RdxDrawerSnapPoint | null>(null);
+    private readonly uncontrolledSnapPoint = signal<RdxDrawerSnapPoint | null>(null);
+    /** @ignore The active snap point after owner acceptance. */
+    readonly snapPoint = computed(() => {
+        const controlled = this.snapPointInput();
+        return controlled === undefined ? (this.uncontrolledSnapPoint() ?? this.initialSnapPoint()) : controlled;
+    });
+
+    /** Accepted snap requests. Supports two-way binding to `snapPoint`. */
+    readonly snapPointChange = output<RdxDrawerSnapPoint | null>();
 
     /** The snap point the drawer opens to when uncontrolled; defaults to the first point. */
-    readonly defaultSnapPoint = input<RdxDrawerSnapPoint>();
+    readonly defaultSnapPoint = input<RdxDrawerSnapPoint | null>();
 
     /** Step at most one snap point per release instead of letting velocity skip points. */
     readonly snapToSequentialPoints = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
 
-    /** Emits when the active snap point changes through a gesture. */
-    readonly onSnapPointChange = output<RdxDrawerSnapPoint>();
+    /** Requests a snap point before committing. Call `eventDetails.cancel()` to veto the request. */
+    readonly onSnapPointChange = output<RdxDrawerSnapPointChange>();
 
     /** 0..1 progress of the active dismiss gesture, written by the popup's swipe engine. */
     readonly swipeProgress = signal(0);
@@ -191,19 +217,18 @@ export class RdxDrawerRoot {
     constructor() {
         inject(DestroyRef).onDestroy(() => this.openingSwipeRelease?.abort());
 
-        // Apply the default snap point when opening without one set. The active snap point is left
-        // untouched on close: clearing it would clobber a controlled `[(snapPoint)]` binding, and an
-        // uncontrolled drawer simply reopens where it was left.
-        effect(() => {
-            const open = this.dialog.open();
+        watch([], () => this.initialSnapPoint.set(this.resolveDefaultSnapPoint()));
 
-            untracked(() => {
-                const points = this.normalizedSnapPoints();
-
-                if (open && this.snapPoint() === null && points.length > 0) {
-                    this.snapPoint.set(this.defaultSnapPoint() ?? points[0]);
-                }
-            });
+        let closeRequest: RdxDialogOpenChange | undefined;
+        this.dialog.onOpenChange.subscribe((change) => {
+            closeRequest = change.open ? undefined : change;
+        });
+        this.dialog.openChange.subscribe((open) => {
+            const request = closeRequest;
+            closeRequest = undefined;
+            if (!open && request && this.hasSnapPoints()) {
+                this.setActiveSnapPoint(this.resolveDefaultSnapPoint(), request.event, request.reason, request.trigger);
+            }
         });
 
         // Reset live swipe progress when closed so a reopened drawer never starts mid-gesture.
@@ -290,11 +315,23 @@ export class RdxDrawerRoot {
         );
     }
 
-    setActiveSnapPoint(value: RdxDrawerSnapPoint, emit: boolean) {
-        this.snapPoint.set(value);
+    /** @ignore */
+    setActiveSnapPoint(
+        value: RdxDrawerSnapPoint | null,
+        event: Event,
+        reason: RdxDialogOpenChangeReason = 'swipe',
+        trigger?: HTMLElement
+    ): boolean {
+        const { eventDetails } = createCancelableChangeEventDetails(reason, event, trigger);
+        this.onSnapPointChange.emit({ snapPoint: value, eventDetails });
+        if (eventDetails.isCanceled()) return false;
+        if (this.snapPointInput() === undefined) this.uncontrolledSnapPoint.set(value);
+        this.snapPointChange.emit(value);
+        return true;
+    }
 
-        if (emit) {
-            this.onSnapPointChange.emit(value);
-        }
+    private resolveDefaultSnapPoint(): RdxDrawerSnapPoint | null {
+        const initial = this.defaultSnapPoint();
+        return initial === undefined ? (this.normalizedSnapPoints()[0] ?? null) : initial;
     }
 }

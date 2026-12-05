@@ -374,6 +374,11 @@
           "description": "Auto-highlight behavior:\n- `false` (default): never auto-highlight;\n- `true` (also the bare `autoHighlight` attribute) / `'input-change'`: highlight the first match as the query changes;\n- `'always'`: keep the first navigable item highlighted whenever the popup is open."
         },
         {
+          "name": "defaultInputValue",
+          "type": "string",
+          "description": "Initial input text when no input value is supplied. Defaults to the selected label in single mode."
+        },
+        {
           "name": "defaultOpen",
           "default": "false",
           "description": "Initial open state when uncontrolled."
@@ -406,6 +411,12 @@
           "description": "Filter applied to items against the input query.\n- `undefined` (default): locale-aware \"contains\" via {@link useFilter};\n- a function: custom matching;\n- `null`: built-in filtering disabled (the consumer controls which items exist)."
         },
         {
+          "name": "filteredItems",
+          "type": "RdxComboboxCollection",
+          "default": "undefined",
+          "description": "Caller-filtered values or groups, including an empty result."
+        },
+        {
           "name": "form",
           "type": "string",
           "description": "Id of an external form that owns this control."
@@ -433,8 +444,8 @@
         },
         {
           "name": "items",
-          "type": "readonly AcceptableValue[]",
-          "description": "The full set of item values, used as the source of truth for filtering and navigation in\n{@link virtualized} mode (where only a window of `RdxComboboxItem` is mounted). The filtered\nsubset is exposed as {@link filteredItems} for an external virtualizer to render."
+          "type": "RdxComboboxCollection",
+          "description": "The full collection of values or groups with an `items` array. Use the filtered collection\nwhen rendering data-driven groups, or the flat filtered values for indexed virtualization."
         },
         {
           "name": "itemToStringLabel",
@@ -483,9 +494,9 @@
         },
         {
           "name": "open",
-          "type": "boolean",
-          "default": "false",
-          "description": "Whether the popup is open."
+          "type": "boolean | undefined",
+          "default": "undefined",
+          "description": "Parent-owned popup state. Leave undefined for an uncontrolled popup."
         },
         {
           "name": "openOnInputClick",
@@ -579,6 +590,11 @@
           "name": "onValueChange",
           "type": "RdxComboboxValueChange",
           "description": "Emits before the selection changes; call `eventDetails.cancel()` to veto it."
+        },
+        {
+          "name": "openChange",
+          "type": "boolean",
+          "description": "Accepted open requests. Supports two-way binding to `open`."
         },
         {
           "name": "touch",

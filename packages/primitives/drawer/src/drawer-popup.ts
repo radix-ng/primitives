@@ -1,4 +1,4 @@
-import { computed, Directive, effect, ElementRef, inject, Injector } from '@angular/core';
+import { afterNextRender, computed, Directive, effect, ElementRef, inject, Injector } from '@angular/core';
 import { elementSize } from '@radix-ng/primitives/core';
 import {
     injectRdxDialogRootContext,
@@ -6,7 +6,7 @@ import {
     RdxDialogPopup
 } from '@radix-ng/primitives/dialog';
 import { injectRdxDrawerRootContext } from './drawer-root';
-import { buildSnapEntries, dismissUnitVector, resolveSnapTarget } from './drawer-snap';
+import { buildSnapEntries, dismissUnitVector, resolveSnapTarget, type RdxDrawerSnapPoint } from './drawer-snap';
 import { RdxDrawerRelease, useDrawerSwipe } from './drawer-swipe';
 
 /** Fraction of the drawer size a plain (no-snap) release must pass to dismiss. */
@@ -66,6 +66,7 @@ export class RdxDrawerPopup {
     private readonly dialogContext = injectRdxDialogRootContext();
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly element = this.elementRef.nativeElement;
+    private pendingDismissSnap: RdxDrawerSnapPoint | null | undefined;
 
     /** Live popup size (px); a ResizeObserver keeps it current so snap geometry never goes stale. */
     private readonly size = elementSize({ elementRef: this.elementRef, injector: inject(Injector) });
@@ -106,6 +107,7 @@ export class RdxDrawerPopup {
     });
 
     constructor() {
+        const injector = inject(Injector);
         useDrawerSwipe({
             element: () => this.element,
             boundary: () => this.swipeBoundary(),
@@ -113,8 +115,22 @@ export class RdxDrawerPopup {
             direction: this.drawerContext.swipeDirection,
             enabled: computed(() => this.dialogContext.isOpen() && !this.drawerContext.openingSwipeActive()),
             restingOffset: this.restingOffset,
-            resolveRelease: (projected, velocity, canDismiss) => this.resolveRelease(projected, velocity, canDismiss),
-            onDismiss: (event) => this.dialogContext.close('swipe', event),
+            resolveRelease: (projected, velocity, event) => this.resolveRelease(projected, velocity, event),
+            onDismiss: (event, restore) => {
+                const previous = this.pendingDismissSnap;
+                this.pendingDismissSnap = undefined;
+                this.dialogContext.close('swipe', event);
+                if (!this.dialogContext.isOpen()) return;
+
+                afterNextRender(
+                    () => {
+                        if (!this.dialogContext.isOpen()) return;
+                        if (previous !== undefined) this.drawerContext.setActiveSnapPoint(previous, event);
+                        restore();
+                    },
+                    { injector }
+                );
+            },
             onProgress: (strength) => this.drawerContext.setSwipeProgress(strength)
         });
 
@@ -190,9 +206,9 @@ export class RdxDrawerPopup {
         return boundarySize > 0 ? Math.min(popupSize, boundarySize) : popupSize;
     }
 
-    private resolveRelease(projected: number, velocity: number, canDismiss: boolean): RdxDrawerRelease {
+    private resolveRelease(projected: number, velocity: number, event: PointerEvent): RdxDrawerRelease {
         const size = this.drawerContext.hasSnapPoints() ? this.axisSize() : this.visibleAxisSize();
-        const dismissAllowed = canDismiss && !this.dialogContext.disablePointerDismissal();
+        const dismissAllowed = !this.dialogContext.disablePointerDismissal();
 
         if (!this.drawerContext.hasSnapPoints()) {
             const strength = projected / (size || 1);
@@ -221,15 +237,19 @@ export class RdxDrawerPopup {
         });
 
         if ('dismiss' in target) {
+            if (!this.drawerContext.setActiveSnapPoint(null, event)) {
+                return { type: 'snap', offset: this.restingOffset() };
+            }
+            this.pendingDismissSnap = active;
             return { type: 'dismiss' };
         }
 
         const entry = entries[target.index];
 
         if (entry.value !== active) {
-            this.drawerContext.setActiveSnapPoint(entry.value, true);
+            this.drawerContext.setActiveSnapPoint(entry.value, event);
         }
 
-        return { type: 'snap', offset: entry.offset };
+        return { type: 'snap', offset: this.restingOffset() };
     }
 }

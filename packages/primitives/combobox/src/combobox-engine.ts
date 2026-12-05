@@ -93,6 +93,9 @@ export interface ComboboxEngineConfig {
     virtualized: Signal<boolean>;
     /** Full set of item values for virtualized mode; `undefined` for DOM-driven lists. */
     items: Signal<readonly AcceptableValue[] | undefined>;
+    /** Caller-owned results bypass built-in filtering and limiting, including an empty result. */
+    externalItems?: Signal<readonly AcceptableValue[] | undefined>;
+    isItemEqual?: (a: AcceptableValue, b: AcceptableValue) => boolean;
     /** Filter: `undefined` → default contains; a function → custom; `null` → built-in filtering off. */
     filter: Signal<ComboboxFilter | null | undefined>;
     /** Locale for the default `contains` collator; `undefined` → the runtime's default locale. */
@@ -164,6 +167,14 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     const visibleItems = computed<readonly ComboboxItemRef[]>(
         () => {
             const items = orderedItems();
+            const external = config.externalItems?.();
+            if (external !== undefined) {
+                return items.filter((item) =>
+                    external.some(
+                        (value) => config.isItemEqual?.(item.value(), value) ?? Object.is(item.value(), value)
+                    )
+                );
+            }
             const limit = config.limit();
             if (limit === 0) {
                 return [];
@@ -213,6 +224,8 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     const isVisible = (item: ComboboxItemRef): boolean => visibleSet().has(item);
 
     const filteredItems = computed<readonly AcceptableValue[]>(() => {
+        const external = config.externalItems?.();
+        if (external !== undefined) return external;
         const data = config.items();
         if (data === undefined) {
             return visibleItems().map((item) => item.value());

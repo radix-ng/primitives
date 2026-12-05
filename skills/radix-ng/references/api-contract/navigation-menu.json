@@ -306,7 +306,7 @@
         {
           "name": "value",
           "type": "string | null",
-          "default": "null",
+          "default": "undefined",
           "description": "The value of the navigation menu item that should be currently open."
         }
       ],
@@ -323,8 +323,13 @@
         },
         {
           "name": "onValueChange",
+          "type": "RdxNavigationMenuOpenChange",
+          "description": "Requests a new active item before committing it. Call `eventDetails.cancel()` to veto the request."
+        },
+        {
+          "name": "valueChange",
           "type": "string | null",
-          "description": "Emits when the open item changes."
+          "description": "Accepted requests. Supports two-way binding to `value`."
         }
       ],
       "twoWay": [

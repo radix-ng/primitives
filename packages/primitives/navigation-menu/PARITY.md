@@ -21,22 +21,22 @@ Source of truth: [entry barrel](index.ts). These are directly exported decorated
 claim that inherited/host-directive APIs or every upstream prop have already been compared. Exported
 composition bases, guards and internal helpers are not thereby promoted to stable public widget parts.
 
-| Angular declaration                                                   | Selector / role                              | Direct input/model/output declarations                                                                                                                           |
-| --------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`RdxNavigationMenuArrow`](src/navigation-menu-arrow.ts)              | `[rdxNavigationMenuArrow]`                   | No direct signal input/model/output declaration.                                                                                                                 |
-| [`RdxNavigationMenuBackdrop`](src/navigation-menu-backdrop.ts)        | `[rdxNavigationMenuBackdrop]`                | No direct signal input/model/output declaration.                                                                                                                 |
-| [`RdxNavigationMenuContent`](src/navigation-menu-content.ts)          | `[rdxNavigationMenuContent]`                 | `rdxNavigationMenuContent`, `forceMount`                                                                                                                         |
-| [`RdxNavigationMenuIcon`](src/navigation-menu-icon.ts)                | `[rdxNavigationMenuIcon]`                    | No direct signal input/model/output declaration.                                                                                                                 |
-| [`RdxNavigationMenuItem`](src/navigation-menu-item.ts)                | `[rdxNavigationMenuItem]`                    | `value`                                                                                                                                                          |
-| [`RdxNavigationMenuLink`](src/navigation-menu-link.ts)                | `[rdxNavigationMenuLink]`                    | `active`, `closeOnClick`, `onSelect` (output)                                                                                                                    |
-| [`RdxNavigationMenuList`](src/navigation-menu-list.ts)                | `[rdxNavigationMenuList]`                    | No direct signal input/model/output declaration.                                                                                                                 |
-| [`RdxNavigationMenuPopup`](src/navigation-menu-popup.ts)              | `[rdxNavigationMenuPopup]`                   | `escapeKeyDown` (output), `pointerDownOutside` (output), `focusOutside` (output)                                                                                 |
-| [`RdxNavigationMenuPortal`](src/navigation-menu-portal.ts)            | `ng-template[rdxNavigationMenuPortal]`       | `keepMounted`                                                                                                                                                    |
-| [`RdxNavigationMenuPortalMisuseGuard`](src/navigation-menu-portal.ts) | `[rdxNavigationMenuPortal]:not(ng-template)` | No direct signal input/model/output declaration.                                                                                                                 |
-| [`RdxNavigationMenuPositioner`](src/navigation-menu-positioner.ts)    | `[rdxNavigationMenuPositioner]`              | No direct signal input/model/output declaration.                                                                                                                 |
-| [`RdxNavigationMenuRoot`](src/navigation-menu-root.ts)                | `[rdxNavigationMenuRoot]`                    | `value` (model), `defaultValue`, `orientation`, `dir`, `delay`, `closeDelay`, `onValueChange` (output), `onOpenChange` (output), `onOpenChangeComplete` (output) |
-| [`RdxNavigationMenuTrigger`](src/navigation-menu-trigger.ts)          | `button[rdxNavigationMenuTrigger]`           | `disabled`, `openOnHover`                                                                                                                                        |
-| [`RdxNavigationMenuViewport`](src/navigation-menu-viewport.ts)        | `[rdxNavigationMenuViewport]`                | `forceMount`                                                                                                                                                     |
+| Angular declaration                                                   | Selector / role                              | Direct input/model/output declarations                                                                                                                                   |
+| --------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`RdxNavigationMenuArrow`](src/navigation-menu-arrow.ts)              | `[rdxNavigationMenuArrow]`                   | No direct signal input/model/output declaration.                                                                                                                         |
+| [`RdxNavigationMenuBackdrop`](src/navigation-menu-backdrop.ts)        | `[rdxNavigationMenuBackdrop]`                | No direct signal input/model/output declaration.                                                                                                                         |
+| [`RdxNavigationMenuContent`](src/navigation-menu-content.ts)          | `[rdxNavigationMenuContent]`                 | `rdxNavigationMenuContent`, `forceMount`                                                                                                                                 |
+| [`RdxNavigationMenuIcon`](src/navigation-menu-icon.ts)                | `[rdxNavigationMenuIcon]`                    | No direct signal input/model/output declaration.                                                                                                                         |
+| [`RdxNavigationMenuItem`](src/navigation-menu-item.ts)                | `[rdxNavigationMenuItem]`                    | `value`                                                                                                                                                                  |
+| [`RdxNavigationMenuLink`](src/navigation-menu-link.ts)                | `[rdxNavigationMenuLink]`                    | `active`, `closeOnClick`, `onSelect` (output)                                                                                                                            |
+| [`RdxNavigationMenuList`](src/navigation-menu-list.ts)                | `[rdxNavigationMenuList]`                    | No direct signal input/model/output declaration.                                                                                                                         |
+| [`RdxNavigationMenuPopup`](src/navigation-menu-popup.ts)              | `[rdxNavigationMenuPopup]`                   | `escapeKeyDown` (output), `pointerDownOutside` (output), `focusOutside` (output)                                                                                         |
+| [`RdxNavigationMenuPortal`](src/navigation-menu-portal.ts)            | `ng-template[rdxNavigationMenuPortal]`       | `keepMounted`                                                                                                                                                            |
+| [`RdxNavigationMenuPortalMisuseGuard`](src/navigation-menu-portal.ts) | `[rdxNavigationMenuPortal]:not(ng-template)` | No direct signal input/model/output declaration.                                                                                                                         |
+| [`RdxNavigationMenuPositioner`](src/navigation-menu-positioner.ts)    | `[rdxNavigationMenuPositioner]`              | No direct signal input/model/output declaration.                                                                                                                         |
+| [`RdxNavigationMenuRoot`](src/navigation-menu-root.ts)                | `[rdxNavigationMenuRoot]`                    | `value` / `valueChange`, `defaultValue`, `orientation`, `dir`, `delay`, `closeDelay`, `onValueChange` (output), `onOpenChange` (output), `onOpenChangeComplete` (output) |
+| [`RdxNavigationMenuTrigger`](src/navigation-menu-trigger.ts)          | `button[rdxNavigationMenuTrigger]`           | `disabled`, `openOnHover`                                                                                                                                                |
+| [`RdxNavigationMenuViewport`](src/navigation-menu-viewport.ts)        | `[rdxNavigationMenuViewport]`                | `forceMount`                                                                                                                                                             |
 
 Inherited classes and composed directives may add state/API. Follow those sources when completing
 the comparison; similar part names or selector counts do not prove the same contract.
@@ -51,7 +51,7 @@ For strict controlled UI state, a request must not mutate the effective value be
 | State field / source                                                               | Current declaration                     | Ownership review                                                                           |
 | ---------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | [`RdxNavigationMenuItem.valueInput`](src/navigation-menu-item.ts) (public `value`) | `input<string \| undefined>(undefined)` | Readonly supplied data/identity/configuration; no local model write.                       |
-| [`RdxNavigationMenuRoot.value`](src/navigation-menu-root.ts)                       | `model<string \| null>(null)`           | Define navigation/draft/presentation ownership separately from the form or business value. |
+| [`RdxNavigationMenuRoot.valueInput`](src/navigation-menu-root.ts) (public `value`) | `input<string \| null>(undefined)`      | Define navigation/draft/presentation ownership separately from the form or business value. |
 
 | Declared default / source                                           | Declaration                   | Required comparison                                                                                                                                         |
 | ------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,11 +67,11 @@ boundaries explicitly instead of converting all models to readonly inputs.
 “Source” identifies a local implementation fact. “Compare/verify/audit” is pending work. Priorities
 describe the target work, not a certificate or a reproduced defect count.
 
-| Area                    | Current observation / required target comparison                                                                                                                              | Priority |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Value/default ownership | Source: value is a model with a first-non-null defaultValue latch. Compare explicit null/no-active-item, parent refusal and a late default; target one uncontrolled snapshot. | P1       |
-| Accepted navigation     | Compare hover/click/native key requests, canceled active item changes, trigger identity and Popup/Viewport transitions following the accepted value.                          | P1       |
-| Composition/focus       | Preserve the recorded native Tab policy while comparing arrow navigation, links, nested content, projected wrappers, RTL, pointer grace and multi-root Portal exits.          | P2       |
+| Area                    | Current observation / required target comparison                                                                                                                     | Priority |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Value/default ownership | Explicit null keeps the menu closed. A late default leaves the active item alone. A controlled request takes effect after the input changes.                         | P1       |
+| Accepted navigation     | Paired cases verify ignored click and hover, an accepted keyboard switch, and a canceled Escape. Popup and Viewport follow the committed item.                       | P1       |
+| Composition/focus       | Preserve the recorded native Tab policy while comparing arrow navigation, links, nested content, projected wrappers, RTL, pointer grace and multi-root Portal exits. | P2       |
 
 Also compare the actual emitted per-part attributes/CSS variables with both the pinned declaration
 files and runtime state mapping. Check native hosts, event reasons/details/default prevention,
@@ -82,12 +82,10 @@ are permitted; changed observable behavior needs evidence or an explicitly revie
 
 - [Local unit files](__tests__): **1 file discovered**; not a passing-test count.
 - Named browser regression files: [navigation-menu.behavior.spec.ts](../../../apps/visual-regression/tests/navigation-menu.behavior.spec.ts). Scenario scope and freshness still need review; none was run by this inventory.
-- No dedicated `suite.json` was found for this entry. Check shared suites for partial consumer evidence; this page claims no new paired comparisons.
+- [Two paired scenarios](../../../apps/parity-testing/primitives/navigation-menu/tests/navigation-menu.parity.spec.ts) verify inactive defaults, request timing, acceptance and cancellation.
 - No conventional same-family SSR page was found; inspect shared SSR/hydration fixtures for applicable cases. No SSR/hydration result is claimed here.
 
-No runtime suite was executed for this initial matrix sweep. Complete focused state/DI units,
-native/layout browser cases and SSR/hydration checks before promoting rows; add a paired pinned
-fixture before certifying equivalent observable behavior. See the
+Additional paired cases remain for nested roots, RTL and transition retention. See the
 [verification skill](../../../.agents/skills/radix-testing/SKILL.md),
 [matrix index](../../../docs/engineering/parity-matrices.md) and
 [upstream preparation guide](../../../docs/engineering/upstream-reference.md).

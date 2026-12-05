@@ -7,7 +7,6 @@ import {
     inject,
     input,
     linkedSignal,
-    model,
     numberAttribute,
     output,
     signal,
@@ -24,7 +23,8 @@ import {
     RDX_FLOATING_REGISTRATION,
     RdxFloatingNodeRegistration,
     RdxFloatingRootContext,
-    useRenderLifecycle
+    useRenderLifecycle,
+    watch
 } from '@radix-ng/primitives/core';
 import { injectDirection } from '@radix-ng/primitives/direction-provider';
 import { RdxPopper } from '@radix-ng/primitives/popper';
@@ -88,7 +88,16 @@ export class RdxNavigationMenuRoot {
     /**
      * The value of the navigation menu item that should be currently open.
      */
-    readonly value = model<string | null>(null);
+    readonly valueInput = input<string | null>(undefined, { alias: 'value' });
+    private readonly uncontrolledValue = signal<string | null>(null);
+    /** @ignore The active item after the owner has accepted a change. */
+    readonly value = computed(() => {
+        const value = this.valueInput();
+        return value === undefined ? this.uncontrolledValue() : value;
+    });
+
+    /** Accepted requests. Supports two-way binding to `value`. */
+    readonly valueChange = output<string | null>();
 
     /**
      * The uncontrolled value of the item that should be initially open.
@@ -117,9 +126,9 @@ export class RdxNavigationMenuRoot {
     readonly closeDelay = input<number, NumberInput>(50, { transform: numberAttribute });
 
     /**
-     * Emits when the open item changes.
+     * Requests a new active item before committing it. Call `eventDetails.cancel()` to veto the request.
      */
-    readonly onValueChange = output<string | null>();
+    readonly onValueChange = output<RdxNavigationMenuOpenChange>();
 
     /**
      * Emits whenever the menu opens or closes.
@@ -131,7 +140,7 @@ export class RdxNavigationMenuRoot {
      */
     readonly onOpenChangeComplete = output<boolean>();
 
-    private hasAppliedDefaultValue = false;
+    private pendingValueChange?: RdxNavigationMenuOpenChangeTransaction;
     private openTimer: ReturnType<typeof setTimeout> | undefined;
     private closeTimer: ReturnType<typeof setTimeout> | undefined;
     private instantFrame: number | undefined;
@@ -174,17 +183,17 @@ export class RdxNavigationMenuRoot {
     private readonly viewportTriggerChange = new Set<(previous: HTMLElement, next: HTMLElement) => void>();
 
     constructor() {
-        let previousOpen = this.isOpen();
-
-        effect(() => {
-            const defaultValue = this.defaultValue();
-
-            if (!this.hasAppliedDefaultValue && defaultValue !== null) {
-                this.hasAppliedDefaultValue = true;
-                this.value.set(defaultValue);
-            }
+        watch([], () => this.uncontrolledValue.set(this.defaultValue()));
+        let previousValue: string | null = null;
+        watch([this.value], ([value]) => {
+            if (value === previousValue) return;
+            const change = this.pendingValueChange;
+            this.pendingValueChange = undefined;
+            this.commitValue(previousValue, value, change?.payload.value === value ? change : undefined);
+            previousValue = value;
         });
 
+        let previousOpen = this.isOpen();
         effect(() => {
             const open = this.isOpen();
 
@@ -231,16 +240,31 @@ export class RdxNavigationMenuRoot {
 
         const previousTrigger = this.trigger();
         const nextTrigger = value ? this.registeredTriggers.get(value) : undefined;
-        const changedTriggerWhileOpen = previous !== null && value !== null && previousTrigger !== nextTrigger;
-
         const change = this.createOpenChangeEvent(value, reason, event, nextTrigger ?? previousTrigger);
+        this.onValueChange.emit(change.payload);
+        if (change.eventDetails.isCanceled()) return;
         this.onOpenChange.emit(change.payload);
-
         if (change.eventDetails.isCanceled()) {
             return;
         }
 
-        this.instant.set(changedTriggerWhileOpen);
+        this.pendingValueChange = change;
+        if (this.valueInput() === undefined) this.uncontrolledValue.set(value);
+        this.valueChange.emit(value);
+    }
+
+    private commitValue(
+        previous: string | null,
+        value: string | null,
+        change: RdxNavigationMenuOpenChangeTransaction | undefined
+    ): void {
+        const previousTrigger = this.trigger();
+        const nextTrigger = value === null ? undefined : this.registeredTriggers.get(value);
+        const changedTriggerWhileOpen = previous !== null && value !== null && previousTrigger !== nextTrigger;
+        const reason = change?.payload.reason ?? 'none';
+        const immediateClose =
+            value === null && reason !== 'none' && reason !== 'trigger-hover' && reason !== 'list-leave';
+        this.instant.set(changedTriggerWhileOpen || immediateClose);
 
         if (changedTriggerWhileOpen) {
             this.scheduleInstantReset();
@@ -255,15 +279,12 @@ export class RdxNavigationMenuRoot {
         }
 
         this.previousValue.set(previous);
-        this.preventUnmountOnClose.set(value === null ? change.shouldPreventUnmountOnClose() : false);
-        this.value.set(value);
+        this.preventUnmountOnClose.set(value === null && (change?.shouldPreventUnmountOnClose() ?? false));
         if (value !== null && reason === 'trigger-hover') {
             this.hoverClickDeadline.set(performance.now() + HOVER_CLICK_GRACE_MS);
         }
-        this.onValueChange.emit(value);
-
         if (this.nested && value === null && reason === 'link-press') {
-            this.parentRoot?.close(reason, event);
+            this.parentRoot?.close(reason, change?.payload.event);
         }
     }
 
@@ -286,7 +307,6 @@ export class RdxNavigationMenuRoot {
             return;
         }
 
-        this.instant.set(reason !== 'none' && reason !== 'trigger-hover' && reason !== 'list-leave');
         this.setValue(null, reason, event);
     }
 

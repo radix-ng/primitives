@@ -10,8 +10,10 @@ import {
     isDevMode,
     model,
     numberAttribute,
+    OnChanges,
     output,
     signal,
+    SimpleChanges,
     untracked
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -34,9 +36,11 @@ import {
     RdxFormUiTouchTarget,
     RdxFormValueControl,
     serializeNativeFormValue,
-    useNativeFormControl
+    useNativeFormControl,
+    watch
 } from '@radix-ng/primitives/core';
 import { injectDirection } from '@radix-ng/primitives/direction-provider';
+import { injectFieldRootContext } from '@radix-ng/primitives/field';
 import { RdxPopper } from '@radix-ng/primitives/popper';
 import {
     ComboboxEngine,
@@ -50,6 +54,23 @@ import {
 
 /** The value a combobox can hold: a single value, an array (multiple mode), or nothing. */
 export type ComboboxValue = AcceptableValue | AcceptableValue[];
+
+export interface RdxComboboxGroupData {
+    readonly items: readonly AcceptableValue[];
+    readonly [key: string]: unknown;
+}
+
+export type RdxComboboxCollection = readonly AcceptableValue[] | readonly RdxComboboxGroupData[];
+
+function isGrouped(items: RdxComboboxCollection): items is readonly RdxComboboxGroupData[] {
+    const first = items[0];
+    return first != null && typeof first === 'object' && Array.isArray(first['items']);
+}
+
+function flattenCollection(items: RdxComboboxCollection | undefined): readonly AcceptableValue[] | undefined {
+    if (!items) return undefined;
+    return isGrouped(items) ? items.flatMap((group) => group.items) : items;
+}
 
 export type RdxComboboxOpenChangeReason =
     | 'trigger-press'
@@ -246,9 +267,16 @@ function coerceAutoHighlight(value: BooleanInput | 'always' | 'input-change'): b
 })
 export class RdxComboboxRoot
     extends RdxFormUiControlBase
-    implements ControlValueAccessor, RdxFormValueControl<ComboboxValue | null>
+    implements ControlValueAccessor, RdxFormValueControl<ComboboxValue | null>, OnChanges
 {
     private readonly injector = inject(Injector);
+    private readonly popper = inject(RdxPopper);
+    private readonly field = injectFieldRootContext(true);
+    private hasExplicitValue = false;
+    private hasExplicitQuery = false;
+    private hasDefaultQuery = false;
+    private hasCvaValue = false;
+    private localSelection: ComboboxValue | null | undefined;
 
     /** Per-popup floating root context (ADR 0015) — `open` / `triggers` / reference for the dismissal engine. */
     readonly floatingContext: RdxFloatingRootContext = createFloatingRootContext({
@@ -265,8 +293,20 @@ export class RdxComboboxRoot
     /** The text currently in the input. */
     readonly inputValue = model<string>('');
 
-    /** Whether the popup is open. */
-    readonly open = model<boolean>(false);
+    /** Initial input text when no input value is supplied. Defaults to the selected label in single mode. */
+    readonly defaultInputValue = input<string>();
+
+    /** Parent-owned popup state. Leave undefined for an uncontrolled popup. */
+    readonly openInput = input<boolean | undefined, BooleanInput>(undefined, {
+        alias: 'open',
+        transform: (value) => (value === undefined ? undefined : booleanAttribute(value))
+    });
+    private readonly uncontrolledOpen = signal(false);
+    /** @ignore The effective popup state. */
+    readonly open = computed(() => this.openInput() ?? this.uncontrolledOpen());
+
+    /** Accepted open requests. Supports two-way binding to `open`. */
+    readonly openChange = output<boolean>();
 
     /** Initial open state when uncontrolled. */
     readonly defaultOpen = input(false, { transform: booleanAttribute });
@@ -374,11 +414,14 @@ export class RdxComboboxRoot
     readonly limit = input(-1, { transform: numberAttribute });
 
     /**
-     * The full set of item values, used as the source of truth for filtering and navigation in
-     * {@link virtualized} mode (where only a window of `RdxComboboxItem` is mounted). The filtered
-     * subset is exposed as {@link filteredItems} for an external virtualizer to render.
+     * The full collection of values or groups with an `items` array. Use the filtered collection
+     * when rendering data-driven groups, or the flat filtered values for indexed virtualization.
      */
-    readonly items = input<readonly AcceptableValue[]>();
+    readonly items = input<RdxComboboxCollection>();
+
+    /** Caller-filtered values or groups, including an empty result. */
+    readonly filteredItemsInput = input<RdxComboboxCollection>(undefined, { alias: 'filteredItems' });
+    private readonly flatItems = computed(() => flattenCollection(this.items()));
 
     /**
      * Whether the list is externally virtualized — only a window of items is rendered, so navigation
@@ -423,7 +466,9 @@ export class RdxComboboxRoot
     readonly onOpenChangeComplete = output<boolean>();
 
     private readonly cvaDisabled = signal(false);
-    readonly disabledState = computed(() => this.disabled() || this.cvaDisabled());
+    readonly disabledState = computed(
+        () => this.disabled() || this.cvaDisabled() || Boolean(this.field?.disabledState())
+    );
 
     private readonly nativeFormValue = computed<ComboboxValue | null>(() =>
         this.mode() === 'none' ? this.inputValue() : this.value()
@@ -434,11 +479,17 @@ export class RdxComboboxRoot
         form: this.form,
         disabled: this.disabledState,
         value: this.nativeFormValue,
-        serialize: (value) => {
-            const itemToStringValue = this.itemToStringValue();
-            return itemToStringValue
-                ? serializeNativeFormValue(value, (entry) => itemToStringValue(entry as AcceptableValue))
-                : serializeNativeFormValue(value);
+        serialize: (value) => this.serializeFormValue(value),
+        input: {
+            type: () => (this.name() || this.requiredState() ? 'text' : 'hidden'),
+            name: () => (this.multiple() ? undefined : this.name()),
+            value: () => (this.multiple() ? '' : (this.serializeFormValue(this.nativeFormValue())[0] ?? '')),
+            required: () =>
+                this.requiredState() && (!this.multiple() || this.serializeFormValue(this.value()).length === 0),
+            readOnly: this.readOnly,
+            anchor: () => this.formFocusTarget(),
+            onFocus: () => this.formFocusTarget()?.focus(),
+            onInvalid: () => this.markAsTouched()
         },
         hasNativeControl: this.inputOwnsFormValue,
         syncNativeControl: () => {
@@ -447,28 +498,24 @@ export class RdxComboboxRoot
                 input.value = this.inputValue();
             }
         },
-        defaultValue: () => {
-            if (this.mode() === 'none') {
-                return this.inputValue();
-            }
-            const defaultValue = this.defaultValue();
-            return defaultValue === undefined ? this.value() : defaultValue;
-        },
+        defaultValue: () =>
+            this.mode() === 'none'
+                ? this.hasExplicitQuery
+                    ? this.inputValue()
+                    : (this.defaultInputValue() ?? this.inputValue())
+                : this.initialValue(),
         onReset: (value) => {
             if (this.mode() === 'none') {
                 this.setLabel(typeof value === 'string' ? value : '');
                 this.formUi.resetInteractionState?.();
                 return;
             }
-            this.writeValue(value);
-            if (!this.resetNgControl(value)) {
-                this.onChange?.(value);
-            }
+            if (!this.resetNgControl(undefined)) this.writeValue(value);
             this.formUi.resetInteractionState?.();
         }
     });
 
-    readonly requiredState = computed(() => this.required());
+    readonly requiredState = computed(() => this.required() || Boolean(this.field?.requiredState()));
     /** @ignore */
     readonly invalidState = this.formUi.invalidState;
     readonly pendingState = this.formUi.pendingState;
@@ -478,6 +525,7 @@ export class RdxComboboxRoot
     /** @ignore */
     readonly dirtyState = this.formUi.dirtyState;
     private readonly preventUnmountOnClose = signal(false);
+    private pendingOpenChange?: { open: boolean; commit: () => void };
     readonly present = computed(() => this.open() || this.preventUnmountOnClose());
 
     /**
@@ -488,7 +536,16 @@ export class RdxComboboxRoot
     private readonly typed = signal(false);
 
     /** The active query: the typed text once the user starts typing, otherwise empty (browse mode). */
-    private readonly query = computed(() => (this.typed() ? (this.inputValue() ?? '') : ''));
+    private readonly displayLabel = signal('');
+    private readonly query = computed(() =>
+        this.typed() || this.inputValue() !== this.displayLabel() ? (this.inputValue() ?? '') : ''
+    );
+    private readonly externalCollection = computed(() =>
+        !this.typed() && this.displayLabel() !== '' && this.query() === '' && this.items() !== undefined
+            ? undefined
+            : this.filteredItemsInput()
+    );
+    private readonly externalItems = computed(() => flattenCollection(this.externalCollection()));
 
     /** Built-in filtering always applies for combobox (the `none` filter is handled inside the engine). */
     private readonly filteringEnabled = signal(true);
@@ -504,7 +561,9 @@ export class RdxComboboxRoot
         loopFocus: this.loopFocus,
         autoHighlightMode: this.autoHighlightMode,
         virtualized: this.virtualized,
-        items: this.items,
+        items: this.flatItems,
+        externalItems: this.externalItems,
+        isItemEqual: (a, b) => itemsEqual(a, b, this.isItemEqualToValue()),
         filter: this.filter,
         locale: this.locale,
         limit: this.limit,
@@ -536,6 +595,24 @@ export class RdxComboboxRoot
         return this.engine.filteredItems;
     }
 
+    /** Filtered data with group metadata and boundaries preserved. */
+    readonly filteredCollection = computed<RdxComboboxCollection>(() => {
+        const collection = this.externalCollection() ?? this.items();
+        const filtered = this.filteredItems();
+        if (!collection || !isGrouped(collection)) return filtered;
+        if (this.externalCollection() !== undefined) return collection;
+
+        let next = 0;
+        return collection.flatMap((group) => {
+            const items = group.items.filter((item) => {
+                if (next >= filtered.length || !Object.is(item, filtered[next])) return false;
+                next++;
+                return true;
+            });
+            return items.length ? [{ ...group, items }] : [];
+        });
+    });
+
     /** Highlighted index into {@link filteredItems} in virtualized mode (engine-backed). */
     get highlightedIndex() {
         return this.engine.highlightedIndex;
@@ -549,6 +626,13 @@ export class RdxComboboxRoot
     private onChange?: (value: ComboboxValue | null) => void;
     private onTouched?: () => void;
 
+    /** @ignore */
+    // eslint-disable-next-line no-restricted-syntax -- Observe initial model binding presence (ADR 0071).
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['value']?.currentValue !== undefined) this.hasExplicitValue = true;
+        if (changes['inputValue']?.currentValue !== undefined) this.hasExplicitQuery = true;
+    }
+
     constructor() {
         super();
 
@@ -557,19 +641,42 @@ export class RdxComboboxRoot
 
         // Keep the dismissal reference in sync with the input (the anchor) so a press / focus on it counts
         // as "inside" and never dismisses (ADR 0015).
-        effect(() => this.floatingContext.setReferenceElement(this.engine.inputElement() ?? null));
-
-        // Apply uncontrolled defaults once.
         effect(() => {
-            const initial = this.defaultValue();
-            if (initial !== undefined && untracked(this.value) === null) {
-                this.value.set(initial);
-            }
+            const input = this.engine.inputElement();
+            this.floatingContext.setReferenceElement(input ?? null);
+            // A wrapped input still registers by DI, but Angular content queries cannot see across its view.
+            this.popper.anchorOverride.set(
+                this.popper.anchor() || this.engine.inputLayout() === 'inside' ? undefined : (input ?? undefined)
+            );
         });
-        effect(() => {
-            if (untracked(this.open) === false && this.defaultOpen()) {
-                this.open.set(true);
-            }
+
+        watch([], () => {
+            this.value.set(this.initialValue());
+            this.uncontrolledOpen.set(this.defaultOpen());
+            if (this.hasExplicitQuery) return;
+            const initialQuery = this.defaultInputValue();
+            this.hasDefaultQuery = initialQuery !== undefined;
+            if (initialQuery !== undefined) this.inputValue.set(initialQuery);
+            else this.syncSelectionLabel();
+        });
+        watch(
+            [this.value],
+            ([value]) => {
+                const local = this.localSelection === value;
+                this.localSelection = undefined;
+                if (!local && !this.hasExplicitQuery && !this.hasDefaultQuery) this.syncSelectionLabel();
+            },
+            { defer: true }
+        );
+
+        let previousOpen = this.open();
+        watch([this.open], ([open]) => {
+            if (previousOpen === open) return;
+            previousOpen = open;
+            const pending = this.pendingOpenChange;
+            this.pendingOpenChange = undefined;
+            if (pending?.open === open) pending.commit();
+            else if (open) this.preventUnmountOnClose.set(false);
         });
 
         // Virtualized object values can't be labelled from the DOM (items aren't registered) — without
@@ -580,7 +687,7 @@ export class RdxComboboxRoot
                 if (warned || !this.virtualized() || this.itemToStringLabel()) {
                     return;
                 }
-                if (this.items()?.some((value) => value !== null && typeof value === 'object')) {
+                if (this.flatItems()?.some((value) => value !== null && typeof value === 'object')) {
                     warned = true;
                     console.warn(
                         '[rdxComboboxRoot] `virtualized` with object item values needs `itemToStringLabel` ' +
@@ -589,6 +696,28 @@ export class RdxComboboxRoot
                 }
             });
         }
+    }
+
+    private initialValue(): ComboboxValue | null {
+        return this.hasExplicitValue || this.hasCvaValue || this.value() !== null
+            ? this.value()
+            : (this.defaultValue() ?? null);
+    }
+
+    private serializeFormValue(value: ComboboxValue | null): readonly string[] {
+        return serializeNativeFormValue(value, this.itemToStringValue());
+    }
+
+    private formFocusTarget(): HTMLElement | null {
+        return this.engine.inputLayout() === 'inside'
+            ? this.engine.triggerElement
+            : (this.engine.inputElement() ?? this.engine.triggerElement);
+    }
+
+    private syncSelectionLabel(): void {
+        if (this.mode() !== 'single' || this.engine.inputLayout() === 'inside') return;
+        const value = this.value();
+        this.setLabel(value === null ? '' : this.labelFor(value as AcceptableValue), false);
     }
 
     /** Opens the popup for browsing (resets the query to "pristine" and selects the input text). */
@@ -650,7 +779,8 @@ export class RdxComboboxRoot
     setOpen(
         open: boolean,
         reason: RdxComboboxOpenChangeReason = 'none',
-        event: Event = new Event('combobox.open-change')
+        event: Event = new Event('combobox.open-change'),
+        onCommit?: () => void
     ): boolean {
         if (open === this.open()) {
             return true;
@@ -667,8 +797,17 @@ export class RdxComboboxRoot
             return false;
         }
 
-        this.preventUnmountOnClose.set(open ? false : change.shouldPreventUnmountOnClose());
-        this.open.set(open);
+        const commit = () => {
+            this.preventUnmountOnClose.set(!open && change.shouldPreventUnmountOnClose());
+            onCommit?.();
+        };
+        if (this.openInput() === undefined) {
+            this.uncontrolledOpen.set(open);
+            commit();
+        } else {
+            this.pendingOpenChange = { open, commit };
+        }
+        this.openChange.emit(open);
         return true;
     }
 
@@ -681,15 +820,11 @@ export class RdxComboboxRoot
             return;
         }
 
-        if (!this.setOpen(false, reason, event)) {
-            return;
-        }
-
-        this.engine.clearHighlightState();
-        if (revert) {
-            this.revertInputValue();
-        }
-        this.markAsTouched();
+        this.setOpen(false, reason, event, () => {
+            this.engine.clearHighlightState();
+            if (revert) this.revertInputValue();
+            this.markAsTouched();
+        });
     }
 
     /** Updates the input text from user typing (marks the query as a fresh user query). Cancelable. */
@@ -727,21 +862,23 @@ export class RdxComboboxRoot
      * Sets the input text programmatically (a selection label / revert) — not a user query. Emits
      * `onInputValueChange` for observability but is not vetoable (it is a derived sync, not a user edit).
      */
-    private setLabel(value: string): void {
+    private setLabel(value: string, emit = true): void {
+        this.displayLabel.set(value);
         this.inputValue.set(value);
         this.typed.set(false);
+        if (!emit) return;
         const { eventDetails } = createCancelableChangeEventDetails('none', new Event('combobox.input-value-change'));
         this.onInputValueChange.emit({ value, eventDetails });
     }
 
     /** Resets the input text to the current selection's label (single mode) or empty. */
-    private revertInputValue(): void {
+    private revertInputValue(emit = true): void {
         if (this.multiple()) {
-            this.setLabel('');
+            this.setLabel('', emit);
             return;
         }
         const current = this.value();
-        this.setLabel(isNullish(current) ? '' : this.labelFor(current as AcceptableValue));
+        this.setLabel(isNullish(current) ? '' : this.labelFor(current as AcceptableValue), emit);
     }
 
     labelFor(value: AcceptableValue): string {
@@ -860,7 +997,7 @@ export class RdxComboboxRoot
         // In `none` mode there is no committed value to clear — only the input text. Otherwise reset
         // the selection. Also drop any highlight (Base UI resets the active/selected indices here).
         if (this.mode() !== 'none') {
-            this.commitValue(this.multiple() ? [] : null, 'clear-press');
+            if (!this.commitValue(this.multiple() ? [] : null, 'clear-press')) return;
         }
         this.setLabel('');
         this.engine.clearHighlightState();
@@ -909,6 +1046,7 @@ export class RdxComboboxRoot
     }
 
     markAsTouched(): void {
+        this.field?.setTouched(true);
         this.formUi.markAsTouched();
     }
 
@@ -934,6 +1072,7 @@ export class RdxComboboxRoot
         if (eventDetails.isCanceled()) {
             return false;
         }
+        if (value !== this.value()) this.localSelection = value;
         this.value.set(value);
         this.formUi.markDirty();
         this.onChange?.(value);
@@ -972,12 +1111,13 @@ export class RdxComboboxRoot
 
     // ControlValueAccessor
     writeValue(value: ComboboxValue | null): void {
+        this.hasCvaValue = true;
         untracked(() => {
             this.value.set(value);
             // A programmatic form write (including reset) must keep the visible text aligned with the
             // committed selection. User commits already set the exact item text and do not echo through
             // this CVA callback; this path handles form-owned writes only.
-            this.revertInputValue();
+            this.revertInputValue(false);
         });
     }
 
