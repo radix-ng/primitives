@@ -56,10 +56,8 @@ export const positioningScenarios = positioningCases.map((name) => ({
 
         const record = async (phase: string, sticky = p.sticky, method = p.method ?? 'absolute') => {
             await expect(positioner).toHaveCSS('position', method);
-            const anchor = (await d.trigger.boundingBox())!;
-            const popup = (await d.popup.boundingBox())!;
-            const boundary = (await d.item('boundary-inner').boundingBox())!;
             if (p.documentScroll) {
+                // Switching strategy can apply position: fixed before the new coordinates arrive.
                 await expect
                     .poll(async () => {
                         const measured = (await d.popup.boundingBox())!;
@@ -67,7 +65,11 @@ export const positioningScenarios = positioningCases.map((name) => ({
                         return Math.abs(measured.y - trigger.y - trigger.height - 4);
                     })
                     .toBeLessThan(1);
-            } else if (phase !== 'initial' && phase !== 'anchor restored') {
+            }
+            const anchor = (await d.trigger.boundingBox())!;
+            const popup = (await d.popup.boundingBox())!;
+            const boundary = (await d.item('boundary-inner').boundingBox())!;
+            if (!p.documentScroll && phase !== 'initial' && phase !== 'anchor restored') {
                 await expect(positioner).toHaveAttribute('data-anchor-hidden', '');
                 const coordinate = p.horizontal ? popup.x : popup.y;
                 const edge = p.horizontal ? boundary.x : boundary.y;

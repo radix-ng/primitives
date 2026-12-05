@@ -2000,6 +2000,11 @@ try {
                 await waitFor('first');
                 await record('interaction hydration and event replay');
             } else if (settings.placement === 'closed') {
+                observation.checks.initiallyClosed = [before, boot].every(
+                    (state) =>
+                        !state.probes.length &&
+                        state.triggers.some((trigger) => trigger.owner === 'first' && trigger.expanded === 'false')
+                );
                 await page.locator('[rdxPopoverTrigger]').click();
                 await waitFor('first');
                 await record('opened after application hydration');

@@ -771,6 +771,37 @@ describe('RdxDismiss', () => {
         expect(onDismiss).not.toHaveBeenCalled();
     });
 
+    it('can consume a trailing pointer click while keeping later pointer and keyboard clicks eligible', async () => {
+        const onDismiss = vi.fn();
+        const dismiss = build(
+            context(() => true, el()),
+            () => null,
+            onDismiss,
+            {
+                outsidePressEvent: () => 'intentional'
+            }
+        );
+        await flush();
+        const outside = el('button');
+        const press = () => outside.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+        const click = (detail: number) => outside.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+
+        press();
+        dismiss.ignoreOutsideClickForCurrentPress();
+        click(1);
+        expect(onDismiss).not.toHaveBeenCalled();
+
+        press();
+        dismiss.ignoreOutsideClickForCurrentPress();
+        press();
+        click(1);
+        expect(onDismiss).toHaveBeenCalledOnce();
+
+        dismiss.ignoreOutsideClickForCurrentPress();
+        click(0);
+        expect(onDismiss).toHaveBeenCalledTimes(2);
+    });
+
     it('pointercancel resets press-start tracking (a cancelled inside press no longer suppresses)', async () => {
         const onDismiss = vi.fn();
         const floating = el();

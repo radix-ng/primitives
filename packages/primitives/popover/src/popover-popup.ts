@@ -142,7 +142,7 @@ export class RdxPopoverPopup {
 
         // Dismissal: Escape + outside-press always close (no pointer-dismissal opt-out). Focus-out is
         // owned by the focus manager (below), so the capability's own focus-out is disabled.
-        new RdxDismiss(this.floatingContext, () => this.registration?.node() ?? null, {
+        const dismiss = new RdxDismiss(this.floatingContext, () => this.registration?.node() ?? null, {
             escapeKey: () => !this.focusReturnedToAncestor(),
             escapeKeyBubbles: () => this.focusReturnedToAncestor(),
             outsidePress: () => true,
@@ -157,17 +157,16 @@ export class RdxPopoverPopup {
                 this.pointerDownOutside.emit(event);
                 this.interactOutside.emit(event);
             },
-            onDismiss: (reason, event) => {
-                this.rootContext.close(reason === 'escape-key' ? 'escape-key' : 'outside-press', event);
-            }
+            onDismiss: (reason, event) =>
+                this.rootContext.close(reason === 'escape-key' ? 'escape-key' : 'outside-press', event)
         });
 
         // Focus-out close (ADR 0017 §3) — re-expose as `focusOutside` (preventable) and close unless vetoed.
         this.focusManager.focusOut.subscribe((event) => {
             this.focusOutside.emit(event);
             this.interactOutside.emit(event);
-            if (!event.defaultPrevented) {
-                this.rootContext.close('focus-out', event);
+            if (!event.defaultPrevented && this.rootContext.close('focus-out', event)) {
+                dismiss.ignoreOutsideClickForCurrentPress();
             }
         });
     }

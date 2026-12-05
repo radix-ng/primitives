@@ -88,7 +88,7 @@ export interface RdxPopoverRootContext {
     openedByTouch: Signal<boolean>;
     openInteractionType: Signal<RdxInteractionType>;
     closeInteractionType: Signal<RdxInteractionType>;
-    close: (reason?: RdxPopoverOpenChangeReason, event?: Event) => void;
+    close: (reason?: RdxPopoverOpenChangeReason, event?: Event) => boolean;
     cancelHoverClose: () => void;
     cancelHoverOpen: () => void;
     closeOnHover: () => void;
@@ -350,11 +350,11 @@ export class RdxPopoverRoot {
         );
     }
 
-    close(reason: RdxPopoverOpenChangeReason = 'imperative-action', event?: Event) {
+    close(reason: RdxPopoverOpenChangeReason = 'imperative-action', event?: Event): boolean {
         this.clearHoverTimers();
 
         if (!this.open()) {
-            return;
+            return false;
         }
 
         const resolvedEvent = event ?? new Event('popover.open-change');
@@ -362,7 +362,7 @@ export class RdxPopoverRoot {
         this.onOpenChange.emit(change.payload);
 
         if (change.eventDetails.isCanceled()) {
-            return;
+            return false;
         }
 
         const interactionType = getInteractionTypeFromEvent(event);
@@ -380,6 +380,7 @@ export class RdxPopoverRoot {
             change.commit();
             this.floatingContext.events.emit('openchange', { open: false, reason, event: change.eventDetails.event });
         });
+        return true;
     }
 
     private acceptOpenRequest(open: boolean, commit: () => void, requestedTriggerId?: string | null): void {

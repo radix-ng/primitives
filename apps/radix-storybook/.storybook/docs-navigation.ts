@@ -32,13 +32,25 @@ const labels: Record<string, string> = {
     'Async validation and reset lifecycle': 'Async validation'
 };
 
-// Storybook owns Tocbot's instance and navigation channel. Keep its default link handling and
-// isolate this documented, version-sensitive extension in one place (covered by browser checks).
+// Storybook owns the navigation channel. Use the heading's native scroll margin for the preview
+// instead of letting Tocbot animate to a position measured before the docs layout settles.
 export const docsTocOptions = {
     orderedList: false,
     collapseDepth: 2,
     headingsOffset: 64,
-    scrollSmoothOffset: -64,
+    scrollSmooth: false,
+    disableTocScrollSync: true,
+    // Tocbot pauses its own sidebar scrolling briefly after a link click. Sync at scroll end
+    // so a native jump still reveals the active link even if it finishes during that pause.
+    scrollEndCallback: () => {
+        const toc = document.querySelector<HTMLElement>('.sbdocs-toc--custom .toc-wrapper');
+        const active = toc?.querySelector('.is-active-link');
+        if (!toc || !active || toc.scrollHeight <= toc.clientHeight) return;
+        const viewport = toc.getBoundingClientRect();
+        const link = active.getBoundingClientRect();
+        if (link.top < viewport.top) toc.scrollTop += link.top - viewport.top;
+        else if (link.bottom > viewport.bottom) toc.scrollTop += link.bottom - viewport.bottom;
+    },
     headingLabelCallback: (heading: string) => {
         const label = heading.trim();
         return labels[label] ?? label;
@@ -53,7 +65,15 @@ export function DocsTocTitle() {
         const nav = toggle.current?.closest('nav');
         if (!nav) return;
         const navigate = (event: MouseEvent) => {
-            if (event.target instanceof Element && event.target.closest('a.toc-link')) setExpanded(false);
+            if (!(event.target instanceof Element)) return;
+            const link = event.target.closest<HTMLAnchorElement>('a.toc-link');
+            if (!link?.hash) return;
+            setExpanded(false);
+            const heading = nav.ownerDocument.getElementById(decodeURIComponent(link.hash.slice(1)));
+            if (!heading) return;
+            heading.scrollIntoView({ block: 'start' });
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
         };
         const dismiss = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && toggle.current?.getClientRects().length) {

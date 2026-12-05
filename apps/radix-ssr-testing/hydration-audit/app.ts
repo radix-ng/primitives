@@ -308,7 +308,7 @@ export class HydrationProbe {
             }
             @case ('popover') {
                 <div
-                    [open]="state.settings.placement !== 'closed'"
+                    [defaultOpen]="state.settings.placement !== 'closed'"
                     [modal]="false"
                     [attr.data-widget]="name()"
                     (onOpenChange)="keepOpen($event)"

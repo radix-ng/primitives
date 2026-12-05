@@ -245,6 +245,13 @@ export class RdxDismiss {
     /** This mechanism's active-ness: the popup is open **and** dismissal is enabled. */
     readonly active: () => boolean;
 
+    private ignoreOutsideClick = false;
+
+    /** @internal A focus-out dismissal already handled the current pointer gesture. */
+    ignoreOutsideClickForCurrentPress(): void {
+        this.ignoreOutsideClick = true;
+    }
+
     constructor(
         readonly context: RdxFloatingRootContext,
         readonly node: () => RdxFloatingNode | null,
@@ -375,12 +382,14 @@ export class RdxDismiss {
         let mouseDownRetry = false;
         const handlePressStart = (event: Event): void => {
             mouseDownRetry = false;
+            this.ignoreOutsideClick = false;
             pressStartedInside = this.isInside(event.target, true);
             currentPointerType = ((event as PointerEvent).pointerType as 'mouse' | 'touch' | 'pen') || '';
         };
         const handlePointerCancel = (): void => {
             pressStartedInside = false;
             mouseDownRetry = false;
+            this.ignoreOutsideClick = false;
         };
 
         const handlePointerDown = (event: Event): void => {
@@ -396,12 +405,11 @@ export class RdxDismiss {
             if (resolveOutsidePressEvent() !== 'intentional') {
                 return;
             }
-            // A press that started inside (text selection dragged out) consumes its one outside click.
-            if (pressStartedInside) {
-                pressStartedInside = false;
-                return;
-            }
-            tryOutsidePress(event);
+            // A drag from inside or a focus-out close can consume the trailing pointer click.
+            const ignore = pressStartedInside || (this.ignoreOutsideClick && (event as MouseEvent).detail > 0);
+            pressStartedInside = false;
+            this.ignoreOutsideClick = false;
+            if (!ignore) tryOutsidePress(event);
         };
 
         // ─── Touch sloppy-mode hardening (Base UI `useDismiss`) ───────────────────
