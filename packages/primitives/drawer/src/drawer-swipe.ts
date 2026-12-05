@@ -193,6 +193,10 @@ export function useDrawerSwipe(config: RdxDrawerSwipeConfig): void {
                 return false;
             }
 
+            // Once the swipe owns the gesture, suppress native text dragging. In WebKit a
+            // dragstart on selected text can take over without delivering pointerup.
+            event.preventDefault();
+
             const unit = dismissUnitVector(config.direction());
             const drag = (event.clientX - startX) * unit.x + (event.clientY - startY) * unit.y;
             pendingProjected = startOffset + drag;

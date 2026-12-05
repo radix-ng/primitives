@@ -173,22 +173,24 @@ describe('Select onOpenChange', () => {
     });
 
     it.each([false, true])(
-        'a keyboard-opened Select emits one outside close request (canceled=%s)',
+        'a keyboard-opened Select retries outside dismissal only after a veto (canceled=%s)',
         async (canceled) => {
             host.cancelNextClose.set(canceled);
             trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
             await settle();
             // Dismiss deliberately attaches pointer listeners in the next task, after the opening gesture.
             await new Promise<void>((resolve) => setTimeout(resolve, 0));
-            for (const type of ['pointermove', 'pointerdown', 'pointerup']) {
+            for (const type of ['pointermove', 'pointerdown', 'mousedown', 'pointerup']) {
                 fixture.nativeElement
                     .querySelector('#outside-select')
                     .dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX: 200, clientY: 200 }));
             }
             await settle();
             const closes = host.events.filter((event) => !event.open);
-            expect(closes).toHaveLength(1);
-            expect(closes[0].eventDetails.reason).toBe('outside-press');
+            expect(closes.map(({ eventDetails }) => eventDetails.event.type)).toEqual(
+                canceled ? ['pointerdown', 'mousedown'] : ['pointerdown']
+            );
+            expect(closes.every(({ eventDetails }) => eventDetails.reason === 'outside-press')).toBe(true);
             expect(host.open()).toBe(canceled);
             expect(closes[0].eventDetails.isCanceled()).toBe(canceled);
         }

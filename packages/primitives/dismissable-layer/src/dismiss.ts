@@ -71,8 +71,11 @@ export interface RdxDismissProps {
     onPointerDownOutside?: (event: RdxOutsidePressDomEvent) => void;
     /** Preventable pre-hook for focus moving outside. */
     onFocusOutside?: (event: FocusEvent) => void;
-    /** Called when a non-prevented dismissal is requested. */
-    onDismiss?: (reason: RdxDismissReason, event: Event) => void;
+    /**
+     * Called when a non-prevented dismissal is requested. Return `true` for an accepted request
+     * whose controlled open state may update after the compatibility mousedown.
+     */
+    onDismiss?: (reason: RdxDismissReason, event: Event) => unknown;
 }
 
 const alwaysTrue = (): boolean => true;
@@ -273,9 +276,7 @@ export class RdxDismiss {
         const ownerDocument = this.context.ownerDocument;
         const ownerWindow = ownerDocument.defaultView ?? globalThis;
 
-        const dismiss = (reason: RdxDismissReason, event: Event): void => {
-            config.onDismiss?.(reason, event);
-        };
+        const dismiss = (reason: RdxDismissReason, event: Event): boolean => config.onDismiss?.(reason, event) === true;
 
         // IME: a press of Escape while composing should close the compose menu, not the popup.
         let isComposing = false;
@@ -348,27 +349,25 @@ export class RdxDismiss {
             );
         };
 
-        const tryOutsidePress = (event: Event): void => {
+        const tryOutsidePress = (event: Event): boolean => {
             if (!this.active() || this.isInside(event.target) || !outsidePress(event)) {
-                return;
+                return false;
             }
             // A descendant backdrop can register after the marker pass. It is owned popup DOM,
             // not injected third-party content, even though it remains outside the dismiss surface.
             if (isInjectedAfterMark(event.target, this.context) && !this.isInside(event.target, true)) {
-                return;
+                return false;
             }
             if (isScrollbarPress(event)) {
-                return; // a scrollbar drag is not an outside press
+                return false; // a scrollbar drag is not an outside press
             }
             // By default outside-press bubbles (closes the whole stack); only a non-bubbling layer with
             // a non-bubbling open child yields to it.
             if (!outsidePressBubbles() && this.hasBlockingChild('outside-press')) {
-                return;
+                return false;
             }
             config.onPointerDownOutside?.(event as RdxOutsidePressDomEvent);
-            if (!event.defaultPrevented) {
-                dismiss('outside-press', event);
-            }
+            return !event.defaultPrevented && dismiss('outside-press', event);
         };
 
         // Capture-phase, so it records where the press began (and its pointer type) before any dismiss
@@ -391,8 +390,7 @@ export class RdxDismiss {
             if ((event as PointerEvent).pointerType === 'touch') {
                 return; // touch is decided by the touchstart/move/end + synthetic-mousedown machine below
             }
-            mouseDownRetry = this.active();
-            tryOutsidePress(event);
+            mouseDownRetry = this.active() && !tryOutsidePress(event);
         };
         const handleClick = (event: Event): void => {
             if (resolveOutsidePressEvent() !== 'intentional') {
@@ -474,7 +472,8 @@ export class RdxDismiss {
                 return;
             }
             // Native mousedown is a separate opportunity after pointerdown, matching Base UI.
-            // An accepted close is already inactive; a veto leaves the layer open for this event.
+            // A veto can leave the layer open. An accepted close can still read as open here
+            // while Angular applies the controlled input, so it disarms the retry at pointerdown.
             if (!touchState) {
                 const retry = mouseDownRetry;
                 mouseDownRetry = false;
