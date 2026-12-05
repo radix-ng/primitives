@@ -7,7 +7,6 @@ import {
     ElementRef,
     inject,
     input,
-    model,
     output,
     Signal,
     signal,
@@ -27,6 +26,7 @@ import {
     RdxPopupLifecycle,
     RdxTransitionStatus,
     usePopupLifecycle,
+    usePopupTriggerSelection,
     watch
 } from '@radix-ng/primitives/core';
 import { getInteractionTypeFromEvent, RdxInteractionType } from '@radix-ng/primitives/floating-focus-manager';
@@ -60,11 +60,6 @@ export interface RdxPopoverOpenChange {
     reason: RdxPopoverOpenChangeReason;
     event: Event;
     eventDetails: RdxPopoverOpenChangeEventDetails;
-}
-
-interface RdxPopoverRegisteredTrigger {
-    element: HTMLElement;
-    payload: () => unknown;
 }
 
 const transformModal = (value: BooleanInput | 'trap-focus'): RdxPopoverModal =>
@@ -158,7 +153,6 @@ export class RdxPopoverRoot {
     });
     private readonly uncontrolledOpen = signal(false);
     private pendingOpenChange: { open: boolean; commit: () => void } | undefined;
-    private hasAppliedDefaultTriggerId = false;
     private openTimer: ReturnType<typeof setTimeout> | undefined;
     private closeTimer: ReturnType<typeof setTimeout> | undefined;
     private hoverDelay = 300;
@@ -188,8 +182,16 @@ export class RdxPopoverRoot {
 
     /**
      * ID of the trigger associated with a controlled popover.
+     * Null or undefined falls back to the internally selected trigger.
      */
-    readonly triggerId = model<string | null>(null);
+    readonly triggerIdInput = input<string | null>(undefined, { alias: 'triggerId' });
+
+    private readonly triggerSelection = usePopupTriggerSelection(this.triggerIdInput, this.open);
+    /** The effective trigger ID. */
+    readonly triggerId = this.triggerSelection.triggerId;
+
+    /** Accepted trigger requests. Supports `[(triggerId)]`. */
+    readonly triggerIdChange = output<string | null>();
 
     /**
      * ID of the trigger associated with an initially open uncontrolled popover.
@@ -210,9 +212,9 @@ export class RdxPopoverRoot {
     readonly beforeContentFocusGuard = signal<HTMLElement | null>(null);
     readonly descriptionId = signal<string | undefined>(undefined);
     readonly titleId = signal<string | undefined>(undefined);
-    readonly trigger = signal<HTMLElement | undefined>(undefined);
-    readonly triggers = signal<HTMLElement[]>([]);
-    readonly payload = signal<unknown>(undefined);
+    readonly trigger = this.triggerSelection.trigger;
+    readonly triggers = this.triggerSelection.triggers;
+    readonly payload = this.triggerSelection.payload;
     readonly isPointerDownOnTrigger = signal(false);
 
     /** Whether the current open was initiated by touch (ADR 0016 §3 — gates the anchored scroll lock). */
@@ -236,8 +238,6 @@ export class RdxPopoverRoot {
     readonly registerPresence = this.lifecycle.registerPresence;
     /** @internal Shared render owner for structural Portal/Presence. */
     readonly renderLifecycle = this.lifecycle.renderLifecycle;
-    private readonly registeredTriggers = new Map<string, RdxPopoverRegisteredTrigger>();
-    private readonly viewportTriggerChange = new Set<(previous: HTMLElement, next: HTMLElement) => void>();
 
     readonly state = computed(() => (this.open() ? 'open' : 'closed'), { debugName: 'RdxPopoverRoot.state' });
     readonly present = this.lifecycle.present;
@@ -246,7 +246,10 @@ export class RdxPopoverRoot {
         // Keep the floating context's reference element in sync with the active trigger.
         effect(() => this.floatingContext.setReferenceElement(this.trigger() ?? null));
 
-        watch([], () => this.uncontrolledOpen.set(this.defaultOpen()));
+        watch([], () => {
+            this.triggerSelection.seed(this.defaultTriggerId());
+            this.uncontrolledOpen.set(this.defaultOpen());
+        });
 
         let lastOpen = this.open();
         watch([this.open, this.openInput], ([open, controlled]) => {
@@ -258,26 +261,6 @@ export class RdxPopoverRoot {
             this.pendingOpenChange = undefined;
             if (pending?.open === open) pending.commit();
         });
-
-        effect(
-            () => {
-                const defaultTriggerId = this.defaultTriggerId();
-
-                if (!this.hasAppliedDefaultTriggerId && defaultTriggerId !== null) {
-                    this.hasAppliedDefaultTriggerId = true;
-                    this.triggerId.set(defaultTriggerId);
-                }
-            },
-            { debugName: 'RdxPopoverRoot.applyDefaultTriggerId' }
-        );
-
-        effect(
-            () => {
-                const triggerId = this.triggerId();
-                untracked(() => this.syncTriggerId(triggerId));
-            },
-            { debugName: 'RdxPopoverRoot.syncTriggerId' }
-        );
 
         effect(
             (onCleanup) => {
@@ -312,22 +295,26 @@ export class RdxPopoverRoot {
         fromHover = false
     ) {
         this.clearHoverTimers();
-        const triggerChanged = this.trigger() !== trigger;
-        const changedTriggerWhileOpen = this.open() && triggerChanged;
-        const changed = !this.open() || triggerChanged;
+        const previousTrigger = this.trigger();
+        const wasOpen = this.open();
+        const selection = this.triggerSelection.requested(trigger, payload, triggerId);
+        const changed = !wasOpen || previousTrigger !== trigger || (selection && selection.id !== this.triggerId());
 
         if (!changed) {
             this.isHoverActive.set(fromHover);
             this.openChangeReason.set(reason);
-            if (triggerId !== undefined) {
-                this.triggerId.set(triggerId);
-            }
-            this.payload.set(payload);
+            this.triggerSelection.commit(selection);
             return;
         }
 
         const resolvedEvent = event ?? new Event('popover.open-change');
-        const change = this.createOpenChangeEvent(true, reason, resolvedEvent, trigger, triggerId ?? this.triggerId());
+        const change = this.createOpenChangeEvent(
+            true,
+            reason,
+            resolvedEvent,
+            trigger,
+            selection ? selection.id : this.triggerId()
+        );
         this.onOpenChange.emit(change.payload);
 
         if (change.eventDetails.isCanceled()) {
@@ -335,36 +322,32 @@ export class RdxPopoverRoot {
         }
 
         const interactionType = this.consumeOpenInteractionType(event);
-        this.acceptOpenRequest(true, () => {
-            this.openInteractionType.set(interactionType);
-            this.openedByTouch.set(interactionType === 'touch');
-            this.isHoverActive.set(fromHover);
-            this.openChangeReason.set(reason);
-            const openInstant = changedTriggerWhileOpen || reason === 'trigger-focus';
-            this.instant.set(openInstant);
-            this.instantType.set(!openInstant ? undefined : changedTriggerWhileOpen ? 'trigger-change' : 'focus');
+        this.acceptOpenRequest(
+            true,
+            () => {
+                this.openInteractionType.set(interactionType);
+                this.openedByTouch.set(interactionType === 'touch');
+                this.isHoverActive.set(fromHover);
+                this.openChangeReason.set(reason);
+                this.triggerSelection.commit(selection);
+                const changedTriggerWhileOpen = wasOpen && previousTrigger !== this.trigger();
+                const openInstant = changedTriggerWhileOpen || reason === 'trigger-focus';
+                this.instant.set(openInstant);
+                this.instantType.set(!openInstant ? undefined : changedTriggerWhileOpen ? 'trigger-change' : 'focus');
 
-            if (changedTriggerWhileOpen) {
-                this.scheduleInstantReset();
-            }
-
-            if (trigger) {
-                const previousTrigger = this.trigger();
-                if (previousTrigger && previousTrigger !== trigger) {
-                    this.viewportTriggerChange.forEach((notify) => notify(previousTrigger, trigger));
+                if (changedTriggerWhileOpen) {
+                    this.scheduleInstantReset();
                 }
 
-                this.trigger.set(trigger);
-            }
-
-            if (triggerId !== undefined) {
-                this.triggerId.set(triggerId);
-            }
-
-            this.payload.set(payload);
-            change.commit();
-            this.floatingContext.events.emit('openchange', { open: true, reason, event: change.eventDetails.event });
-        });
+                change.commit();
+                this.floatingContext.events.emit('openchange', {
+                    open: true,
+                    reason,
+                    event: change.eventDetails.event
+                });
+            },
+            selection?.id
+        );
     }
 
     close(reason: RdxPopoverOpenChangeReason = 'imperative-action', event?: Event) {
@@ -399,7 +382,8 @@ export class RdxPopoverRoot {
         });
     }
 
-    private acceptOpenRequest(open: boolean, commit: () => void): void {
+    private acceptOpenRequest(open: boolean, commit: () => void, requestedTriggerId?: string | null): void {
+        const changesTrigger = requestedTriggerId !== undefined && requestedTriggerId !== this.triggerId();
         const changesOpen = this.open() !== open;
         this.pendingOpenChange = undefined;
         if (this.openInput() === undefined) {
@@ -410,6 +394,7 @@ export class RdxPopoverRoot {
         } else {
             commit();
         }
+        if (changesTrigger) this.triggerIdChange.emit(requestedTriggerId);
         if (changesOpen) this.openChange.emit(open);
     }
 
@@ -469,51 +454,20 @@ export class RdxPopoverRoot {
     }
 
     registerTrigger(id: string, trigger: HTMLElement, payload: () => unknown) {
-        this.registeredTriggers.set(id, { element: trigger, payload });
-        this.triggers.update((triggers) => (triggers.includes(trigger) ? triggers : [...triggers, trigger]));
-        // Bridge into the floating context's trigger registry (new dismissal/focus inside-element checks).
+        const unregister = this.triggerSelection.register(id, trigger, payload);
         this.floatingContext.triggers.add(trigger);
-
-        if (this.triggerId() === id) {
-            this.trigger.set(trigger);
-            this.payload.set(payload());
-        } else if (!this.trigger() && this.triggerId() === null) {
-            this.trigger.set(trigger);
-            this.payload.set(payload());
-        }
-
         return () => {
-            if (this.registeredTriggers.get(id)?.element === trigger) {
-                this.registeredTriggers.delete(id);
-            }
-
-            this.triggers.update((triggers) => triggers.filter((candidate) => candidate !== trigger));
+            const wasActive = this.trigger() === trigger;
+            unregister();
             this.floatingContext.triggers.delete(trigger);
-
-            if (this.destroyRef.destroyed) {
-                return;
-            }
-
-            if (this.trigger() === trigger) {
-                const next = this.registeredTriggers.entries().next().value;
-
-                if (this.triggerId() !== null) {
-                    this.triggerId.set(next?.[0] ?? null);
-                }
-
-                this.trigger.set(next?.[1].element);
-                this.payload.set(next?.[1].payload());
-
-                if (!next && !this.destroyRef.destroyed) {
-                    this.close();
-                }
+            if (wasActive && this.triggerIdInput() == null && !this.trigger() && !this.destroyRef.destroyed) {
+                this.close();
             }
         };
     }
 
     registerViewport(onTriggerChange: (previous: HTMLElement, next: HTMLElement) => void) {
-        this.viewportTriggerChange.add(onTriggerChange);
-        return () => this.viewportTriggerChange.delete(onTriggerChange);
+        return this.triggerSelection.registerViewport(onTriggerChange);
     }
 
     setBeforeContentFocusGuard(element: HTMLElement | null) {
@@ -527,35 +481,6 @@ export class RdxPopoverRoot {
     /** Finish a pending close after an external animation; ignored while open or already complete. */
     unmount(): void {
         this.lifecycle.unmount();
-    }
-
-    private syncTriggerId(triggerId: string | null) {
-        if (triggerId === null) {
-            this.trigger.set(undefined);
-            this.payload.set(undefined);
-            return;
-        }
-
-        const trigger = this.registeredTriggers.get(triggerId);
-
-        if (!trigger) {
-            this.trigger.set(undefined);
-            this.payload.set(undefined);
-            return;
-        }
-
-        if (trigger.element === this.trigger()) {
-            return;
-        }
-
-        const previousTrigger = this.trigger();
-
-        if (previousTrigger && this.open()) {
-            this.viewportTriggerChange.forEach((notify) => notify(previousTrigger, trigger.element));
-        }
-
-        this.trigger.set(trigger.element);
-        this.payload.set(trigger.payload());
     }
 
     private createOpenChangeEvent(
@@ -634,9 +559,9 @@ function contextFor(root: RdxPopoverRoot): RdxPopoverRootContext {
         renderLifecycle: root.renderLifecycle,
         modal: root.modal,
         titleId: root.titleId.asReadonly(),
-        trigger: root.trigger.asReadonly(),
-        triggers: root.triggers.asReadonly(),
-        payload: root.payload.asReadonly(),
+        trigger: root.trigger,
+        triggers: root.triggers,
+        payload: root.payload,
         hasPopupClose: computed(() => root.popupCloseCount() > 0),
         isHoverActive: root.isHoverActive.asReadonly(),
         instant: root.instant.asReadonly(),

@@ -12,7 +12,12 @@ function ReactPopover() {
     const closes = useRef(0);
     const lateHold = useRef<(() => void) | undefined>(undefined);
     const [open, setOpen] = useState<boolean | undefined>(settings.name === 'parent-owned' ? false : undefined);
-    const [defaultOpen, setDefaultOpen] = useState(settings.name === 'parent-owned');
+    const [defaultOpen, setDefaultOpen] = useState(
+        settings.name === 'parent-owned' || settings.name === 'trigger-id-ownership'
+    );
+    const [triggerId, setTriggerId] = useState<string | undefined>(
+        settings.name === 'trigger-id-ownership' ? 'secondary-trigger' : undefined
+    );
     const [wide, setWide] = useState(false),
         [moved, setMoved] = useState(false);
     useEffect(() => {
@@ -28,6 +33,7 @@ function ReactPopover() {
                 if (request && !request.canceled) setOpen(request.open);
             }
             if (event.key === 'F4' && settings.name === 'late-default') setDefaultOpen(true);
+            if (event.key === 'F7' && settings.name === 'trigger-id-ownership') setTriggerId('primary-trigger');
             if (event.key === 'F2') {
                 event.preventDefault();
                 setWide((v) => !v);
@@ -64,6 +70,8 @@ function ReactPopover() {
                     modal={settings.modal}
                     open={open}
                     defaultOpen={defaultOpen}
+                    triggerId={triggerId}
+                    defaultTriggerId={settings.name === 'trigger-id-ownership' ? 'primary-trigger' : undefined}
                     onOpenChange={(open, details) => {
                         if (!open && ++closes.current === 1) {
                             const lifecycle = settings.lifecycle;
@@ -85,8 +93,12 @@ function ReactPopover() {
                     >
                         Open details
                     </Popover.Trigger>
-                    {settings.name === 'switch-trigger' && (
-                        <Popover.Trigger className={s.trigger} id="secondary-trigger" data-testid="secondary">
+                    {(settings.name === 'switch-trigger' || settings.name === 'trigger-id-ownership') && (
+                        <Popover.Trigger
+                            className={s.trigger + (settings.name === 'trigger-id-ownership' ? ' w-32' : '')}
+                            id="secondary-trigger"
+                            data-testid="secondary"
+                        >
                             Other details
                         </Popover.Trigger>
                     )}

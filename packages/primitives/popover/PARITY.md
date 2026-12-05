@@ -78,3 +78,9 @@ related-ancestor behavior. See [ADR 0066](../../../docs/adr/0066-menu-item-popov
 
 Next: hover/grace areas, detached handles/payloads and RTL/Arrow comparisons. Menu composition does
 not certify these remaining independent Popover contracts.
+
+### Active trigger ownership
+
+A supplied non-null `triggerId` wins over `defaultTriggerId` and interaction requests. The anchor
+and payload follow the effective registered trigger. `null` or `undefined` falls back to the
+internal selection, initialized once by `defaultTriggerId`. `triggerIdChange` supports two-way binding.

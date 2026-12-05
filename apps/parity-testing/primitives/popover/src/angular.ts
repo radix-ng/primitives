@@ -34,6 +34,8 @@ const settings = config();
                     [modal]="settings.modal"
                     [open]="open()"
                     [defaultOpen]="defaultOpen()"
+                    [triggerId]="triggerId()"
+                    [defaultTriggerId]="settings.name === 'trigger-id-ownership' ? 'primary-trigger' : null"
                     (onOpenChange)="change($event)"
                     (onOpenChangeComplete)="trace.complete($event)"
                     rdxPopoverRoot
@@ -47,8 +49,13 @@ const settings = config();
                     >
                         Open details
                     </button>
-                    @if (settings.name === 'switch-trigger') {
-                        <button id="secondary-trigger" [class]="s.trigger" data-testid="secondary" rdxPopoverTrigger>
+                    @if (settings.name === 'switch-trigger' || settings.name === 'trigger-id-ownership') {
+                        <button
+                            id="secondary-trigger"
+                            [class]="s.trigger + (settings.name === 'trigger-id-ownership' ? ' w-32' : '')"
+                            data-testid="secondary"
+                            rdxPopoverTrigger
+                        >
                             Other details
                         </button>
                     }
@@ -97,7 +104,10 @@ class AngularPopover {
     private closes = 0;
     private lateHold?: () => void;
     readonly open = signal<boolean | undefined>(settings.name === 'parent-owned' ? false : undefined);
-    readonly defaultOpen = signal(settings.name === 'parent-owned');
+    readonly defaultOpen = signal(settings.name === 'parent-owned' || settings.name === 'trigger-id-ownership');
+    readonly triggerId = signal<string | undefined>(
+        settings.name === 'trigger-id-ownership' ? 'secondary-trigger' : undefined
+    );
     readonly wide = signal(false);
     readonly moved = signal(false);
     command(event: KeyboardEvent) {
@@ -112,6 +122,7 @@ class AngularPopover {
             if (request && !request.canceled) this.open.set(request.open);
         }
         if (event.key === 'F4' && settings.name === 'late-default') this.defaultOpen.set(true);
+        if (event.key === 'F7' && this.triggerId()) this.triggerId.set('primary-trigger');
         if (event.key === 'F2') {
             event.preventDefault();
             this.wide.update((v) => !v);

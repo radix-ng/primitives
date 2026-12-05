@@ -1366,6 +1366,7 @@ describe('Popover', () => {
             const controlledFixture = TestBed.createComponent(ControlledMultipleTriggersHostComponent);
             controlledFixture.componentInstance.open = true;
             controlledFixture.componentInstance.triggerId = 'controlled-two';
+            controlledFixture.componentInstance.defaultTriggerId = 'controlled-one';
             controlledFixture.detectChanges();
 
             const root = controlledFixture.debugElement

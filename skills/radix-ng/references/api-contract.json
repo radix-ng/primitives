@@ -6445,8 +6445,8 @@
             {
               "name": "triggerId",
               "type": "string | null",
-              "default": "null",
-              "description": "ID of the trigger associated with a controlled popover."
+              "default": "undefined",
+              "description": "ID of the trigger associated with a controlled popover.\nNull or undefined falls back to the internally selected trigger."
             }
           ],
           "outputs": [
@@ -6462,6 +6462,11 @@
               "name": "openChange",
               "type": "boolean",
               "description": "Accepted open requests. Supports `[(open)]`."
+            },
+            {
+              "name": "triggerIdChange",
+              "type": "string | null",
+              "description": "Accepted trigger requests. Supports `[(triggerId)]`."
             }
           ],
           "twoWay": [
@@ -6941,8 +6946,8 @@
             {
               "name": "triggerId",
               "type": "string | null",
-              "default": "null",
-              "description": "ID of the trigger associated with a controlled preview-card."
+              "default": "undefined",
+              "description": "ID of the trigger associated with a controlled preview-card.\nNull or undefined falls back to the internally selected trigger."
             }
           ],
           "outputs": [
@@ -6958,6 +6963,11 @@
               "name": "openChange",
               "type": "boolean",
               "description": "Accepted open requests. Supports `[(open)]`."
+            },
+            {
+              "name": "triggerIdChange",
+              "type": "string | null",
+              "description": "Accepted trigger requests. Supports `[(triggerId)]`."
             }
           ],
           "twoWay": [

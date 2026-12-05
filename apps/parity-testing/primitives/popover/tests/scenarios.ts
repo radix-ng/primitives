@@ -159,6 +159,34 @@ export const scenarios = [
         }
     },
     {
+        name: 'trigger-id-ownership',
+        async run(d: PopoverDriver) {
+            async function anchoredTo(trigger: 'primary' | 'secondary') {
+                const anchor = d.page.getByTestId(trigger);
+                await expect(anchor).toHaveAttribute('aria-expanded', 'true');
+                await expect
+                    .poll(async () => {
+                        const button = await anchor.boundingBox();
+                        const width = await d.page
+                            .getByTestId('positioner')
+                            .evaluate((positioner) =>
+                                Number.parseFloat(getComputedStyle(positioner).getPropertyValue('--anchor-width'))
+                            );
+                        return button ? Math.abs(width - button.width) : Infinity;
+                    })
+                    .toBeLessThanOrEqual(2);
+            }
+            await anchoredTo('secondary');
+            await d.checkpoint('controlled id wins over the default', { expanded: ['secondary'], changes: [] });
+            await d.trigger.press('Enter');
+            await anchoredTo('secondary');
+            await d.checkpoint('ignored trigger request keeps the active anchor', { expanded: ['secondary'] });
+            await d.page.keyboard.press('F7');
+            await anchoredTo('primary');
+            await d.checkpoint('parent moves the active anchor', { expanded: ['primary'] });
+        }
+    },
+    {
         name: 'late-default',
         async run(d: PopoverDriver) {
             await d.page.keyboard.press('F4');

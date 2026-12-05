@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RdxPopperContentWrapper } from '@radix-ng/primitives/popper';
+import { RdxPopper, RdxPopperContentWrapper } from '@radix-ng/primitives/popper';
 import {
     createRdxPreviewCardHandle,
     RdxPreviewCardArrow,
@@ -633,6 +633,54 @@ describe('PreviewCard', () => {
         expect(controlledFixture.componentInstance.changes[0].reason).toBe('trigger-hover');
         expect(controlledFixture.componentInstance.changes[0].trigger).toBe(triggers[1]);
         expect(controlledFixture.componentInstance.changes[0].eventDetails.reason).toBe('trigger-hover');
+    });
+
+    it('keeps the anchor and payload on the supplied trigger when a switch is ignored', () => {
+        @Component({
+            imports: [RdxPreviewCardRoot, RdxPreviewCardTrigger],
+            template: `
+                <div
+                    #root="rdxPreviewCardRoot"
+                    [triggerId]="triggerId()"
+                    (triggerIdChange)="requests.push($event)"
+                    defaultTriggerId="seed"
+                    defaultOpen
+                    rdxPreviewCardRoot
+                >
+                    <a id="seed" href="#" payload="Seed" rdxPreviewCardTrigger>Seed</a>
+                    <a id="owned" [payload]="payload()" href="#" rdxPreviewCardTrigger>Owned</a>
+                </div>
+            `
+        })
+        class OwnedTriggerHost {
+            readonly triggerId = signal('owned');
+            readonly payload = signal('Owned');
+            readonly requests: (string | null)[] = [];
+        }
+
+        const fixture = TestBed.createComponent(OwnedTriggerHost);
+        const host = fixture.componentInstance;
+        fixture.detectChanges();
+        const root = fixture.debugElement.query(By.directive(RdxPreviewCardRoot)).injector.get(RdxPreviewCardRoot);
+        const popper = fixture.debugElement.query(By.directive(RdxPreviewCardRoot)).injector.get(RdxPopper);
+        const seed: HTMLElement = fixture.nativeElement.querySelector('#seed');
+        const owned: HTMLElement = fixture.nativeElement.querySelector('#owned');
+        expect(root.triggerId()).toBe('owned');
+        expect(root.payload()).toBe('Owned');
+        expect(popper.anchorOverride()).toBe(owned);
+
+        root.show(seed, 'Seed', seed.id, 'trigger-hover');
+        host.payload.set('Updated');
+        fixture.detectChanges();
+        expect(host.requests).toEqual(['seed']);
+        expect(root.triggerId()).toBe('owned');
+        expect(root.payload()).toBe('Updated');
+        expect(popper.anchorOverride()).toBe(owned);
+
+        host.triggerId.set('seed');
+        fixture.detectChanges();
+        expect(root.payload()).toBe('Seed');
+        expect(popper.anchorOverride()).toBe(seed);
     });
 
     it('lets onOpenChange cancel an opening request', () => {

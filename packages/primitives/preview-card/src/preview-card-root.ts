@@ -7,7 +7,6 @@ import {
     ElementRef,
     inject,
     input,
-    model,
     output,
     Signal,
     signal,
@@ -24,6 +23,7 @@ import {
     provideFloatingTree,
     RdxCancelableChangeEventDetails,
     RdxFloatingRootContext,
+    usePopupTriggerSelection,
     useRenderLifecycle,
     watch
 } from '@radix-ng/primitives/core';
@@ -55,11 +55,6 @@ export interface RdxPreviewCardOpenChange {
     reason: RdxPreviewCardOpenChangeReason;
     event: Event;
     eventDetails: RdxPreviewCardOpenChangeEventDetails;
-}
-
-interface RdxPreviewCardRegisteredTrigger {
-    element: HTMLElement;
-    payload: () => unknown;
 }
 
 const context = () => contextFor(inject(RdxPreviewCardRoot));
@@ -148,7 +143,6 @@ export class RdxPreviewCardRoot {
 
     private readonly uncontrolledOpen = signal(false);
     private pendingOpenChange: { open: boolean; commit: () => void } | undefined;
-    private hasAppliedDefaultTriggerId = false;
     private openTimer: ReturnType<typeof setTimeout> | undefined;
     private closeTimer: ReturnType<typeof setTimeout> | undefined;
     private hoverDelay = 600;
@@ -180,8 +174,16 @@ export class RdxPreviewCardRoot {
 
     /**
      * ID of the trigger associated with a controlled preview-card.
+     * Null or undefined falls back to the internally selected trigger.
      */
-    readonly triggerId = model<string | null>(null);
+    readonly triggerIdInput = input<string | null>(undefined, { alias: 'triggerId' });
+
+    private readonly triggerSelection = usePopupTriggerSelection(this.triggerIdInput, this.open);
+    /** The effective trigger ID. */
+    readonly triggerId = this.triggerSelection.triggerId;
+
+    /** Accepted trigger requests. Supports `[(triggerId)]`. */
+    readonly triggerIdChange = output<string | null>();
 
     /**
      * ID of the trigger associated with an initially open uncontrolled preview-card.
@@ -194,15 +196,13 @@ export class RdxPreviewCardRoot {
     readonly handle = input<RdxPreviewCardHandle<unknown>>();
 
     readonly contentId = injectId('rdx-preview-card-content-');
-    readonly trigger = signal<HTMLElement | undefined>(undefined);
-    readonly triggers = signal<HTMLElement[]>([]);
-    readonly payload = signal<unknown>(undefined);
+    readonly trigger = this.triggerSelection.trigger;
+    readonly triggers = this.triggerSelection.triggers;
+    readonly payload = this.triggerSelection.payload;
     readonly isPointerDownOnTrigger = signal(false);
     private readonly preventUnmountOnClose = signal(false);
     readonly onOpenChange = output<RdxPreviewCardOpenChange>();
     readonly onOpenChangeComplete = output<boolean>();
-    private readonly registeredTriggers = new Map<string, RdxPreviewCardRegisteredTrigger>();
-    private readonly viewportTriggerChange = new Set<(previous: HTMLElement, next: HTMLElement) => void>();
 
     readonly present = computed(() => this.open() || this.preventUnmountOnClose());
 
@@ -223,7 +223,10 @@ export class RdxPreviewCardRoot {
     });
 
     constructor() {
-        watch([], () => this.uncontrolledOpen.set(this.defaultOpen()));
+        watch([], () => {
+            this.triggerSelection.seed(this.defaultTriggerId());
+            this.uncontrolledOpen.set(this.defaultOpen());
+        });
 
         let lastOpen = this.open();
         watch([this.open, this.openInput], ([open, controlled]) => {
@@ -234,20 +237,6 @@ export class RdxPreviewCardRoot {
             const pending = this.pendingOpenChange;
             this.pendingOpenChange = undefined;
             if (pending?.open === open) pending.commit();
-        });
-
-        effect(() => {
-            const defaultTriggerId = this.defaultTriggerId();
-
-            if (!this.hasAppliedDefaultTriggerId && defaultTriggerId !== null) {
-                this.hasAppliedDefaultTriggerId = true;
-                this.triggerId.set(defaultTriggerId);
-            }
-        });
-
-        effect(() => {
-            const triggerId = this.triggerId();
-            untracked(() => this.syncTriggerId(triggerId));
         });
 
         let previousOpen = this.open();
@@ -298,53 +287,53 @@ export class RdxPreviewCardRoot {
         fromHover = false
     ) {
         this.clearHoverTimers();
-        const triggerChanged = this.trigger() !== trigger;
-        const changedTriggerWhileOpen = this.open() && triggerChanged;
-        const changed = !this.open() || triggerChanged;
+        const previousTrigger = this.trigger();
+        const wasOpen = this.open();
+        const selection = this.triggerSelection.requested(trigger, payload, triggerId);
+        const changed = !wasOpen || previousTrigger !== trigger || (selection && selection.id !== this.triggerId());
 
         if (!changed) {
             this.isHoverActive.set(fromHover);
             this.openChangeReason.set(reason);
-            if (triggerId !== undefined) {
-                this.triggerId.set(triggerId);
-            }
-            this.payload.set(payload);
+            this.triggerSelection.commit(selection);
             return;
         }
 
-        const change = this.createOpenChangeEvent(true, reason, event, trigger, triggerId ?? this.triggerId());
+        const change = this.createOpenChangeEvent(
+            true,
+            reason,
+            event,
+            trigger,
+            selection ? selection.id : this.triggerId()
+        );
         this.onOpenChange.emit(change.payload);
 
         if (change.eventDetails.isCanceled()) {
             return;
         }
 
-        this.acceptOpenRequest(true, () => {
-            this.isHoverActive.set(fromHover);
-            this.openChangeReason.set(reason);
-            this.instant.set(changedTriggerWhileOpen || reason === 'trigger-focus');
+        this.acceptOpenRequest(
+            true,
+            () => {
+                this.isHoverActive.set(fromHover);
+                this.openChangeReason.set(reason);
+                this.triggerSelection.commit(selection);
+                const changedTriggerWhileOpen = wasOpen && previousTrigger !== this.trigger();
+                this.instant.set(changedTriggerWhileOpen || reason === 'trigger-focus');
 
-            if (changedTriggerWhileOpen) {
-                this.scheduleInstantReset();
-            }
-
-            if (trigger) {
-                const previousTrigger = this.trigger();
-                if (previousTrigger && previousTrigger !== trigger) {
-                    this.viewportTriggerChange.forEach((notify) => notify(previousTrigger, trigger));
+                if (changedTriggerWhileOpen) {
+                    this.scheduleInstantReset();
                 }
 
-                this.trigger.set(trigger);
-            }
-
-            if (triggerId !== undefined) {
-                this.triggerId.set(triggerId);
-            }
-
-            this.payload.set(payload);
-            this.preventUnmountOnClose.set(false);
-            this.floatingContext.events.emit('openchange', { open: true, reason, event: change.eventDetails.event });
-        });
+                this.preventUnmountOnClose.set(false);
+                this.floatingContext.events.emit('openchange', {
+                    open: true,
+                    reason,
+                    event: change.eventDetails.event
+                });
+            },
+            selection?.id
+        );
     }
 
     close(reason: RdxPreviewCardOpenChangeReason = 'none', event = new Event('preview-card.open-change')) {
@@ -370,7 +359,8 @@ export class RdxPreviewCardRoot {
         });
     }
 
-    private acceptOpenRequest(open: boolean, commit: () => void): void {
+    private acceptOpenRequest(open: boolean, commit: () => void, requestedTriggerId?: string | null): void {
+        const changesTrigger = requestedTriggerId !== undefined && requestedTriggerId !== this.triggerId();
         const changesOpen = this.open() !== open;
         this.pendingOpenChange = undefined;
         if (this.openInput() === undefined) {
@@ -381,6 +371,7 @@ export class RdxPreviewCardRoot {
         } else {
             commit();
         }
+        if (changesTrigger) this.triggerIdChange.emit(requestedTriggerId);
         if (changesOpen) this.openChange.emit(open);
     }
 
@@ -439,83 +430,24 @@ export class RdxPreviewCardRoot {
     }
 
     registerTrigger(id: string, trigger: HTMLElement, payload: () => unknown) {
-        this.registeredTriggers.set(id, { element: trigger, payload });
-        this.triggers.update((triggers) => (triggers.includes(trigger) ? triggers : [...triggers, trigger]));
+        const unregister = this.triggerSelection.register(id, trigger, payload);
         this.floatingContext.triggers.add(trigger);
-
-        if (this.triggerId() === id) {
-            this.trigger.set(trigger);
-            this.payload.set(payload());
-        } else if (!this.trigger() && this.triggerId() === null) {
-            this.trigger.set(trigger);
-            this.payload.set(payload());
-        }
-
         return () => {
-            if (this.registeredTriggers.get(id)?.element === trigger) {
-                this.registeredTriggers.delete(id);
-            }
-
-            this.triggers.update((triggers) => triggers.filter((candidate) => candidate !== trigger));
+            const wasActive = this.trigger() === trigger;
+            unregister();
             this.floatingContext.triggers.delete(trigger);
-
-            if (this.destroyRef.destroyed) {
-                return;
-            }
-
-            if (this.trigger() === trigger) {
-                const next = this.registeredTriggers.entries().next().value;
-
-                if (this.triggerId() !== null) {
-                    this.triggerId.set(next?.[0] ?? null);
-                }
-
-                this.trigger.set(next?.[1].element);
-                this.payload.set(next?.[1].payload());
-
-                if (!next && !this.destroyRef.destroyed) {
-                    this.close();
-                }
+            if (wasActive && this.triggerIdInput() == null && !this.trigger() && !this.destroyRef.destroyed) {
+                this.close();
             }
         };
     }
 
     registerViewport(onTriggerChange: (previous: HTMLElement, next: HTMLElement) => void) {
-        this.viewportTriggerChange.add(onTriggerChange);
-        return () => this.viewportTriggerChange.delete(onTriggerChange);
+        return this.triggerSelection.registerViewport(onTriggerChange);
     }
 
     registerTransitionElement(element: HTMLElement) {
         return this.transition.registerElement(element);
-    }
-
-    private syncTriggerId(triggerId: string | null) {
-        if (triggerId === null) {
-            this.trigger.set(undefined);
-            this.payload.set(undefined);
-            return;
-        }
-
-        const trigger = this.registeredTriggers.get(triggerId);
-
-        if (!trigger) {
-            this.trigger.set(undefined);
-            this.payload.set(undefined);
-            return;
-        }
-
-        if (trigger.element === this.trigger()) {
-            return;
-        }
-
-        const previousTrigger = this.trigger();
-
-        if (previousTrigger && this.open()) {
-            this.viewportTriggerChange.forEach((notify) => notify(previousTrigger, trigger.element));
-        }
-
-        this.trigger.set(trigger.element);
-        this.payload.set(trigger.payload());
     }
 
     private createOpenChangeEvent(
@@ -581,9 +513,9 @@ function contextFor(root: RdxPreviewCardRoot): RdxPreviewCardRootContext {
         isOpen: root.open,
         present: root.present,
         renderLifecycle: root.renderLifecycle,
-        trigger: root.trigger.asReadonly(),
-        triggers: root.triggers.asReadonly(),
-        payload: root.payload.asReadonly(),
+        trigger: root.trigger,
+        triggers: root.triggers,
+        payload: root.payload,
         isHoverActive: root.isHoverActive.asReadonly(),
         instant: root.instant.asReadonly(),
         instantType: root.instantType,

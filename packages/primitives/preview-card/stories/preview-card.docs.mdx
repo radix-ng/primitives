@@ -119,6 +119,10 @@ Bind `open` to control visibility. Changes requested by the primitive take effec
 `onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
 For uncontrolled state, `defaultOpen` is read once at initialization.
 
+A non-null `[triggerId]` controls the active trigger, anchor and payload. `defaultTriggerId`
+initializes the internal selection once. Pass `null` or `undefined` to use that internal selection.
+Use `[(triggerId)]` to accept trigger requests through `triggerIdChange`.
+
 <ArgTypes of={RdxPreviewCardRoot} />
 
 ### Trigger

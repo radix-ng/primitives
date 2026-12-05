@@ -20,7 +20,7 @@ export const basicCases = [
     'frozen',
     'clipping'
 ] as const;
-export const ownershipCases = ['parent-owned', 'late-default'] as const;
+export const ownershipCases = ['parent-owned', 'late-default', 'trigger-id-ownership'] as const;
 export const cases = [...basicCases, ...ownershipCases, ...lifecycleCases] as const;
 export type CaseName = (typeof cases)[number];
 export interface Change {
