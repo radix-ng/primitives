@@ -32,7 +32,7 @@ For example, `rdxCollapsiblePanel` remains available while its close transition 
 ```html
 <div [open]="open()" rdxCollapsibleRoot>
   <button rdxCollapsibleTrigger>Toggle</button>
-  <div class="CollapsiblePanel" rdxCollapsiblePanel [keepMounted]="true">...</div>
+  <div *rdxCollapsiblePanelPresence="{ keepMounted: true }" class="CollapsiblePanel" rdxCollapsiblePanel>...</div>
 </div>
 ```
 
@@ -181,8 +181,8 @@ Tailwind utilities work well for simple transitions because primitives expose `d
 ```html
 <div
   class="transition-opacity duration-200 data-[closed]:opacity-0 data-[open]:opacity-100"
+  *rdxCollapsiblePanelPresence="{ keepMounted: true }"
   rdxCollapsiblePanel
-  [keepMounted]="true"
 >
   ...
 </div>

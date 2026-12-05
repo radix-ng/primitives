@@ -25,7 +25,8 @@ Get started with importing the directives:
 import {
   RdxCollapsibleRootDirective,
   RdxCollapsibleTriggerDirective,
-  RdxCollapsiblePanelDirective
+  RdxCollapsiblePanelDirective,
+  RdxCollapsiblePanelPresenceDirective
 } from '@radix-ng/primitives/collapsible';
 ```
 
@@ -36,13 +37,16 @@ Assemble the collapsible from its parts.
 ```html
 <div rdxCollapsibleRoot>
   <button rdxCollapsibleTrigger>Trigger</button>
-  <div rdxCollapsiblePanel>Panel</div>
+  <div *rdxCollapsiblePanelPresence rdxCollapsiblePanel>Panel</div>
 </div>
 ```
 
-By default, a closed panel is removed from the DOM. Add `keepMounted` when the element must remain
-mounted after the close transition, or `hiddenUntilFound` when collapsed content should remain
-discoverable by browser find-in-page.
+The structural directive creates the panel on open and destroys its Angular children after the
+exit. Reopening during exit preserves the current view.
+
+To retain state after close, use `*rdxCollapsiblePanelPresence="{ keepMounted: true }"`. Use
+`{ hiddenUntilFound: true }` to retain the panel with `hidden="until-found"` for browser find-in-page.
+Move existing Panel bindings for these two options into the structural directive's options object.
 
 ## Examples
 

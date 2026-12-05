@@ -83,3 +83,9 @@ frame before exit styling, immediate transition-based search reveal and SSR firs
 Two client hydration cases in the shared audit verify server-node reuse, IDs and pre-bootstrap edits
 across reverse islands and retained views; both run in all three desktop engines. Remaining motion/
 author-style and hydration combinations stay explicit in the matrix.
+
+## Follow-up
+
+[Collapsible Panel Presence](../../packages/primitives/collapsible/PARITY.md) applies the same
+structural contract to standalone Collapsible. Both families share the Angular view adapter and
+continue to drive motion through the Collapsible Root.

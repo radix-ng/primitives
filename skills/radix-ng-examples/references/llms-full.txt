@@ -8218,6 +8218,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -8229,6 +8230,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideChevronRight
     ],
     template: `
@@ -8248,6 +8250,7 @@ import {
             </button>
             <div
                 class="h-(--collapsible-panel-height) overflow-hidden text-sm data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-150"
+                *rdxCollapsiblePanelPresence
                 rdxCollapsiblePanel
             >
                 <ul class="flex flex-col gap-2 px-3.5 py-2">
@@ -8281,7 +8284,8 @@ Get started with importing the directives:
 import {
   RdxCollapsibleRootDirective,
   RdxCollapsibleTriggerDirective,
-  RdxCollapsiblePanelDirective
+  RdxCollapsiblePanelDirective,
+  RdxCollapsiblePanelPresenceDirective
 } from '@radix-ng/primitives/collapsible';
 ```
 
@@ -8292,13 +8296,16 @@ Assemble the collapsible from its parts.
 ```html
 <div rdxCollapsibleRoot>
   <button rdxCollapsibleTrigger>Trigger</button>
-  <div rdxCollapsiblePanel>Panel</div>
+  <div *rdxCollapsiblePanelPresence rdxCollapsiblePanel>Panel</div>
 </div>
 ```
 
-By default, a closed panel is removed from the DOM. Add `keepMounted` when the element must remain
-mounted after the close transition, or `hiddenUntilFound` when collapsed content should remain
-discoverable by browser find-in-page.
+The structural directive creates the panel on open and destroys its Angular children after the
+exit. Reopening during exit preserves the current view.
+
+To retain state after close, use `*rdxCollapsiblePanelPresence="{ keepMounted: true }"`. Use
+`{ hiddenUntilFound: true }` to retain the panel with `hidden="until-found"` for browser find-in-page.
+Move existing Panel bindings for these two options into the structural directive's options object.
 
 ## Examples
 
@@ -8311,6 +8318,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -8322,6 +8330,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideChevronRight
     ],
     template: `
@@ -8341,6 +8350,7 @@ import {
             </button>
             <div
                 class="h-(--collapsible-panel-height) overflow-hidden text-sm data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-150"
+                *rdxCollapsiblePanelPresence
                 rdxCollapsiblePanel
             >
                 <ul class="flex flex-col gap-2 px-3.5 py-2">
@@ -8365,6 +8375,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideUnfoldVertical, LucideX } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -8376,6 +8387,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideX,
         LucideUnfoldVertical
     ],
@@ -8403,7 +8415,7 @@ import {
 
             <div
                 class="grid transition-[grid-template-rows] duration-300 ease-out data-[closed]:grid-rows-[0fr] data-[open]:grid-rows-[1fr]"
-                [keepMounted]="true"
+                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="overflow-hidden">
@@ -8430,6 +8442,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { LucideUnfoldVertical, LucideX } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -8441,6 +8454,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideX,
         LucideUnfoldVertical
     ],
@@ -8472,7 +8486,7 @@ import {
             -->
             <div
                 class="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-300 ease-out data-[closed]:h-0 data-[closed]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0"
-                [keepMounted]="true"
+                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
@@ -8497,12 +8511,16 @@ The open state can be controlled from outside the collapsible by binding the `op
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
-import { RdxCollapsiblePanelDirective, RdxCollapsibleRootDirective } from '@radix-ng/primitives/collapsible';
+import {
+    RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
+    RdxCollapsibleRootDirective
+} from '@radix-ng/primitives/collapsible';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'rdx-collapsible-external-triggering',
-    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective],
+    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective, RdxCollapsiblePanelPresenceDirective],
     template: `
         <button
             class="bg-muted text-primary hover:bg-muted/80 focus-visible:ring-ring border-border mb-3 inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium shadow-sm transition-colors outline-none focus-visible:ring-2"
@@ -8523,7 +8541,7 @@ import { RdxCollapsiblePanelDirective, RdxCollapsibleRootDirective } from '@radi
 
             <div
                 class="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-300 ease-out data-[closed]:h-0 data-[closed]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0"
-                [keepMounted]="true"
+                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
@@ -8581,7 +8599,7 @@ Disabled triggers remain focusable and expose `aria-disabled`.
 
 ### Panel
 
-`RdxCollapsiblePanelDirective` — the collapsible content. Unmounts when closed by default; `keepMounted` / `hiddenUntilFound` keep it in the DOM. Apply to a container element (typically a `<div>`).
+`RdxCollapsiblePanelDirective` — the collapsible content. Apply to a container element (typically a `<div>`) with `*rdxCollapsiblePanelPresence`.
 
 **Data attributes**
 
@@ -8598,6 +8616,13 @@ Disabled triggers remain focusable and expose `aria-disabled`.
 | ---------------------------- | ---------------------------------------------------- |
 | `--collapsible-panel-height` | Scroll height during motion; `auto` after motion completes.  |
 | `--collapsible-panel-width`  | Scroll width during motion; `auto` after motion completes.    |
+
+### Panel Presence
+
+`RdxCollapsiblePanelPresenceDirective` — controls the Angular view lifetime of the Panel. Apply it
+with the `*` syntax on the Panel element, or put the Panel inside an explicit
+`<ng-template rdxCollapsiblePanelPresence>`. Retained panels stay hidden after exit while their
+Angular children and native input state stay mounted.
 
 ## Accessibility
 
@@ -44065,7 +44090,7 @@ For example, `rdxCollapsiblePanel` remains available while its close transition 
 ```html
 <div [open]="open()" rdxCollapsibleRoot>
   <button rdxCollapsibleTrigger>Toggle</button>
-  <div class="CollapsiblePanel" rdxCollapsiblePanel [keepMounted]="true">...</div>
+  <div *rdxCollapsiblePanelPresence="{ keepMounted: true }" class="CollapsiblePanel" rdxCollapsiblePanel>...</div>
 </div>
 ```
 
@@ -44214,8 +44239,8 @@ Tailwind utilities work well for simple transitions because primitives expose `d
 ```html
 <div
   class="transition-opacity duration-200 data-[closed]:opacity-0 data-[open]:opacity-100"
+  *rdxCollapsiblePanelPresence="{ keepMounted: true }"
   rdxCollapsiblePanel
-  [keepMounted]="true"
 >
   ...
 </div>

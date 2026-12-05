@@ -9,6 +9,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -20,6 +21,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideChevronRight
     ],
     template: `
@@ -39,6 +41,7 @@ import {
             </button>
             <div
                 class="h-(--collapsible-panel-height) overflow-hidden text-sm data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-150"
+                *rdxCollapsiblePanelPresence
                 rdxCollapsiblePanel
             >
                 <ul class="flex flex-col gap-2 px-3.5 py-2">

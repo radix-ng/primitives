@@ -1,27 +1,20 @@
 import {
     afterRenderEffect,
-    booleanAttribute,
     computed,
     DestroyRef,
     Directive,
     effect,
     ElementRef,
+    HostAttributeToken,
     inject,
     input,
     Renderer2,
     signal,
     untracked
 } from '@angular/core';
-import { BooleanInput } from '@radix-ng/primitives/core';
+import { rdxDevError } from '@radix-ng/primitives/core';
 import { injectCollapsiblePanelOwnerContext } from './collapsible-panel-owner-context';
 import { injectCollapsibleRootContext } from './collapsible-root.directive';
-
-/**
- * Coerces a collapsible boolean input that distinguishes "not set" (`undefined`) from `false`,
- * so the Panel only overrides the shared context value when the consumer passes the input.
- */
-const optionalBoolean = (value: BooleanInput | undefined): boolean | undefined =>
-    value === undefined ? undefined : booleanAttribute(value);
 
 /**
  * A panel with the collapsible contents.
@@ -45,10 +38,6 @@ export class RdxCollapsiblePanelDirective {
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly renderer = inject(Renderer2);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly marker = this.renderer.createComment('rdx-collapsible-panel');
-
-    private parentNode: Node | null = null;
-    private isAttached = true;
     private revealDecision?: ReturnType<typeof setTimeout>;
     private revealFrame?: number;
     private skipNextOpen = false;
@@ -69,47 +58,10 @@ export class RdxCollapsiblePanelDirective {
      */
     readonly id = input<string | undefined>(undefined, { alias: 'id' });
 
-    /**
-     * Whether to keep the element in the DOM while the panel is closed.
-     * When `true`, the closed panel keeps its element and receives the `hidden` attribute once the
-     * close transition finishes.
-     *
-     * @group Props
-     * @defaultValue false
-     */
-    readonly keepMounted = input<boolean | undefined, BooleanInput | undefined>(undefined, {
-        transform: optionalBoolean
-    });
-
-    /**
-     * Allows the browser's built-in page search to find and expand the panel contents.
-     * When `true`, the closed panel uses `hidden="until-found"` instead of plain `hidden`.
-     *
-     * @group Props
-     * @defaultValue false
-     */
-    readonly hiddenUntilFound = input<boolean | undefined, BooleanInput | undefined>(undefined, {
-        transform: optionalBoolean
-    });
-
-    private readonly effectiveKeepMounted = computed(() =>
-        this.owner ? this.owner.keepMounted() : (this.keepMounted() ?? this.rootContext.keepMounted())
-    );
-    protected readonly effectiveHiddenUntilFound = computed(() =>
-        this.owner ? this.owner.hiddenUntilFound() : (this.hiddenUntilFound() ?? this.rootContext.hiddenUntilFound())
-    );
+    protected readonly effectiveHiddenUntilFound = computed(() => this.owner?.hiddenUntilFound() ?? false);
 
     readonly height = signal<number | null>(null);
     readonly width = signal<number | null>(null);
-
-    /** Whether the native Panel host remains attached. Angular child views currently stay alive. */
-    readonly shouldRender = computed(
-        () =>
-            this.effectiveKeepMounted() ||
-            this.effectiveHiddenUntilFound() ||
-            this.rootContext.mounted() ||
-            this.rootContext.open()
-    );
 
     /**
      * The `hidden` attribute value. The panel is shown while open or while its exit transition runs.
@@ -125,25 +77,20 @@ export class RdxCollapsiblePanelDirective {
         return this.effectiveHiddenUntilFound() ? 'until-found' : '';
     });
 
-    private readonly suppressStandaloneInitialOpen = signal(this.rootContext.open());
     protected readonly suppressOpenAnimation = computed(
-        () =>
-            this.rootContext.open() &&
-            (this.owner?.preventInitialOpenAnimation() ?? this.suppressStandaloneInitialOpen())
+        () => this.rootContext.open() && this.owner?.preventInitialOpenAnimation()
     );
     private previousMeasuredOpen: boolean | undefined;
 
     constructor() {
-        let initialized = false;
-        effect(() => {
-            const open = this.rootContext.open();
-            if (!initialized) {
-                initialized = true;
-                this.suppressStandaloneInitialOpen.set(open);
-            } else if (!open) {
-                this.suppressStandaloneInitialOpen.set(false);
-            }
-        });
+        // Composing parts such as Accordion provide their own markup diagnostic.
+        if (!this.owner && inject(new HostAttributeToken('rdxCollapsiblePanel'), { optional: true }) !== null) {
+            rdxDevError(
+                'collapsible/panel-owner',
+                'Apply *rdxCollapsiblePanelPresence to the rdxCollapsiblePanel host so Angular owns its complete view.',
+                'components/collapsible'
+            );
+        }
         const completion = this.rootContext.onOpenChangeComplete.subscribe((open) => {
             if (open !== this.rootContext.open()) return;
             this.height.set(null);
@@ -152,8 +99,6 @@ export class RdxCollapsiblePanelDirective {
         this.destroyRef.onDestroy(() => completion.unsubscribe());
         const unregister = this.rootContext.registerTransitionElement(this.elementRef.nativeElement);
         this.destroyRef.onDestroy(unregister);
-
-        if (!this.owner) this.insertMarker();
 
         const unlistenBeforeMatch = this.renderer.listen(
             this.elementRef.nativeElement,
@@ -206,7 +151,6 @@ export class RdxCollapsiblePanelDirective {
             clearTimeout(this.revealDecision);
             if (this.revealFrame !== undefined) cancelAnimationFrame(this.revealFrame);
             this.restoreRevealStyle?.();
-            this.removeMarker();
         });
 
         effect(() => {
@@ -216,10 +160,6 @@ export class RdxCollapsiblePanelDirective {
         this.destroyRef.onDestroy(() => {
             this.rootContext.setPanelIdState(null);
         });
-
-        if (!this.owner) {
-            effect(() => this.syncRenderedState());
-        }
 
         afterRenderEffect(() => {
             const open = this.rootContext.open();
@@ -274,48 +214,6 @@ export class RdxCollapsiblePanelDirective {
                 }
             });
         });
-    }
-
-    private insertMarker(): void {
-        const host = this.elementRef.nativeElement;
-        const parent = this.renderer.parentNode(host) as Node | null;
-
-        if (!parent) {
-            return;
-        }
-
-        this.parentNode = parent;
-        this.renderer.insertBefore(parent, this.marker, host);
-    }
-
-    private removeMarker(): void {
-        const parent = this.renderer.parentNode(this.marker) as Node | null;
-
-        if (parent) {
-            this.renderer.removeChild(parent, this.marker);
-        }
-    }
-
-    private syncRenderedState(): void {
-        const parent = this.parentNode;
-
-        if (!parent) {
-            return;
-        }
-
-        const host = this.elementRef.nativeElement;
-        const shouldRender = this.shouldRender();
-
-        if (shouldRender && !this.isAttached) {
-            this.renderer.insertBefore(parent, host, this.renderer.nextSibling(this.marker));
-            this.isAttached = true;
-            return;
-        }
-
-        if (!shouldRender && this.isAttached) {
-            this.renderer.removeChild(parent, host);
-            this.isAttached = false;
-        }
     }
 
     private motionType(): 'transition' | 'animation' | 'none' {

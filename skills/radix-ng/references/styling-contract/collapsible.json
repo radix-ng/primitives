@@ -6,7 +6,7 @@
   "description": "A collapsible panel controlled by a button.",
   "doc": "radix-ng-examples/references/components/collapsible.md",
   "storybook": "https://radix-ng.com/docs/?path=/docs/primitives-collapsible--docs",
-  "anatomy": "<div rdxCollapsibleRoot>\n  <button rdxCollapsibleTrigger>Trigger</button>\n  <div rdxCollapsiblePanel>Panel</div>\n</div>",
+  "anatomy": "<div rdxCollapsibleRoot>\n  <button rdxCollapsibleTrigger>Trigger</button>\n  <div *rdxCollapsiblePanelPresence rdxCollapsiblePanel>Panel</div>\n</div>",
   "dataAttributes": [
     {
       "attribute": "data-open",

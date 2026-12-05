@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { LucideUnfoldVertical, LucideX } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -22,6 +23,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideX,
         LucideUnfoldVertical
     ],
@@ -53,7 +55,7 @@ import {
             -->
             <div
                 class="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-300 ease-out data-[closed]:h-0 data-[closed]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0"
-                [keepMounted]="true"
+                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">

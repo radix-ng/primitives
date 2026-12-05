@@ -12,6 +12,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LucideUnfoldVertical, LucideX } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
     RdxCollapsibleRootDirective,
     RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
@@ -23,6 +24,7 @@ import {
         RdxCollapsibleRootDirective,
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
         LucideX,
         LucideUnfoldVertical
     ],
@@ -50,7 +52,7 @@ import {
 
             <div
                 class="grid transition-[grid-template-rows] duration-300 ease-out data-[closed]:grid-rows-[0fr] data-[open]:grid-rows-[1fr]"
-                [keepMounted]="true"
+                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="overflow-hidden">

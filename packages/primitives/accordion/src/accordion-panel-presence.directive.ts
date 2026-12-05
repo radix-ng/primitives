@@ -1,10 +1,10 @@
-import { computed, Directive, effect, inject, input, signal } from '@angular/core';
+import { computed, Directive, inject, input } from '@angular/core';
 import {
     injectCollapsibleRootContext,
     provideCollapsiblePanelOwnerContext,
-    RdxCollapsiblePanelOwnerContext
+    useCollapsiblePanelPresence
 } from '@radix-ng/primitives/collapsible';
-import { providePresenceTargetContext, usePresence } from '@radix-ng/primitives/presence';
+import { providePresenceTargetContext } from '@radix-ng/primitives/presence';
 import { injectAccordionItemContext } from './accordion-item.directive';
 import { injectAccordionRootContext } from './accordion-root.directive';
 
@@ -49,32 +49,12 @@ export class RdxAccordionPanelPresenceDirective {
     private readonly hiddenUntilFound = computed(
         () => this.rdxAccordionPanelPresence()?.hiddenUntilFound ?? this.root.hiddenUntilFound()
     );
-    private readonly preventInitialOpenAnimation = signal(false, {
-        debugName: 'RdxAccordionPanelPresence.preventInitialOpenAnimation'
-    });
-
     /** @ignore Shared only with the native Panel rendered by this template. */
-    readonly context: RdxCollapsiblePanelOwnerContext = {
-        root: this.collapsible,
-        keepMounted: this.keepMounted,
-        hiddenUntilFound: this.hiddenUntilFound,
-        preventInitialOpenAnimation: this.preventInitialOpenAnimation.asReadonly()
-    };
-
-    constructor() {
-        let initialized = false;
-        effect(() => {
-            const open = this.item.open();
-            if (!initialized) {
-                initialized = true;
-                this.preventInitialOpenAnimation.set(open);
-            } else if (!open) {
-                this.preventInitialOpenAnimation.set(false);
-            }
-        });
-        usePresence(
-            { present: this.item.open, renderLifecycle: this.collapsible.renderLifecycle },
-            { keepMounted: () => this.keepMounted() || this.hiddenUntilFound() }
-        );
-    }
+    readonly context = useCollapsiblePanelPresence(
+        this.collapsible,
+        this.item.open,
+        this.item.open,
+        this.keepMounted,
+        this.hiddenUntilFound
+    );
 }

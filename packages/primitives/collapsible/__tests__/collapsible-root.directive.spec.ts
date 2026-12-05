@@ -1,13 +1,19 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RdxCollapsiblePanelPresenceDirective } from '../src/collapsible-panel-presence.directive';
 import { RdxCollapsiblePanelDirective } from '../src/collapsible-panel.directive';
 import { RdxCollapsibleOpenChangeEvent, RdxCollapsibleRootDirective } from '../src/collapsible-root.directive';
 import { RdxCollapsibleTriggerDirective } from '../src/collapsible-trigger.directive';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RdxCollapsibleRootDirective, RdxCollapsibleTriggerDirective, RdxCollapsiblePanelDirective],
+    imports: [
+        RdxCollapsibleRootDirective,
+        RdxCollapsibleTriggerDirective,
+        RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective
+    ],
     template: `
         <div
             [disabled]="disabled()"
@@ -20,9 +26,8 @@ import { RdxCollapsibleTriggerDirective } from '../src/collapsible-trigger.direc
         >
             <button rdxCollapsibleTrigger>Trigger</button>
             <div
-                [hiddenUntilFound]="hiddenUntilFound()"
+                *rdxCollapsiblePanelPresence="{ hiddenUntilFound: hiddenUntilFound(), keepMounted: keepMounted() }"
                 [id]="panelId()"
-                [keepMounted]="keepMounted()"
                 rdxCollapsiblePanel
             >
                 Panel
@@ -59,11 +64,16 @@ class CollapsibleHost {
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RdxCollapsibleRootDirective, RdxCollapsibleTriggerDirective, RdxCollapsiblePanelDirective],
+    imports: [
+        RdxCollapsibleRootDirective,
+        RdxCollapsibleTriggerDirective,
+        RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective
+    ],
     template: `
         <div defaultOpen rdxCollapsibleRoot>
             <button rdxCollapsibleTrigger>Trigger</button>
-            <div rdxCollapsiblePanel>Panel</div>
+            <div *rdxCollapsiblePanelPresence rdxCollapsiblePanel>Panel</div>
         </div>
     `
 })

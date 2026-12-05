@@ -27,17 +27,23 @@ Each primitive is its own secondary entry point — import only what you use:
 import { Component } from '@angular/core';
 import {
   RdxCollapsiblePanelDirective,
+  RdxCollapsiblePanelPresenceDirective,
   RdxCollapsibleRootDirective,
   RdxCollapsibleTriggerDirective
 } from '@radix-ng/primitives/collapsible';
 
 @Component({
   selector: 'app-demo',
-  imports: [RdxCollapsibleRootDirective, RdxCollapsibleTriggerDirective, RdxCollapsiblePanelDirective],
+  imports: [
+    RdxCollapsibleRootDirective,
+    RdxCollapsibleTriggerDirective,
+    RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective
+  ],
   template: `
     <div rdxCollapsibleRoot>
       <button rdxCollapsibleTrigger>Toggle</button>
-      <div rdxCollapsiblePanel>Content</div>
+      <div *rdxCollapsiblePanelPresence rdxCollapsiblePanel>Content</div>
     </div>
   `
 })

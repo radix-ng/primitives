@@ -21,11 +21,12 @@ Source of truth: [entry barrel](index.ts). These are directly exported decorated
 claim that inherited/host-directive APIs or every upstream prop have already been compared. Exported
 composition bases, guards and internal helpers are not thereby promoted to stable public widget parts.
 
-| Angular declaration                                                      | Selector / role           | Direct input/model/output declarations                                                                                        |
-| ------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`RdxCollapsiblePanelDirective`](src/collapsible-panel.directive.ts)     | `[rdxCollapsiblePanel]`   | `id`, `keepMounted`, `hiddenUntilFound`                                                                                       |
-| [`RdxCollapsibleRootDirective`](src/collapsible-root.directive.ts)       | `[rdxCollapsibleRoot]`    | `open`, `openChange` (output), `defaultOpen`, `disabled`, `panelId`, `onOpenChange` (output), `onOpenChangeComplete` (output) |
-| [`RdxCollapsibleTriggerDirective`](src/collapsible-trigger.directive.ts) | `[rdxCollapsibleTrigger]` | No direct signal input/model/output declaration.                                                                              |
+| Angular declaration                                                                   | Selector / role                | Direct input/model/output declarations                                                                                        |
+| ------------------------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`RdxCollapsiblePanelDirective`](src/collapsible-panel.directive.ts)                  | `[rdxCollapsiblePanel]`        | `id`                                                                                                                          |
+| [`RdxCollapsiblePanelPresenceDirective`](src/collapsible-panel-presence.directive.ts) | `*rdxCollapsiblePanelPresence` | Options object with `keepMounted` and `hiddenUntilFound`.                                                                     |
+| [`RdxCollapsibleRootDirective`](src/collapsible-root.directive.ts)                    | `[rdxCollapsibleRoot]`         | `open`, `openChange` (output), `defaultOpen`, `disabled`, `panelId`, `onOpenChange` (output), `onOpenChangeComplete` (output) |
+| [`RdxCollapsibleTriggerDirective`](src/collapsible-trigger.directive.ts)              | `[rdxCollapsibleTrigger]`      | No direct signal input/model/output declaration.                                                                              |
 
 Inherited classes and composed directives may add state/API. Follow those sources when completing
 the comparison; similar part names or selector counts do not prove the same contract.
@@ -55,10 +56,10 @@ boundaries explicitly instead of converting all models to readonly inputs.
 “Source” identifies a local implementation fact. “Compare/verify/audit” is pending work. Priorities
 describe the target work, not a certificate or a reproduced defect count.
 
-| Area            | Current observation / required target comparison                                                                                                                                                                                                                                                                                                                                                                        | Priority |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Panel ownership | The [standalone Panel](src/collapsible-panel.directive.ts) detaches its host through the renderer while its Angular view survives. [Accordion supplies a structural owner](../../../docs/adr/0087-accordion-whole-panel-presence.md). Run standalone child init/destroy counters through initially closed, closed after exit, retained and `hiddenUntilFound` cases. Compare observable DOM and child state separately. | P1       |
-| Panel surface   | Compare explicit Panel IDs, local keepMounted/hiddenUntilFound overrides, search reveal cancellation, size variables, initial motion and SSR/hydration.                                                                                                                                                                                                                                                                 | P2       |
+| Area            | Current observation / required target comparison                                                                                                                                                                                                          | Priority        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Panel ownership | [Structural Presence](src/collapsible-panel-presence.directive.ts) owns the complete Angular view and shares the Root motion lifecycle. Default close destroys the view, reopening interrupts exit, and retained or findable panels preserve child state. | Compared subset |
+| Panel surface   | Compare explicit Panel IDs, local keepMounted/hiddenUntilFound overrides, search reveal cancellation, size variables, initial motion and SSR/hydration.                                                                                                   | P2              |
 
 Also compare the actual emitted per-part attributes/CSS variables with both the pinned declaration
 files and runtime state mapping. Check native hosts, event reasons/details/default prevention,
@@ -67,14 +68,15 @@ are permitted; changed observable behavior needs evidence or an explicitly revie
 
 ## Evidence inventory and next checks
 
-- [Local unit files](__tests__): **4 files discovered**; not a passing-test count.
-- No same-family named browser behavior file was found. Cross-family consumer or shared-mechanism checks may exist; locate them before claiming absence or coverage.
-- No dedicated `suite.json` was found for this entry. Check shared suites for partial consumer evidence; this page claims no new paired comparisons.
+- [Panel unit tests](__tests__/collapsible-panel.directive.spec.ts) verify construction, destruction, stable IDs on remount and retained native input state.
+
 - [SSR consumer page](../../../apps/radix-ssr-testing/src/app/components/collapsible/page.ts) exists. Its presence does not prove initial-state, lifecycle or hydration equivalence; inspect actual assertions.
 
 [Root tests](__tests__/collapsible-root.directive.spec.ts) verify that `open=false` takes priority over `defaultOpen=true`, late defaults
 leave an uncontrolled Root closed, and a controlled request takes effect after a parent update.
-Paired browser comparisons for this family remain pending.
+The [paired browser suite](../../../apps/parity-testing/primitives/collapsible/tests/collapsible.parity.spec.ts)
+covers initially closed views, CSS exit interruption, default remount and retention in hidden or
+findable panels. Search activation and other motion configurations remain separate comparisons.
 
 The Angular `open` input and `openChange` output support `[(open)]`. The Root instance's
 `open()` signal reads effective state.

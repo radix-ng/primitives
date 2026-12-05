@@ -2,15 +2,21 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, vi } from 'vitest';
+import { RdxCollapsiblePanelPresenceDirective } from '../src/collapsible-panel-presence.directive';
 import { RdxCollapsiblePanelDirective } from '../src/collapsible-panel.directive';
 import { RdxCollapsibleRootDirective } from '../src/collapsible-root.directive';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective],
+    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective, RdxCollapsiblePanelPresenceDirective],
     template: `
         <div [open]="open()" rdxCollapsibleRoot>
-            <div [hiddenUntilFound]="hiddenUntilFound()" [keepMounted]="keepMounted()" rdxCollapsiblePanel>Panel</div>
+            <div
+                *rdxCollapsiblePanelPresence="{ hiddenUntilFound: hiddenUntilFound(), keepMounted: keepMounted() }"
+                rdxCollapsiblePanel
+            >
+                Panel
+            </div>
         </div>
     `
 })
@@ -57,7 +63,6 @@ describe('RdxCollapsiblePanel — mount + transition', () => {
         create(false);
 
         expect(renderedPanel()).toBeNull();
-        expect(panel().getAttribute('data-closed')).toBe('');
     });
 
     it('uses hidden="until-found" when hiddenUntilFound is set', () => {
@@ -86,7 +91,7 @@ describe('RdxCollapsiblePanel — mount + transition', () => {
         const realGetComputedStyle = window.getComputedStyle.bind(window);
         vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element, pseudoElt?: string | null) => {
             const styles = realGetComputedStyle(element, pseudoElt ?? undefined);
-            if (element === panel()) {
+            if (element === renderedPanel()) {
                 return {
                     transitionDuration: '0.2s',
                     transitionDelay: '0s',
@@ -124,13 +129,12 @@ describe('RdxCollapsiblePanel — mount + transition', () => {
         await fixture.whenStable();
         fixture.detectChanges();
         expect(renderedPanel()).toBeNull();
-        expect(panel().getAttribute('data-ending-style')).toBeNull();
     });
 
     it('preserves the exit owner while open-only keyframes disappear before ending styles', async () => {
         const realGetComputedStyle = window.getComputedStyle.bind(window);
         vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element, pseudo?: string | null) => {
-            if (element === panel()) {
+            if (element === renderedPanel()) {
                 const animated = host.open() || panel().hasAttribute('data-ending-style');
                 return {
                     animationName: animated ? 'panel-motion' : 'none',

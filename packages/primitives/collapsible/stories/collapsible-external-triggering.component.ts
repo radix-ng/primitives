@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
-import { RdxCollapsiblePanelDirective, RdxCollapsibleRootDirective } from '@radix-ng/primitives/collapsible';
+import {
+    RdxCollapsiblePanelDirective,
+    RdxCollapsiblePanelPresenceDirective,
+    RdxCollapsibleRootDirective
+} from '@radix-ng/primitives/collapsible';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'rdx-collapsible-external-triggering',
-    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective],
+    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective, RdxCollapsiblePanelPresenceDirective],
     template: `
         <button
             class="bg-muted text-primary hover:bg-muted/80 focus-visible:ring-ring border-border mb-3 inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium shadow-sm transition-colors outline-none focus-visible:ring-2"
@@ -26,7 +30,7 @@ import { RdxCollapsiblePanelDirective, RdxCollapsibleRootDirective } from '@radi
 
             <div
                 class="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-300 ease-out data-[closed]:h-0 data-[closed]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0"
-                [keepMounted]="true"
+                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
