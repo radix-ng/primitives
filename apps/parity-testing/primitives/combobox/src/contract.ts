@@ -8,6 +8,7 @@ export const serverResults = [{ label: 'Vegetables', items: ['Carrot'] }];
 export const settings = new URLSearchParams(location.search).get('case');
 export const grouped = settings === 'groups';
 export const owned = settings === 'ownership';
+export const groupedAnchor = settings === 'input-group';
 export const ownedQuery = settings === 'query-ownership';
 export const queryItems = ['owned', 'edited'];
 export const late = settings === 'late-defaults';

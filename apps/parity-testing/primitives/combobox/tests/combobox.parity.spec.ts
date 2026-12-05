@@ -123,6 +123,25 @@ const popupScenarios = (['combobox', 'autocomplete'] as const).map((family) => (
 const scenarios = [
     ...popupScenarios,
     {
+        name: 'input-group',
+        async run(d: Driver) {
+            await d.input.press('ArrowDown');
+            await expect(d.input).toHaveAttribute('aria-expanded', 'true');
+            const anchor = d.page.getByTestId('input-group');
+            const positioner = d.page.getByTestId('positioner');
+            const width = () =>
+                positioner.evaluate((node) =>
+                    Number.parseFloat(getComputedStyle(node).getPropertyValue('--anchor-width'))
+                );
+            await expect.poll(width).toBe(256);
+            await d.step('positioner anchors to the group', '', true, fruits, ['']);
+            await anchor.click({ position: { x: 240, y: 8 } });
+            await d.step('group padding is inside the popup boundary', '', true, fruits, ['']);
+            await d.page.mouse.click(5, 5);
+            await d.step('press outside the group dismisses', '', false, [], ['']);
+        }
+    },
+    {
         name: 'ownership',
         async run(d: Driver) {
             await d.step('explicit null and false win over defaults', '', false, [], ['']);

@@ -11,6 +11,23 @@ const initialScenarios = (Object.keys(cases) as (keyof typeof cases)[]).map((nam
         const value = p.value ?? p.defaultValue ?? '';
         const open = p.open ?? p.defaultOpen ?? false;
         await d.checkpoint('initial state', value, open, []);
+        if (p.groupedAnchor) {
+            await d.page.getByTestId('input').press('ArrowDown');
+            await d.checkpoint('opened from the input', value, true);
+            await expect
+                .poll(() =>
+                    d.page
+                        .getByTestId('positioner')
+                        .evaluate((node) =>
+                            Number.parseFloat(getComputedStyle(node).getPropertyValue('--anchor-width'))
+                        )
+                )
+                .toBe(256);
+            await d.page.getByTestId('input-group').click({ position: { x: 240, y: 8 } });
+            await d.checkpoint('group padding keeps popup open', value, true);
+            await d.page.mouse.click(5, 5);
+            await d.checkpoint('press outside the group dismisses', value, false);
+        }
         if (p.ignoreOpen) {
             await d.page.getByTestId('trigger').click();
             const openRequest = [{ kind: 'open' as const, value: true, canceled: false }];

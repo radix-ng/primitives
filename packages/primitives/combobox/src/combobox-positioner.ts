@@ -51,7 +51,10 @@ export class RdxComboboxPositioner extends RdxPopperContentWrapper {
             setupInternalBackdrop(host, injector, {
                 isOpen: () => this.rootContext.open(),
                 shouldRender: () => this.rootContext.modal(),
-                cutout: () => this.rootContext.inputElement() ?? null
+                cutout: () =>
+                    this.rootContext.inputGroupElement() ??
+                    this.rootContext.inputElement() ??
+                    this.rootContext.triggerElement()
             })
         );
     }

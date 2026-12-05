@@ -5,6 +5,7 @@ import '../../../../radix-storybook/.storybook/main.css';
 import {
     fruit,
     grouped,
+    groupedAnchor,
     groups,
     installProbe,
     itemClass,
@@ -54,10 +55,16 @@ function ReactCombobox() {
                     }}
                     onOpenChange={(next, details) => probe.openings.push({ open: next, reason: details.reason })}
                 >
-                    <Combobox.Input aria-label="Fruit" className="border px-2" />
+                    {groupedAnchor ? (
+                        <Combobox.InputGroup className="w-64" data-testid="input-group">
+                            <Combobox.Input aria-label="Fruit" className="w-28 border px-2" />
+                        </Combobox.InputGroup>
+                    ) : (
+                        <Combobox.Input aria-label="Fruit" className="border px-2" />
+                    )}
                     <Combobox.Trigger aria-label="Toggle options">Toggle</Combobox.Trigger>
                     <Combobox.Portal>
-                        <Combobox.Positioner>
+                        <Combobox.Positioner data-testid="positioner">
                             <Combobox.Popup className={popupClass}>
                                 {grouped ? (
                                     <Combobox.List>

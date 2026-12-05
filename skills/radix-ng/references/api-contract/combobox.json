@@ -7,7 +7,7 @@
       "directive": "RdxComboboxAnchor",
       "selector": "[rdxComboboxAnchor]",
       "exportAs": "rdxComboboxAnchor",
-      "description": "Optional positioning anchor for the popup. Put it on the element the popup should align to — for\nexample a control that wraps chips + input in `multiple` mode. When present it takes precedence\nover the input (the popper resolves the first `RdxPopperAnchor` in DOM order, and this part sits\nabove the input). When absent, the input itself is the anchor, which is ideal when the input fills\nthe control.",
+      "description": "Optional positioning anchor for the popup. This part takes precedence over the default group,\ninput or trigger anchor. A Positioner `[anchor]` input can also supply an explicit reference.",
       "hostDirectives": [
         "RdxPopperAnchor"
       ],
@@ -129,7 +129,10 @@
       "directive": "RdxComboboxInputGroup",
       "selector": "[rdxComboboxInputGroup]",
       "exportAs": "rdxComboboxInputGroup",
-      "description": "Optional wrapper around the input and its adornments (icon, clear, trigger). Mirrors the combobox\nstate via `data-*` so the whole group can be styled together (focus ring, disabled, etc.).",
+      "description": "Optional wrapper around the input and its adornments (icon, clear, trigger). Mirrors the combobox\nstate via `data-*`. An external InputGroup is the default popup anchor and its whole surface\ncounts as inside for dismissal.",
+      "hostDirectives": [
+        "RdxFloatingInsideElement"
+      ],
       "inputs": [],
       "outputs": []
     },
@@ -139,7 +142,6 @@
       "exportAs": "rdxComboboxInput",
       "description": "The combobox text input. Holds DOM focus at all times; the highlighted option is referenced via\n`aria-activedescendant`. Integrates with Field for labeling, description, and validation state.",
       "hostDirectives": [
-        "RdxPopperAnchor",
         "RdxFloatingInsideElement"
       ],
       "inputs": [

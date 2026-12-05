@@ -4,6 +4,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import {
     RdxAutocompleteClear,
     RdxAutocompleteInput,
+    RdxAutocompleteInputGroup,
     RdxAutocompleteItem,
     RdxAutocompleteList,
     RdxAutocompletePopup,
@@ -23,6 +24,7 @@ import { AngularValueState } from './value.angular';
     selector: 'parity-autocomplete-parts',
     imports: [
         RdxAutocompleteInput,
+        RdxAutocompleteInputGroup,
         RdxAutocompleteClear,
         RdxAutocompleteTrigger,
         RdxAutocompletePortal,
@@ -32,14 +34,20 @@ import { AngularValueState } from './value.angular';
         RdxAutocompleteItem
     ],
     template: `
-        <div [class]="s.control">
-            <input [class]="s.input" data-testid="input" aria-label="Query" rdxAutocompleteInput />
-            @if (showTrigger) {
-                <button data-testid="trigger" rdxAutocompleteTrigger>Toggle</button>
-            }
-            <button type="button" data-testid="clear" rdxAutocompleteClear>Clear</button>
-        </div>
-        <div *rdxAutocompletePortal rdxAutocompletePositioner>
+        @if (groupedAnchor) {
+            <div class="w-64" data-testid="input-group" rdxAutocompleteInputGroup>
+                <input [class]="s.input + ' w-28'" data-testid="input" aria-label="Query" rdxAutocompleteInput />
+            </div>
+        } @else {
+            <div [class]="s.control">
+                <input [class]="s.input" data-testid="input" aria-label="Query" rdxAutocompleteInput />
+                @if (showTrigger) {
+                    <button data-testid="trigger" rdxAutocompleteTrigger>Toggle</button>
+                }
+                <button type="button" data-testid="clear" rdxAutocompleteClear>Clear</button>
+            </div>
+        }
+        <div *rdxAutocompletePortal data-testid="positioner" rdxAutocompletePositioner>
             <div [class]="s.popup" data-testid="popup" rdxAutocompletePopup>
                 <div aria-label="Suggestions" rdxAutocompleteList>
                     <div [class]="s.item" value="Alpha" rdxAutocompleteItem>Alpha</div>
@@ -52,6 +60,7 @@ import { AngularValueState } from './value.angular';
 class Parts {
     readonly s = classes;
     readonly showTrigger = config().settings.ignoreOpen;
+    readonly groupedAnchor = config().settings.groupedAnchor;
 }
 
 @Component({

@@ -7,7 +7,7 @@
       "directive": "RdxAutocompleteAnchor",
       "selector": "[rdxAutocompleteAnchor]",
       "exportAs": "rdxAutocompleteAnchor",
-      "description": "Optional positioning anchor for the popup. Put it on the element the popup should align to — for\nexample a wrapper that holds the input plus an icon/clear button. When present it takes precedence\nover the input. Reuses the combobox anchor behavior.",
+      "description": "Optional positioning anchor for the popup. This part takes precedence over the default group,\ninput or trigger anchor. A Positioner `[anchor]` input can also supply an explicit reference.",
       "hostDirectives": [
         "RdxComboboxAnchor"
       ],
@@ -101,7 +101,10 @@
       "directive": "RdxAutocompleteInputGroup",
       "selector": "[rdxAutocompleteInputGroup]",
       "exportAs": "rdxAutocompleteInputGroup",
-      "description": "Optional wrapper around the input and its adornments (icon, clear, trigger). Mirrors the input's\nstate via `data-*` so the whole group can be styled together (focus ring, disabled, etc.).",
+      "description": "Optional wrapper around the input and its adornments. Shares the group anchor, dismissal boundary\nand state attributes with Combobox InputGroup.",
+      "hostDirectives": [
+        "RdxComboboxInputGroup"
+      ],
       "inputs": [],
       "outputs": []
     },
@@ -111,7 +114,6 @@
       "exportAs": "rdxAutocompleteInput",
       "description": "The autocomplete text input. Holds DOM focus at all times; the highlighted option is referenced via\n`aria-activedescendant`. In `both` / `inline` modes it shows the active item's inline completion\nwith native caret behavior. Integrates with Field for labeling and validation state.",
       "hostDirectives": [
-        "RdxPopperAnchor",
         "RdxFloatingInsideElement"
       ],
       "inputs": [

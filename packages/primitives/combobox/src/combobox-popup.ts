@@ -44,7 +44,7 @@ import { injectComboboxRootContext } from './combobox-root';
                 previousFocusableElement: reference,
                 getInsideElements: () => {
                     const input = root.inputElement();
-                    return [input, root.triggerElement(), ...(input?.labels ?? [])];
+                    return [root.inputGroupElement(), input, root.triggerElement(), ...(input?.labels ?? [])];
                 },
                 closeOnFocusOut: inputInside,
                 openInteractionType: root.openInteractionType,

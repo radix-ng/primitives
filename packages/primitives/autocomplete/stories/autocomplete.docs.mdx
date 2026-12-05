@@ -355,6 +355,12 @@ exit finishes and its children are available again on the next open.
 
 <ArgTypes of={RdxAutocompletePortal} />
 
+### RdxAutocompleteInputGroup
+
+Wrap an external input and its controls in `rdxAutocompleteInputGroup`. The popup anchors to the whole
+group, and pressing the group's padding leaves the popup open. For an input inside the popup,
+the trigger is the default anchor. An explicit Positioner `[anchor]` takes precedence.
+
 ### RdxAutocompletePositioner
 
 Positions the popup against the input anchor via the popper engine.

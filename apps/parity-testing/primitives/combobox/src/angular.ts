@@ -4,6 +4,7 @@ import {
     RdxComboboxGroup,
     RdxComboboxGroupLabel,
     RdxComboboxInput,
+    RdxComboboxInputGroup,
     RdxComboboxItem,
     RdxComboboxList,
     RdxComboboxPopup,
@@ -20,6 +21,7 @@ import '../../../../radix-storybook/.storybook/main.css';
 import {
     fruit,
     grouped,
+    groupedAnchor,
     groups,
     installProbe,
     itemClass,
@@ -40,6 +42,7 @@ import { AngularPickerLifecycle } from './popup-lifecycle.angular';
         RdxComboboxGroup,
         RdxComboboxGroupLabel,
         RdxComboboxInput,
+        RdxComboboxInputGroup,
         RdxComboboxItem,
         RdxComboboxList,
         RdxComboboxPopup,
@@ -48,10 +51,16 @@ import { AngularPickerLifecycle } from './popup-lifecycle.angular';
         RdxComboboxTrigger
     ],
     template: `
-        <input class="border px-2" aria-label="Fruit" rdxComboboxInput />
+        @if (groupedAnchor) {
+            <div class="w-64" data-testid="input-group" rdxComboboxInputGroup>
+                <input class="w-28 border px-2" aria-label="Fruit" rdxComboboxInput />
+            </div>
+        } @else {
+            <input class="border px-2" aria-label="Fruit" rdxComboboxInput />
+        }
         <button aria-label="Toggle options" rdxComboboxTrigger>Toggle</button>
         <ng-template rdxComboboxPortal>
-            <div rdxComboboxPositioner>
+            <div data-testid="positioner" rdxComboboxPositioner>
                 <div [class]="popupClass" rdxComboboxPopup>
                     <div rdxComboboxList>
                         @if (grouped) {
@@ -77,6 +86,7 @@ import { AngularPickerLifecycle } from './popup-lifecycle.angular';
 class AngularComboboxParts {
     readonly root = input.required<RdxComboboxRoot>();
     protected readonly grouped = grouped;
+    protected readonly groupedAnchor = groupedAnchor;
     protected readonly popupClass = popupClass;
     protected readonly itemClass = itemClass;
 

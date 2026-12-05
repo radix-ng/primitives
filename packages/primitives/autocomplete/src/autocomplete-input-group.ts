@@ -1,25 +1,15 @@
-import { Directive, inject } from '@angular/core';
-import { RdxAutocompleteRoot } from './autocomplete-root';
-
-const attr = (value: boolean) => (value ? '' : undefined);
+import { Directive } from '@angular/core';
+import { RdxComboboxInputGroup } from '@radix-ng/primitives/combobox';
 
 /**
- * Optional wrapper around the input and its adornments (icon, clear, trigger). Mirrors the input's
- * state via `data-*` so the whole group can be styled together (focus ring, disabled, etc.).
+ * Optional wrapper around the input and its adornments. Shares the group anchor, dismissal boundary
+ * and state attributes with Combobox InputGroup.
  *
  * @group Components
  */
 @Directive({
     selector: '[rdxAutocompleteInputGroup]',
     exportAs: 'rdxAutocompleteInputGroup',
-    host: {
-        '[attr.data-popup-open]': 'dataAttr(root.open())',
-        '[attr.data-disabled]': 'dataAttr(root.disabledState())',
-        '[attr.data-required]': 'dataAttr(root.requiredState())',
-        '[attr.data-filled]': 'dataAttr(!!root.value())'
-    }
+    hostDirectives: [RdxComboboxInputGroup]
 })
-export class RdxAutocompleteInputGroup {
-    protected readonly root = inject(RdxAutocompleteRoot);
-    protected readonly dataAttr = attr;
-}
+export class RdxAutocompleteInputGroup {}

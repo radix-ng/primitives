@@ -192,6 +192,8 @@ const context = () => {
         clearHighlight: (reason?: ComboboxHighlightReason) => engine.clearHighlightState(reason),
         highlightItemOnHover: root.highlightItemOnHover,
         keepHighlight: root.keepHighlight,
+        inputGroupElement: engine.inputGroupElement,
+        registerInputGroup: engine.registerInputGroup,
         inputElement: engine.inputElement,
         setInputElement: (el: HTMLInputElement | null) => engine.setInputElement(el),
         inputLayout: engine.inputLayout,
@@ -653,9 +655,8 @@ export class RdxComboboxRoot
             this.floatingContext.setReferenceElement(
                 this.engine.inputLayout() === 'inside' ? this.engine.triggerElement : input
             );
-            // A wrapped input still registers by DI, but Angular content queries cannot see across its view.
             this.popper.anchorOverride.set(
-                this.popper.anchor() || this.engine.inputLayout() === 'inside' ? undefined : (input ?? undefined)
+                this.popper.anchor() ? undefined : (this.engine.defaultAnchor() ?? undefined)
             );
         });
 

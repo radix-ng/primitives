@@ -11,7 +11,6 @@ import {
 import { BooleanInput, dispatchClickWithModifiers, injectId, rdxPlatform } from '@radix-ng/primitives/core';
 import { RdxFloatingInsideElement } from '@radix-ng/primitives/dismissable-layer';
 import { injectFieldRootContext } from '@radix-ng/primitives/field';
-import { RdxPopperAnchor } from '@radix-ng/primitives/popper';
 import { RdxAutocompletePositioner } from './autocomplete-positioner';
 import { RdxAutocompleteRoot } from './autocomplete-root';
 
@@ -27,7 +26,7 @@ const attr = (value: boolean) => (value ? '' : undefined);
 @Directive({
     selector: 'input[rdxAutocompleteInput]',
     exportAs: 'rdxAutocompleteInput',
-    hostDirectives: [RdxPopperAnchor, RdxFloatingInsideElement],
+    hostDirectives: [RdxFloatingInsideElement],
     host: {
         role: 'combobox',
         autocomplete: 'off',

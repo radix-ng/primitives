@@ -57,13 +57,25 @@ function ReactAutocomplete() {
                             if (Object.hasOwn(p, 'open') && !p.ignoreOpen) setOpen(next);
                         }}
                     >
-                        <div className={s.control}>
-                            <Autocomplete.Input className={s.input} data-testid="input" aria-label="Query" />
-                            {p.ignoreOpen && <Autocomplete.Trigger data-testid="trigger">Toggle</Autocomplete.Trigger>}
-                            <Autocomplete.Clear data-testid="clear">Clear</Autocomplete.Clear>
-                        </div>
+                        {p.groupedAnchor ? (
+                            <Autocomplete.InputGroup className="w-64" data-testid="input-group">
+                                <Autocomplete.Input
+                                    className={s.input + ' w-28'}
+                                    data-testid="input"
+                                    aria-label="Query"
+                                />
+                            </Autocomplete.InputGroup>
+                        ) : (
+                            <div className={s.control}>
+                                <Autocomplete.Input className={s.input} data-testid="input" aria-label="Query" />
+                                {p.ignoreOpen && (
+                                    <Autocomplete.Trigger data-testid="trigger">Toggle</Autocomplete.Trigger>
+                                )}
+                                <Autocomplete.Clear data-testid="clear">Clear</Autocomplete.Clear>
+                            </div>
+                        )}
                         <Autocomplete.Portal>
-                            <Autocomplete.Positioner>
+                            <Autocomplete.Positioner data-testid="positioner">
                                 <Autocomplete.Popup className={s.popup} data-testid="popup">
                                     <Autocomplete.List aria-label="Suggestions">
                                         <Autocomplete.Item className={s.item} value="Alpha">

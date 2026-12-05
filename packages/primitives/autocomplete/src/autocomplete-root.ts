@@ -164,6 +164,8 @@ const context = (): RdxComboboxRootContext => {
         clearHighlight: (reason?: ComboboxHighlightReason) => engine.clearHighlightState(reason),
         highlightItemOnHover: root.highlightItemOnHover,
         keepHighlight: root.keepHighlight,
+        inputGroupElement: engine.inputGroupElement,
+        registerInputGroup: engine.registerInputGroup,
         inputElement: engine.inputElement,
         setInputElement: (el: HTMLInputElement | null) => engine.setInputElement(el),
         inputLayout: engine.inputLayout,
@@ -243,6 +245,7 @@ export class RdxAutocompleteRoot
     implements ControlValueAccessor, OnChanges, RdxFormValueControl<string>
 {
     private readonly injector = inject(Injector);
+    private readonly popper = inject(RdxPopper);
     private hasExplicitValueInput = false;
     private hasCvaValue = false;
 
@@ -540,6 +543,12 @@ export class RdxAutocompleteRoot
         effect(() =>
             this.floatingContext.setReferenceElement(
                 this.engine.inputLayout() === 'inside' ? this.engine.triggerElement : this.engine.inputElement()
+            )
+        );
+
+        effect(() =>
+            this.popper.anchorOverride.set(
+                this.popper.anchor() ? undefined : (this.engine.defaultAnchor() ?? undefined)
             )
         );
 

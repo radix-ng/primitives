@@ -5,8 +5,7 @@
 > Generated from `@radix-ng/primitives@1.4.2` — if the installed version differs, verify the API against the installed package.
 
 A select-like pattern where the trigger shows the current value and the search input lives inside the
-popup. Put `rdxComboboxAnchor` on the trigger so the popup anchors to it; the input takes focus when
-the popup opens.
+popup. The popup anchors to the trigger, and the input takes focus when it opens.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';

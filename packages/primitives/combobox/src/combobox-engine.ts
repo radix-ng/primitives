@@ -139,6 +139,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     const labelRegistry = createLabelRegistry();
     let unregisterLegacyLabel: (() => void) | undefined;
     const inputElement = signal<HTMLInputElement | null>(null);
+    const inputGroupElement = signal<HTMLElement | null>(null);
     // Where the text input lives relative to the popup (Base UI's `inputInsidePopup`), reported by the
     // input on mount from its positioner ancestor. Drives the Trigger's role:
     //   - `outside` → the input is the tab stop; the Trigger is a `tabindex="-1"` toggle.
@@ -494,6 +495,16 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         },
         labelControlElement: () =>
             inputLayout() === 'outside' ? inputElement() : (triggerElement() ?? inputElement()),
+        defaultAnchor: computed(() =>
+            inputLayout() === 'inside' ? triggerElement() : (inputGroupElement() ?? inputElement() ?? triggerElement())
+        ),
+        inputGroupElement: inputGroupElement.asReadonly(),
+        registerInputGroup(element: HTMLElement): () => void {
+            inputGroupElement.set(element);
+            return () => {
+                if (inputGroupElement() === element) inputGroupElement.set(null);
+            };
+        },
         inputElement: inputElement.asReadonly(),
         setInputElement(el: HTMLInputElement | null): void {
             inputElement.set(el);

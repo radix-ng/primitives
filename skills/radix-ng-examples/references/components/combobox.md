@@ -84,12 +84,11 @@ place (non-matching items are hidden, not destroyed).
 </div>
 ```
 
-By default the **input is the popup anchor**, which is ideal when the input fills the control. When
-the control wraps more than the input — e.g. chips in `multiple` mode — put `rdxComboboxAnchor` on
-the wrapping element so the popup aligns to the whole control instead of the inline input:
+An external `rdxComboboxInputGroup` anchors the popup to the full control. With a standalone input,
+the input supplies the anchor. Wrap chips and the input in the group to align the popup to both:
 
 ```html
-<div rdxComboboxAnchor>
+<div rdxComboboxInputGroup>
   <div rdxComboboxChips>
     <span value="apple" rdxComboboxChip>
       Apple

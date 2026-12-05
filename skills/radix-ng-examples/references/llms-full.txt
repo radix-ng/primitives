@@ -5159,6 +5159,12 @@ Mount the popup at `document.body` or pass a custom `[container]`. Use `[keepMou
 on the portal template to retain its children after closing. The positioner is hidden after the
 exit finishes and its children are available again on the next open.
 
+### RdxAutocompleteInputGroup
+
+Wrap an external input and its controls in `rdxAutocompleteInputGroup`. The popup anchors to the whole
+group, and pressing the group's padding leaves the popup open. For an input inside the popup,
+the trigger is the default anchor. An explicit Positioner `[anchor]` takes precedence.
+
 ### RdxAutocompletePositioner
 
 Positions the popup against the input anchor via the popper engine.
@@ -8816,12 +8822,11 @@ place (non-matching items are hidden, not destroyed).
 </div>
 ```
 
-By default the **input is the popup anchor**, which is ideal when the input fills the control. When
-the control wraps more than the input — e.g. chips in `multiple` mode — put `rdxComboboxAnchor` on
-the wrapping element so the popup aligns to the whole control instead of the inline input:
+An external `rdxComboboxInputGroup` anchors the popup to the full control. With a standalone input,
+the input supplies the anchor. Wrap chips and the input in the group to align the popup to both:
 
 ```html
-<div rdxComboboxAnchor>
+<div rdxComboboxInputGroup>
   <div rdxComboboxChips>
     <span value="apple" rdxComboboxChip>
       Apple
@@ -10346,8 +10351,7 @@ export class ComboboxCreatable {
 ### Input inside the popup
 
 A select-like pattern where the trigger shows the current value and the search input lives inside the
-popup. Put `rdxComboboxAnchor` on the trigger so the popup anchors to it; the input takes focus when
-the popup opens.
+popup. The popup anchors to the trigger, and the input takes focus when it opens.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -11558,6 +11562,12 @@ excluding the indicator), and `disabled`.
 | `data-highlighted` | The item is highlighted (keyboard / hover).          |
 | `data-disabled`    | The item is disabled.                                |
 | `data-hidden`      | The item is filtered out (a deliberate Radix extra). |
+
+### RdxComboboxInputGroup
+
+Wrap an external input and its controls in `rdxComboboxInputGroup`. The popup anchors to the whole
+group, and pressing the group's padding leaves the popup open. For an input inside the popup,
+the trigger is the default anchor. An explicit Positioner `[anchor]` takes precedence.
 
 ### RdxComboboxPositioner
 
