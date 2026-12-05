@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, QueryList, signal, ViewChild, ViewChildren } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RdxPopperContentWrapper } from '@radix-ng/primitives/popper';
@@ -55,7 +55,10 @@ class TestHostComponent {
     template: `
         <ng-container
             #root="rdxPreviewCardRoot"
-            [defaultOpen]="true"
+            [open]="open()"
+            [defaultOpen]="defaultOpen()"
+            (openChange)="requests.push($event)"
+            (onOpenChangeComplete)="completions.push($event)"
             defaultTriggerId="default-trigger"
             rdxPreviewCardRoot
         >
@@ -68,6 +71,11 @@ class TestHostComponent {
     `
 })
 class DefaultOpenHostComponent {
+    readonly open = signal<boolean | undefined>(undefined);
+    readonly defaultOpen = signal(true);
+    readonly requests: boolean[] = [];
+    readonly completions: boolean[] = [];
+
     @ViewChild(RdxPreviewCardRoot)
     root!: RdxPreviewCardRoot;
 }
@@ -370,6 +378,45 @@ describe('PreviewCard', () => {
         expect(defaultTrigger.hasAttribute('data-popup-open')).toBe(true);
         expect(defaultTrigger.hasAttribute('aria-expanded')).toBe(false);
         expect(defaultTrigger.hasAttribute('aria-haspopup')).toBe(false);
+    });
+
+    it('keeps a controlled Preview Card closed until its parent accepts the request', () => {
+        const fixture = TestBed.createComponent(DefaultOpenHostComponent);
+        const host = fixture.componentInstance;
+        host.open.set(false);
+        fixture.detectChanges();
+
+        const trigger: HTMLAnchorElement = fixture.nativeElement.querySelector('[rdxPreviewCardTrigger]');
+        expect(host.root.open()).toBe(false);
+        expect(trigger.hasAttribute('data-popup-open')).toBe(false);
+        expect(host.requests).toEqual([]);
+
+        host.root.show(trigger, 'requested', trigger.id, 'trigger-focus');
+        fixture.detectChanges();
+        expect(host.requests).toEqual([true]);
+        expect(host.root.open()).toBe(false);
+        expect(host.root.payload()).toBeUndefined();
+        expect(host.completions).toEqual([]);
+
+        host.open.set(true);
+        fixture.detectChanges();
+        expect(trigger.hasAttribute('data-popup-open')).toBe(true);
+        expect(host.root.payload()).toBe('requested');
+        expect(host.root.openChangeReason()).toBe('trigger-focus');
+        expect(host.requests).toEqual([true]);
+    });
+
+    it('takes only the initial defaultOpen for an uncontrolled Preview Card', () => {
+        const fixture = TestBed.createComponent(DefaultOpenHostComponent);
+        const host = fixture.componentInstance;
+        host.defaultOpen.set(false);
+        fixture.detectChanges();
+
+        host.defaultOpen.set(true);
+        fixture.detectChanges();
+        expect(host.root.open()).toBe(false);
+        expect(host.requests).toEqual([]);
+        expect(host.completions).toEqual([]);
     });
 
     it('switches active anchors between triggers inside one root', () => {

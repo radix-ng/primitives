@@ -115,5 +115,60 @@ export const scenarios = [
             await d.checkpoint('closed', { open: false, mounted: false });
         }
     })),
+    {
+        name: 'parent-owned',
+        async run(d: PopoverDriver) {
+            const closed = { open: false, mounted: false, completions: [] };
+            const request = { open: true, reason: 'trigger-press', canceled: false, trigger: 'primary' };
+            await d.checkpoint('controlled false wins over default true', { ...closed, changes: [] });
+            await d.trigger.press('Enter');
+            await d.checkpoint('request leaves a closed popup and focus on its trigger', {
+                ...closed,
+                changes: [request],
+                focus: 'primary'
+            });
+            await d.trigger.press('Enter');
+            await d.checkpoint('repeated request still waits for the parent', {
+                ...closed,
+                changes: [request, request],
+                focus: 'primary'
+            });
+
+            await d.page.keyboard.press('F3');
+            await expect(d.popup).toBeVisible();
+            await expect.poll(() => d.page.evaluate(() => window.popoverParity.completions)).toEqual([true]);
+            await d.checkpoint('delayed parent update opens the popup', {
+                open: true,
+                mounted: true,
+                completions: [true]
+            });
+
+            await d.page.keyboard.press('Escape');
+            await d.checkpoint('refused close keeps the popup present', {
+                open: true,
+                mounted: true,
+                completions: [true]
+            });
+            await d.page.keyboard.press('F3');
+            await d.closed();
+            await d.checkpoint('delayed close commits once', {
+                open: false,
+                mounted: false,
+                completions: [true, false]
+            });
+        }
+    },
+    {
+        name: 'late-default',
+        async run(d: PopoverDriver) {
+            await d.page.keyboard.press('F4');
+            await d.checkpoint('changing the uncontrolled default keeps the popup closed', {
+                open: false,
+                mounted: false,
+                changes: [],
+                completions: []
+            });
+        }
+    },
     ...lifecycleScenarios
 ] satisfies { name: CaseName; run(d: PopoverDriver): Promise<void> }[];

@@ -9,7 +9,15 @@ import { RdxCollapsibleTriggerDirective } from '../src/collapsible-trigger.direc
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RdxCollapsibleRootDirective, RdxCollapsibleTriggerDirective, RdxCollapsiblePanelDirective],
     template: `
-        <div [disabled]="disabled()" [open]="open()" (onOpenChange)="handleOpenChange($event)" rdxCollapsibleRoot>
+        <div
+            [disabled]="disabled()"
+            [open]="open()"
+            [defaultOpen]="defaultOpen()"
+            (onOpenChange)="handleOpenChange($event)"
+            (openChange)="requests.push($event)"
+            (onOpenChangeComplete)="completions.push($event)"
+            rdxCollapsibleRoot
+        >
             <button rdxCollapsibleTrigger>Trigger</button>
             <div
                 [hiddenUntilFound]="hiddenUntilFound()"
@@ -23,13 +31,17 @@ import { RdxCollapsibleTriggerDirective } from '../src/collapsible-trigger.direc
     `
 })
 class CollapsibleHost {
-    readonly open = signal(false);
+    readonly open = signal<boolean | undefined>(false);
+    readonly defaultOpen = signal(false);
+    readonly requests: boolean[] = [];
+    readonly completions: boolean[] = [];
     readonly disabled = signal(false);
     readonly keepMounted = signal<boolean | undefined>(undefined);
     readonly hiddenUntilFound = signal<boolean | undefined>(undefined);
     readonly panelId = signal<string | undefined>(undefined);
     readonly changes: RdxCollapsibleOpenChangeEvent[] = [];
 
+    acceptChanges = true;
     cancelNextChange = false;
 
     handleOpenChange(change: RdxCollapsibleOpenChangeEvent): void {
@@ -41,7 +53,7 @@ class CollapsibleHost {
             return;
         }
 
-        this.open.set(change.open);
+        if (this.acceptChanges) this.open.set(change.open);
     }
 }
 
@@ -65,9 +77,10 @@ describe('RdxCollapsibleRootDirective', () => {
         fixture.debugElement.query(By.css('[rdxCollapsibleTrigger]')).nativeElement as HTMLButtonElement;
     const panel = () => fixture.nativeElement.querySelector('[rdxCollapsiblePanel]') as HTMLElement | null;
 
-    function setup() {
+    function setup(configure?: (host: CollapsibleHost) => void) {
         fixture = TestBed.createComponent(CollapsibleHost);
         host = fixture.componentInstance;
+        configure?.(host);
         fixture.detectChanges();
     }
 
@@ -95,6 +108,46 @@ describe('RdxCollapsibleRootDirective', () => {
         expect(renderedPanel).not.toBeNull();
         expect(trigger().getAttribute('aria-expanded')).toBe('true');
         expect(trigger().getAttribute('aria-controls')).toBe(renderedPanel?.id);
+    });
+
+    it('keeps a controlled panel closed despite the default and until its parent accepts a request', () => {
+        setup((host) => {
+            host.defaultOpen.set(true);
+            host.acceptChanges = false;
+        });
+        expect(panel()).toBeNull();
+        expect(host.requests).toEqual([]);
+
+        trigger().click();
+        fixture.detectChanges();
+        expect(host.requests).toEqual([true]);
+        expect(host.changes.at(-1)?.eventDetails.reason).toBe('trigger-press');
+        expect(trigger().getAttribute('aria-expanded')).toBe('false');
+        expect(panel()).toBeNull();
+        expect(host.completions).toEqual([]);
+
+        host.open.set(true);
+        fixture.detectChanges();
+        expect(trigger().getAttribute('aria-expanded')).toBe('true');
+        expect(panel()).not.toBeNull();
+
+        trigger().click();
+        fixture.detectChanges();
+        expect(host.requests).toEqual([true, false]);
+        expect(trigger().getAttribute('aria-expanded')).toBe('true');
+        expect(panel()).not.toBeNull();
+    });
+
+    it('ignores a late defaultOpen on a closed uncontrolled panel', () => {
+        setup((host) => host.open.set(undefined));
+
+        host.defaultOpen.set(true);
+        fixture.detectChanges();
+
+        expect(trigger().getAttribute('aria-expanded')).toBe('false');
+        expect(panel()).toBeNull();
+        expect(host.requests).toEqual([]);
+        expect(host.completions).toEqual([]);
     });
 
     it('does not commit a canceled trigger change', () => {

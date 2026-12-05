@@ -49,9 +49,9 @@
         },
         {
           "name": "open",
-          "type": "boolean",
-          "default": "false",
-          "description": "The controlled open state of the collapsible.\n`true` - expanded, `false` - collapsed."
+          "type": "boolean | undefined",
+          "default": "undefined",
+          "description": "The controlled open state of the collapsible. Leave undefined to use the Root's own state."
         },
         {
           "name": "panelId",
@@ -70,6 +70,11 @@
           "name": "onOpenChangeComplete",
           "type": "boolean",
           "description": "Event handler called after the open/close transition has finished."
+        },
+        {
+          "name": "openChange",
+          "type": "boolean",
+          "description": "Accepted open requests. Supports `[(open)]`."
         }
       ],
       "twoWay": [

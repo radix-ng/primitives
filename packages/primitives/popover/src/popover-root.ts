@@ -26,7 +26,8 @@ import {
     RdxFloatingRootContext,
     RdxPopupLifecycle,
     RdxTransitionStatus,
-    usePopupLifecycle
+    usePopupLifecycle,
+    watch
 } from '@radix-ng/primitives/core';
 import { getInteractionTypeFromEvent, RdxInteractionType } from '@radix-ng/primitives/floating-focus-manager';
 import { RdxPopper } from '@radix-ng/primitives/popper';
@@ -155,7 +156,8 @@ export class RdxPopoverRoot {
         ownerDocument: inject(ElementRef).nativeElement.ownerDocument,
         open: () => this.open()
     });
-    private hasAppliedDefaultOpen = false;
+    private readonly uncontrolledOpen = signal(false);
+    private pendingOpenChange: { open: boolean; commit: () => void } | undefined;
     private hasAppliedDefaultTriggerId = false;
     private openTimer: ReturnType<typeof setTimeout> | undefined;
     private closeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -167,10 +169,17 @@ export class RdxPopoverRoot {
     readonly instantType = signal<RdxPopoverInstantType | undefined>(undefined);
     readonly openChangeReason = signal<RdxPopoverOpenChangeReason>('none');
 
-    /**
-     * Whether the popover is currently open.
-     */
-    readonly open = model(false);
+    /** Controlled open state. Leave undefined to use the Root's own state. */
+    readonly openInput = input<boolean | undefined, BooleanInput>(undefined, {
+        alias: 'open',
+        transform: (value) => (value === undefined ? undefined : booleanAttribute(value))
+    });
+
+    /** Whether the popover is currently open. */
+    readonly open = computed(() => this.openInput() ?? this.uncontrolledOpen());
+
+    /** Accepted open requests. Supports `[(open)]`. */
+    readonly openChange = output<boolean>();
 
     /**
      * Whether the popover is initially open.
@@ -237,23 +246,18 @@ export class RdxPopoverRoot {
         // Keep the floating context's reference element in sync with the active trigger.
         effect(() => this.floatingContext.setReferenceElement(this.trigger() ?? null));
 
-        // `defaultOpen` / `defaultTriggerId` seed the controllable model exactly once. Unlike the
-        // house `if (defaultValue() !== undefined) value.set(...)` guard, these must NOT re-assert the
-        // default on every change: once seeded, the user is free to close the popover (or switch the
-        // active trigger) and a later read of the still-truthy default input must not snap it back. The
-        // one-shot `hasApplied…` latch encodes that "apply once, then hands off to the model" intent —
-        // do not "simplify" it into the re-asserting guard.
-        effect(
-            () => {
-                const defaultOpen = this.defaultOpen();
+        watch([], () => this.uncontrolledOpen.set(this.defaultOpen()));
 
-                if (!this.hasAppliedDefaultOpen && defaultOpen) {
-                    this.hasAppliedDefaultOpen = true;
-                    this.open.set(defaultOpen);
-                }
-            },
-            { debugName: 'RdxPopoverRoot.applyDefaultOpen' }
-        );
+        let lastOpen = this.open();
+        watch([this.open, this.openInput], ([open, controlled]) => {
+            if (controlled === undefined) this.pendingOpenChange = undefined;
+            if (open === lastOpen) return;
+
+            lastOpen = open;
+            const pending = this.pendingOpenChange;
+            this.pendingOpenChange = undefined;
+            if (pending?.open === open) pending.commit();
+        });
 
         effect(
             () => {
@@ -308,9 +312,9 @@ export class RdxPopoverRoot {
         fromHover = false
     ) {
         this.clearHoverTimers();
-        const previousTrigger = this.trigger();
-        const changedTriggerWhileOpen = this.open() && previousTrigger !== trigger;
-        const changed = !this.open() || previousTrigger !== trigger;
+        const triggerChanged = this.trigger() !== trigger;
+        const changedTriggerWhileOpen = this.open() && triggerChanged;
+        const changed = !this.open() || triggerChanged;
 
         if (!changed) {
             this.isHoverActive.set(fromHover);
@@ -331,34 +335,36 @@ export class RdxPopoverRoot {
         }
 
         const interactionType = this.consumeOpenInteractionType(event);
-        this.openInteractionType.set(interactionType);
-        this.openedByTouch.set(interactionType === 'touch');
-        this.isHoverActive.set(fromHover);
-        this.openChangeReason.set(reason);
-        const openInstant = changedTriggerWhileOpen || reason === 'trigger-focus';
-        this.instant.set(openInstant);
-        this.instantType.set(!openInstant ? undefined : changedTriggerWhileOpen ? 'trigger-change' : 'focus');
+        this.acceptOpenRequest(true, () => {
+            this.openInteractionType.set(interactionType);
+            this.openedByTouch.set(interactionType === 'touch');
+            this.isHoverActive.set(fromHover);
+            this.openChangeReason.set(reason);
+            const openInstant = changedTriggerWhileOpen || reason === 'trigger-focus';
+            this.instant.set(openInstant);
+            this.instantType.set(!openInstant ? undefined : changedTriggerWhileOpen ? 'trigger-change' : 'focus');
 
-        if (changedTriggerWhileOpen) {
-            this.scheduleInstantReset();
-        }
-
-        if (trigger) {
-            if (previousTrigger && previousTrigger !== trigger) {
-                this.viewportTriggerChange.forEach((notify) => notify(previousTrigger, trigger));
+            if (changedTriggerWhileOpen) {
+                this.scheduleInstantReset();
             }
 
-            this.trigger.set(trigger);
-        }
+            if (trigger) {
+                const previousTrigger = this.trigger();
+                if (previousTrigger && previousTrigger !== trigger) {
+                    this.viewportTriggerChange.forEach((notify) => notify(previousTrigger, trigger));
+                }
 
-        if (triggerId !== undefined) {
-            this.triggerId.set(triggerId);
-        }
+                this.trigger.set(trigger);
+            }
 
-        this.payload.set(payload);
-        this.open.set(true);
-        change.commit();
-        this.floatingContext.events.emit('openchange', { open: true, reason, event: change.eventDetails.event });
+            if (triggerId !== undefined) {
+                this.triggerId.set(triggerId);
+            }
+
+            this.payload.set(payload);
+            change.commit();
+            this.floatingContext.events.emit('openchange', { open: true, reason, event: change.eventDetails.event });
+        });
     }
 
     close(reason: RdxPopoverOpenChangeReason = 'imperative-action', event?: Event) {
@@ -376,19 +382,35 @@ export class RdxPopoverRoot {
             return;
         }
 
-        this.pendingTriggerOpenInteractionType.set(null);
-        this.closeInteractionType.set(getInteractionTypeFromEvent(event));
-        this.isHoverActive.set(false);
-        this.openedByTouch.set(false);
-        const closeInstant = reason !== 'none' && reason !== 'trigger-hover';
-        this.instant.set(closeInstant);
-        // Closing by pressing the trigger again is a `'click'`; every other instant close
-        // (escape, outside press, focus-out, close button, imperative) reads as a `'dismiss'`.
-        this.instantType.set(!closeInstant ? undefined : reason === 'trigger-press' ? 'click' : 'dismiss');
-        this.openChangeReason.set(reason);
-        this.open.set(false);
-        change.commit();
-        this.floatingContext.events.emit('openchange', { open: false, reason, event: change.eventDetails.event });
+        const interactionType = getInteractionTypeFromEvent(event);
+        this.acceptOpenRequest(false, () => {
+            this.pendingTriggerOpenInteractionType.set(null);
+            this.closeInteractionType.set(interactionType);
+            this.isHoverActive.set(false);
+            this.openedByTouch.set(false);
+            const closeInstant = reason !== 'none' && reason !== 'trigger-hover';
+            this.instant.set(closeInstant);
+            // Closing by pressing the trigger again is a `'click'`; every other instant close
+            // (escape, outside press, focus-out, close button, imperative) reads as a `'dismiss'`.
+            this.instantType.set(!closeInstant ? undefined : reason === 'trigger-press' ? 'click' : 'dismiss');
+            this.openChangeReason.set(reason);
+            change.commit();
+            this.floatingContext.events.emit('openchange', { open: false, reason, event: change.eventDetails.event });
+        });
+    }
+
+    private acceptOpenRequest(open: boolean, commit: () => void): void {
+        const changesOpen = this.open() !== open;
+        this.pendingOpenChange = undefined;
+        if (this.openInput() === undefined) {
+            this.uncontrolledOpen.set(open);
+            commit();
+        } else if (changesOpen) {
+            this.pendingOpenChange = { open, commit };
+        } else {
+            commit();
+        }
+        if (changesOpen) this.openChange.emit(open);
     }
 
     toggle(triggerId: string, trigger: HTMLElement, payload?: unknown, event?: Event) {
@@ -404,7 +426,6 @@ export class RdxPopoverRoot {
 
     openOnHover(trigger: HTMLElement, payload: unknown, triggerId: string, event: PointerEvent) {
         this.clearHoverTimers();
-        this.isHoverActive.set(true);
 
         if (this.open()) {
             this.show(trigger, payload, triggerId, 'trigger-hover', event, true);

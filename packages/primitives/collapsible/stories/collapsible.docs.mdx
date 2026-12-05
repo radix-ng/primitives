@@ -72,7 +72,7 @@ The panel exposes `--collapsible-panel-height` so its contents can animate open 
 
 ### External trigger
 
-The open state can be controlled from outside the collapsible via the `open` model.
+The open state can be controlled from outside the collapsible by binding the `open` input.
 
 <Canvas sourceState="hidden" of={CollapsibleStories.ExternalTrigger} />
 
@@ -85,6 +85,10 @@ Install `@lucide/angular` for the icons.
 ### Root
 
 `RdxCollapsibleRootDirective` — groups the trigger and panel and manages the open state. Apply to a container element (typically a `<div>`).
+
+Bind `open` to control visibility. Changes requested by the primitive take effect when the parent updates the input.
+`onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
+For uncontrolled state, `defaultOpen` is read once at initialization.
 
 <ArgTypes of={RdxCollapsibleRootDirective} />
 

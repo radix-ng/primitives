@@ -224,7 +224,11 @@ Install `@lucide/angular` when an example imports it.
 
 ### Root
 
-`RdxPopoverRoot` owns the open state and optional modal behavior.
+`RdxPopoverRoot` groups the popover parts and configures optional modal behavior. Apply to a container or `<ng-container>`.
+
+Bind `open` to control visibility. Changes requested by the primitive take effect when the parent updates the input.
+`onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
+For uncontrolled state, `defaultOpen` is read once at initialization.
 
 <ArgTypes of={RdxPopoverRoot} />
 

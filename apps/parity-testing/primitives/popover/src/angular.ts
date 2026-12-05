@@ -32,6 +32,8 @@ const settings = config();
                 </button>
                 <ng-container
                     [modal]="settings.modal"
+                    [open]="open()"
+                    [defaultOpen]="defaultOpen()"
                     (onOpenChange)="change($event)"
                     (onOpenChangeComplete)="trace.complete($event)"
                     rdxPopoverRoot
@@ -94,6 +96,8 @@ class AngularPopover {
     readonly exitClass = settings.lifecycle?.late ? heldExitClass : exitClass;
     private closes = 0;
     private lateHold?: () => void;
+    readonly open = signal<boolean | undefined>(settings.name === 'parent-owned' ? false : undefined);
+    readonly defaultOpen = signal(settings.name === 'parent-owned');
     readonly wide = signal(false);
     readonly moved = signal(false);
     command(event: KeyboardEvent) {
@@ -103,6 +107,11 @@ class AngularPopover {
             if (event.key === 'F9') this.root().unmount();
             if (event.key === 'F10') this.lateHold?.();
         }
+        if (event.key === 'F3' && settings.name === 'parent-owned') {
+            const request = this.trace.probe.changes.at(-1);
+            if (request && !request.canceled) this.open.set(request.open);
+        }
+        if (event.key === 'F4' && settings.name === 'late-default') this.defaultOpen.set(true);
         if (event.key === 'F2') {
             event.preventDefault();
             this.wide.update((v) => !v);

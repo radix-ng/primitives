@@ -4,7 +4,7 @@
 
 > Generated from `@radix-ng/primitives@1.4.2` — if the installed version differs, verify the API against the installed package.
 
-The open state can be controlled from outside the collapsible via the `open` model.
+The open state can be controlled from outside the collapsible by binding the `open` input.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';

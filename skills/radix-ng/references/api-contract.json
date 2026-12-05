@@ -1750,9 +1750,9 @@
             },
             {
               "name": "open",
-              "type": "boolean",
-              "default": "false",
-              "description": "The controlled open state of the collapsible.\n`true` - expanded, `false` - collapsed."
+              "type": "boolean | undefined",
+              "default": "undefined",
+              "description": "The controlled open state of the collapsible. Leave undefined to use the Root's own state."
             },
             {
               "name": "panelId",
@@ -1771,6 +1771,11 @@
               "name": "onOpenChangeComplete",
               "type": "boolean",
               "description": "Event handler called after the open/close transition has finished."
+            },
+            {
+              "name": "openChange",
+              "type": "boolean",
+              "description": "Accepted open requests. Supports `[(open)]`."
             }
           ],
           "twoWay": [
@@ -6365,8 +6370,9 @@
             },
             {
               "name": "open",
-              "default": "false",
-              "description": "Whether the popover is currently open."
+              "type": "boolean | undefined",
+              "default": "undefined",
+              "description": "Controlled open state. Leave undefined to use the Root's own state."
             },
             {
               "name": "triggerId",
@@ -6383,6 +6389,11 @@
             {
               "name": "onOpenChangeComplete",
               "type": "boolean"
+            },
+            {
+              "name": "openChange",
+              "type": "boolean",
+              "description": "Accepted open requests. Supports `[(open)]`."
             }
           ],
           "twoWay": [
@@ -6855,8 +6866,9 @@
             },
             {
               "name": "open",
-              "default": "false",
-              "description": "Whether the preview-card is currently open."
+              "type": "boolean | undefined",
+              "default": "undefined",
+              "description": "Controlled open state. Leave undefined to use the Root's own state."
             },
             {
               "name": "triggerId",
@@ -6873,6 +6885,11 @@
             {
               "name": "onOpenChangeComplete",
               "type": "boolean"
+            },
+            {
+              "name": "openChange",
+              "type": "boolean",
+              "description": "Accepted open requests. Supports `[(open)]`."
             }
           ],
           "twoWay": [

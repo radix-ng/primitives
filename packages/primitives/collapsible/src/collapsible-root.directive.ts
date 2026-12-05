@@ -9,8 +9,6 @@ import {
     inject,
     Injector,
     input,
-    model,
-    ModelSignal,
     output,
     OutputRef,
     signal,
@@ -26,7 +24,8 @@ import {
     RdxCancelableChangeEventDetails,
     RdxRenderLifecycle,
     RdxTransitionStatus,
-    useRenderLifecycle
+    useRenderLifecycle,
+    watch
 } from '@radix-ng/primitives/core';
 
 export type RdxCollapsibleState = 'open' | 'closed';
@@ -40,8 +39,9 @@ export interface RdxCollapsibleOpenChangeEvent {
 export interface CollapsibleRootContext {
     /** Stable id linking the trigger's `aria-controls` to the panel. */
     panelId: Signal<string | undefined>;
-    /** Writable so composing primitives (Accordion) can drive the state. */
-    open: ModelSignal<boolean>;
+    open: Signal<boolean>;
+    /** @internal Synchronizes the host directive with the composing Accordion Item. */
+    setComposedOpen: (open: boolean) => void;
     disabled: Signal<boolean>;
     /** Open/close transition phase, for `data-starting-style` / `data-ending-style`. */
     transitionStatus: Signal<RdxTransitionStatus>;
@@ -86,6 +86,7 @@ const rootContext = (): CollapsibleRootContext => {
     return {
         panelId: instance.resolvedPanelId,
         open: instance.open,
+        setComposedOpen: (open) => instance.setComposedOpen(open),
         disabled: instance.disabled,
         transitionStatus: instance.transitionStatus,
         mounted: instance.mounted,
@@ -146,13 +147,21 @@ export class RdxCollapsibleRootDirective {
     readonly registerTransitionElement = this.transition.registerElement;
 
     /**
-     * The controlled open state of the collapsible.
-     * `true` - expanded, `false` - collapsed.
+     * The controlled open state of the collapsible. Leave undefined to use the Root's own state.
      *
      * @group Props
-     * @defaultValue false
      */
-    readonly open = model<boolean>(false);
+    readonly openInput = input<boolean | undefined, BooleanInput>(undefined, {
+        alias: 'open',
+        transform: (value) => (value === undefined ? undefined : booleanAttribute(value))
+    });
+
+    private readonly uncontrolledOpen = signal(false);
+    /** Whether the collapsible is currently expanded. */
+    readonly open = computed(() => this.openInput() ?? this.uncontrolledOpen());
+
+    /** Accepted open requests. Supports `[(open)]`. */
+    readonly openChange = output<boolean>();
 
     /**
      * The open state of the collapsible when it is initially rendered.
@@ -200,7 +209,6 @@ export class RdxCollapsibleRootDirective {
      */
     readonly onOpenChangeComplete = output<boolean>();
 
-    private hasAppliedDefaultOpen = false;
     private previousOpen = this.open();
     private openRequestHandler?: CollapsibleOpenRequestHandler;
 
@@ -228,6 +236,11 @@ export class RdxCollapsibleRootDirective {
         this.onOpenChangeComplete.emit(false);
     }
 
+    /** @internal The composing Accordion Item owns this value. */
+    setComposedOpen(open: boolean): void {
+        this.uncontrolledOpen.set(open);
+    }
+
     setPanelIdState(id: string | null | undefined): void {
         this.panelIdState.set(id);
     }
@@ -246,27 +259,20 @@ export class RdxCollapsibleRootDirective {
             return false;
         }
 
-        untracked(() => {
-            this.open.set(nextOpen);
-        });
+        if (this.openInput() === undefined) this.uncontrolledOpen.set(nextOpen);
+        this.openChange.emit(nextOpen);
 
         return true;
     }
 
     constructor() {
         inject(DestroyRef).onDestroy(() => this.cancelCloseFrame());
-        effect(() => {
-            const defaultOpen = this.defaultOpen();
+        watch([], () => {
+            if (this.openRequestHandler) return;
 
-            if (!this.hasAppliedDefaultOpen && defaultOpen) {
-                this.hasAppliedDefaultOpen = true;
-                untracked(() => {
-                    this.open.set(true);
-                    // Treat an initially-open collapsible as settled so it doesn't play an
-                    // enter transition on first render.
-                    this.previousOpen = true;
-                });
-            }
+            this.uncontrolledOpen.set(this.defaultOpen());
+            // The uncontrolled default is settled without an enter transition.
+            if (this.openInput() === undefined) this.previousOpen = this.open();
         });
 
         effect(() => {

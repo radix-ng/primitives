@@ -153,6 +153,6 @@ export class RdxAccordionItemDirective {
     };
 
     updateOpen = () => {
-        this.collapsibleContext.open.set(this.open());
+        this.collapsibleContext.setComposedOpen(this.open());
     };
 }

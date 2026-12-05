@@ -11,6 +11,8 @@ function ReactPopover() {
     const actions = useRef<Popover.Root.Actions | null>(null);
     const closes = useRef(0);
     const lateHold = useRef<(() => void) | undefined>(undefined);
+    const [open, setOpen] = useState<boolean | undefined>(settings.name === 'parent-owned' ? false : undefined);
+    const [defaultOpen, setDefaultOpen] = useState(settings.name === 'parent-owned');
     const [wide, setWide] = useState(false),
         [moved, setMoved] = useState(false);
     useEffect(() => {
@@ -21,6 +23,11 @@ function ReactPopover() {
                 if (event.key === 'F9') actions.current?.unmount();
                 if (event.key === 'F10') lateHold.current?.();
             }
+            if (event.key === 'F3' && settings.name === 'parent-owned') {
+                const request = trace.probe.changes.at(-1);
+                if (request && !request.canceled) setOpen(request.open);
+            }
+            if (event.key === 'F4' && settings.name === 'late-default') setDefaultOpen(true);
             if (event.key === 'F2') {
                 event.preventDefault();
                 setWide((v) => !v);
@@ -55,6 +62,8 @@ function ReactPopover() {
                 <Popover.Root
                     actionsRef={actions}
                     modal={settings.modal}
+                    open={open}
+                    defaultOpen={defaultOpen}
                     onOpenChange={(open, details) => {
                         if (!open && ++closes.current === 1) {
                             const lifecycle = settings.lifecycle;

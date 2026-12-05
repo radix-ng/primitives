@@ -313,7 +313,7 @@ class ViewportHostComponent {}
     `
 })
 class ControlledMultipleTriggersHostComponent {
-    open = false;
+    open: boolean | undefined = false;
     triggerId: string | null = null;
     defaultOpen = false;
     defaultTriggerId: string | null = null;
@@ -1382,8 +1382,9 @@ describe('Popover', () => {
             expect(popper.anchorOverride()).toBe(triggers[1]);
         });
 
-        it('uses defaultTriggerId with defaultOpen', () => {
+        it('uses defaultTriggerId with defaultOpen in uncontrolled mode', () => {
             const controlledFixture = TestBed.createComponent(ControlledMultipleTriggersHostComponent);
+            controlledFixture.componentInstance.open = undefined;
             controlledFixture.componentInstance.defaultOpen = true;
             controlledFixture.componentInstance.defaultTriggerId = 'controlled-two';
             controlledFixture.detectChanges();

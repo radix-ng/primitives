@@ -113,7 +113,11 @@ Animate content changes when different triggers render different payloads.
 
 ### Root
 
-Groups all parts of the preview card. Does not render its own HTML element.
+`RdxPreviewCardRoot` groups all preview card parts. Apply to a container or `<ng-container>`.
+
+Bind `open` to control visibility. Changes requested by the primitive take effect when the parent updates the input.
+`onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
+For uncontrolled state, `defaultOpen` is read once at initialization.
 
 <ArgTypes of={RdxPreviewCardRoot} />
 

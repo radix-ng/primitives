@@ -259,8 +259,9 @@
         },
         {
           "name": "open",
-          "default": "false",
-          "description": "Whether the popover is currently open."
+          "type": "boolean | undefined",
+          "default": "undefined",
+          "description": "Controlled open state. Leave undefined to use the Root's own state."
         },
         {
           "name": "triggerId",
@@ -277,6 +278,11 @@
         {
           "name": "onOpenChangeComplete",
           "type": "boolean"
+        },
+        {
+          "name": "openChange",
+          "type": "boolean",
+          "description": "Accepted open requests. Supports `[(open)]`."
         }
       ],
       "twoWay": [

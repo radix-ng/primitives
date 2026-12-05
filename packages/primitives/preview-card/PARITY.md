@@ -21,17 +21,17 @@ Source of truth: [entry barrel](index.ts). These are directly exported decorated
 claim that inherited/host-directive APIs or every upstream prop have already been compared. Exported
 composition bases, guards and internal helpers are not thereby promoted to stable public widget parts.
 
-| Angular declaration                                             | Selector / role                           | Direct input/model/output declarations                                                                                                     |
-| --------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`RdxPreviewCardArrow`](src/preview-card-arrow.ts)              | `[rdxPreviewCardArrow]`                   | No direct signal input/model/output declaration.                                                                                           |
-| [`RdxPreviewCardBackdrop`](src/preview-card-backdrop.ts)        | `[rdxPreviewCardBackdrop]`                | No direct signal input/model/output declaration.                                                                                           |
-| [`RdxPreviewCardPopup`](src/preview-card-popup.ts)              | `[rdxPreviewCardPopup]`                   | `escapeKeyDown` (output), `pointerDownOutside` (output), `focusOutside` (output), `interactOutside` (output)                               |
-| [`RdxPreviewCardPortal`](src/preview-card-portal.ts)            | `ng-template[rdxPreviewCardPortal]`       | No direct signal input/model/output declaration.                                                                                           |
-| [`RdxPreviewCardPortalMisuseGuard`](src/preview-card-portal.ts) | `[rdxPreviewCardPortal]:not(ng-template)` | No direct signal input/model/output declaration.                                                                                           |
-| [`RdxPreviewCardPositioner`](src/preview-card-positioner.ts)    | `[rdxPreviewCardPositioner]`              | No direct signal input/model/output declaration.                                                                                           |
-| [`RdxPreviewCardRoot`](src/preview-card-root.ts)                | `[rdxPreviewCardRoot]`                    | `open` (model), `defaultOpen`, `triggerId` (model), `defaultTriggerId`, `handle`, `onOpenChange` (output), `onOpenChangeComplete` (output) |
-| [`RdxPreviewCardTrigger`](src/preview-card-trigger.ts)          | `[rdxPreviewCardTrigger]`                 | `handle`, `payload`, `id`, `disabled`, `delay`, `closeDelay`                                                                               |
-| [`RdxPreviewCardViewport`](src/preview-card-viewport.ts)        | `[rdxPreviewCardViewport]`                | No direct signal input/model/output declaration.                                                                                           |
+| Angular declaration                                             | Selector / role                           | Direct input/model/output declarations                                                                                                                    |
+| --------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`RdxPreviewCardArrow`](src/preview-card-arrow.ts)              | `[rdxPreviewCardArrow]`                   | No direct signal input/model/output declaration.                                                                                                          |
+| [`RdxPreviewCardBackdrop`](src/preview-card-backdrop.ts)        | `[rdxPreviewCardBackdrop]`                | No direct signal input/model/output declaration.                                                                                                          |
+| [`RdxPreviewCardPopup`](src/preview-card-popup.ts)              | `[rdxPreviewCardPopup]`                   | `escapeKeyDown` (output), `pointerDownOutside` (output), `focusOutside` (output), `interactOutside` (output)                                              |
+| [`RdxPreviewCardPortal`](src/preview-card-portal.ts)            | `ng-template[rdxPreviewCardPortal]`       | No direct signal input/model/output declaration.                                                                                                          |
+| [`RdxPreviewCardPortalMisuseGuard`](src/preview-card-portal.ts) | `[rdxPreviewCardPortal]:not(ng-template)` | No direct signal input/model/output declaration.                                                                                                          |
+| [`RdxPreviewCardPositioner`](src/preview-card-positioner.ts)    | `[rdxPreviewCardPositioner]`              | No direct signal input/model/output declaration.                                                                                                          |
+| [`RdxPreviewCardRoot`](src/preview-card-root.ts)                | `[rdxPreviewCardRoot]`                    | `open`, `openChange` (output), `defaultOpen`, `triggerId` (model), `defaultTriggerId`, `handle`, `onOpenChange` (output), `onOpenChangeComplete` (output) |
+| [`RdxPreviewCardTrigger`](src/preview-card-trigger.ts)          | `[rdxPreviewCardTrigger]`                 | `handle`, `payload`, `id`, `disabled`, `delay`, `closeDelay`                                                                                              |
+| [`RdxPreviewCardViewport`](src/preview-card-viewport.ts)        | `[rdxPreviewCardViewport]`                | No direct signal input/model/output declaration.                                                                                                          |
 
 Inherited classes and composed directives may add state/API. Follow those sources when completing
 the comparison; similar part names or selector counts do not prove the same contract.
@@ -45,12 +45,12 @@ For strict controlled UI state, a request must not mutate the effective value be
 
 | State field / source                                       | Current declaration           | Ownership review                                                                                              |
 | ---------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [`RdxPreviewCardRoot.open`](src/preview-card-root.ts)      | `model(false)`                | Define parent-owned UI requests separately from accepted/effective state; no form-model exemption is implied. |
+| [`RdxPreviewCardRoot.openInput`](src/preview-card-root.ts) | `input` aliased to `open`     | Supplied values own the effective state. `openChange` emits accepted requests and supports two-way binding.   |
 | [`RdxPreviewCardRoot.triggerId`](src/preview-card-root.ts) | `model<string \| null>(null)` | Define parent-owned UI requests separately from accepted/effective state; no form-model exemption is implied. |
 
 | Declared default / source                                         | Declaration                           | Required comparison                                                                                                                                         |
 | ----------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`RdxPreviewCardRoot.defaultOpen`](src/preview-card-root.ts)      | `input<boolean, BooleanInput>(false)` | Initial supplied/falsy/empty/form priority, initial-only snapshot, late changes and reset baseline. Distinguish state defaults from reactive configuration. |
+| [`RdxPreviewCardRoot.defaultOpen`](src/preview-card-root.ts)      | `input<boolean, BooleanInput>(false)` | Read once to initialize uncontrolled state.                                                                                                                 |
 | [`RdxPreviewCardRoot.defaultTriggerId`](src/preview-card-root.ts) | `input<string \| null>(null)`         | Initial supplied/falsy/empty/form priority, initial-only snapshot, late changes and reset baseline. Distinguish state defaults from reactive configuration. |
 
 Always include allowed `false`, `0`, `''`, `[]` and `null` cases; initial parent/CVA/Signal Forms
@@ -63,11 +63,11 @@ boundaries explicitly instead of converting all models to readonly inputs.
 “Source” identifies a local implementation fact. “Compare/verify/audit” is pending work. Priorities
 describe the target work, not a certificate or a reproduced defect count.
 
-| Area                   | Current observation / required target comparison                                                                                                                                                                                                                                                                                  | Priority |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Open/default ownership | TestBed observed `[open]="false" [defaultOpen]="true"` opening the Root. A late false-to-true default also opens an initially closed uncontrolled Root. The target keeps both closed. With two triggers, compare parent refusal and delayed acceptance, active trigger and payload, followed by a late `defaultTriggerId` update. | P1       |
-| Hover transaction      | Compare hover/focus delays, interrupted requests, link activation, pointer grace and focus changes; timers and lifecycle follow actual state.                                                                                                                                                                                     | P1       |
-| Popup composition      | Compare multiple triggers/handles, viewport/arrow/positioner, native IDs, nested dismissal, retained/manual exits and hydration with the pinned PreviewCard.                                                                                                                                                                      | P2       |
+| Area              | Current observation / required target comparison                                                                                                             | Priority |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Trigger ownership | Compare active trigger and payload with two triggers, a supplied `triggerId`, and a late `defaultTriggerId` update.                                          | P1       |
+| Hover transaction | Compare hover/focus delays, interrupted requests, link activation, pointer grace and focus changes; timers and lifecycle follow actual state.                | P1       |
+| Popup composition | Compare multiple triggers/handles, viewport/arrow/positioner, native IDs, nested dismissal, retained/manual exits and hydration with the pinned PreviewCard. | P2       |
 
 Also compare the actual emitted per-part attributes/CSS variables with both the pinned declaration
 files and runtime state mapping. Check native hosts, event reasons/details/default prevention,
@@ -81,7 +81,12 @@ are permitted; changed observable behavior needs evidence or an explicitly revie
 - No dedicated `suite.json` was found for this entry. Check shared suites for partial consumer evidence; this page claims no new paired comparisons.
 - No conventional same-family SSR page was found; inspect shared SSR/hydration fixtures for applicable cases. No SSR/hydration result is claimed here.
 
-The [TestBed audit](../../../docs/engineering/parity-matrices.md#confirmed-state-gaps) checked Root open state. Paired browser comparisons remain pending.
+[Root tests](__tests__/preview-card.spec.ts) verify that `open=false` takes priority over `defaultOpen=true`, late defaults
+leave an uncontrolled Root closed, and a controlled request takes effect after a parent update.
+Paired browser comparisons for this family remain pending.
+
+The Angular `open` input and `openChange` output support `[(open)]`. The Root instance's
+`open()` signal reads effective state.
 See the
 [verification skill](../../../.agents/skills/radix-testing/SKILL.md),
 [matrix index](../../../docs/engineering/parity-matrices.md) and

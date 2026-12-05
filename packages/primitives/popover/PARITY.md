@@ -7,6 +7,7 @@ This is incremental behavioral coverage, not complete API or accessibility certi
 | Contract                                                    | Evidence                         | Status                                          |
 | ----------------------------------------------------------- | -------------------------------- | ----------------------------------------------- |
 | Keyboard, pointer, toggle, disabled                         | Pinned suite, three engines      | Covered scenarios                               |
+| Parent-owned open and initial default                       | Pinned suite, three engines      | Covered scenarios                               |
 | Cancelable open/close and completion ordering               | Pinned suite                     | Covered scenarios                               |
 | Default/explicit autofocus, Escape return                   | Pinned suite                     | Covered scenarios                               |
 | Modal/trap-focus wrapping and outside dismissal             | Pinned suite                     | Covered scenarios; exact differences below      |
@@ -19,8 +20,8 @@ This is incremental behavioral coverage, not complete API or accessibility certi
 | Hover/grace areas, handles/payloads, RTL                    | Not yet compared                 | Pending                                         |
 | Real Safari/devices and assistive technology                | Automation cannot establish this | Manual verification pending                     |
 
-The [runner](../../../apps/parity-testing/primitives/popover/README.md) defines 28 scenarios,
-84 engine comparisons and one exact macOS WebKit difference: canceled Close retains native Safari
+The [runner](../../../apps/parity-testing/primitives/popover/README.md) defines 30 scenarios,
+90 engine comparisons and one exact macOS WebKit difference: canceled Close retains native Safari
 button click-focus behavior. Outside close now reports the native focus-out reason in line with the
 pin; the three earlier outside-close-reason entries are removed. Payloads are observed directly.
 
@@ -37,19 +38,17 @@ the actual native focus without new difference exceptions.
 
 ## Open and trigger ownership
 
-The 2026-11-18 [TestBed audit](../../../docs/engineering/parity-matrices.md#confirmed-state-gaps) found two ownership gaps in
-[Root](src/popover-root.ts) outside the paired results above. The reference uses
-[one-time popup initialization](https://github.com/mui/base-ui/blob/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/utils/popups/popupRoot.tsx) and
-[controlled selectors](https://github.com/mui/base-ui/blob/cf696d6f6e08c699c5bda24d5a033430909f2285/packages/react/src/utils/popups/store.ts).
+The pinned suite verifies that `open=false` takes precedence over `defaultOpen=true` and that a
+late default change leaves an uncontrolled Popover closed. A controlled Root emits open and close
+requests while the parent can decline them. When the parent later applies a request, the suite
+compares popup visibility, trigger state, focus and completion in Chromium, Firefox and WebKit.
 
-| Scenario                       | TestBed observation                                                                                                                               | Target comparison                                                                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explicit false or late default | `[open]="false" [defaultOpen]="true"` opens the Root. So does changing `defaultOpen` from false to true on an initially closed uncontrolled Root. | Both cases stay closed. An initially supplied uncontrolled `defaultOpen=true` opens once.                                                                           |
-| Parent leaves its input false  | Trigger click emits `onOpenChange(true)` and `openChange(true)`, and Root opens while the bound state remains false.                              | Record request, DOM visibility, positioning, focus and completion independently. Compare ignore, delayed acceptance and cancellation alongside accepted `[(open)]`. |
+The Angular `open` input and `openChange` output support `[(open)]`. The Root instance's
+`open()` signal reads effective state. Use `show()` and `close()` to request changes from an instance.
 
-With two triggers, check that `triggerId="b"` takes precedence over `defaultTriggerId="a"`.
-Check active anchor and focus return on accepted transitions, and compare explicit `null` against
-the reference's fallback separately. Browser comparisons for these ownership cases are pending.
+Trigger ownership still needs a paired comparison. Check that `triggerId="b"` takes precedence
+over `defaultTriggerId="a"`. Verify the active anchor and return focus, late default changes and
+the reference's fallback for explicit `null`.
 
 ## Close lifecycle increment
 

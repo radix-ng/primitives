@@ -8471,7 +8471,7 @@ export class RdxCollapsibleAnimationComponent {
 
 ### External trigger
 
-The open state can be controlled from outside the collapsible via the `open` model.
+The open state can be controlled from outside the collapsible by binding the `open` input.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -8529,6 +8529,10 @@ Install `@lucide/angular` for the icons.
 ### Root
 
 `RdxCollapsibleRootDirective` — groups the trigger and panel and manages the open state. Apply to a container element (typically a `<div>`).
+
+Bind `open` to control visibility. Changes requested by the primitive take effect when the parent updates the input.
+`onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
+For uncontrolled state, `defaultOpen` is read once at initialization.
 
 **Data attributes**
 
@@ -29714,7 +29718,11 @@ Install `@lucide/angular` when an example imports it.
 
 ### Root
 
-`RdxPopoverRoot` owns the open state and optional modal behavior.
+`RdxPopoverRoot` groups the popover parts and configures optional modal behavior. Apply to a container or `<ng-container>`.
+
+Bind `open` to control visibility. Changes requested by the primitive take effect when the parent updates the input.
+`onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
+For uncontrolled state, `defaultOpen` is read once at initialization.
 
 ### Trigger
 
@@ -30396,7 +30404,11 @@ export class RdxPreviewCardViewportComponent {}
 
 ### Root
 
-Groups all parts of the preview card. Does not render its own HTML element.
+`RdxPreviewCardRoot` groups all preview card parts. Apply to a container or `<ng-container>`.
+
+Bind `open` to control visibility. Changes requested by the primitive take effect when the parent updates the input.
+`onOpenChange` receives the cancelable request. `openChange` emits accepted requests and supports `[(open)]`.
+For uncontrolled state, `defaultOpen` is read once at initialization.
 
 ### Trigger
 
