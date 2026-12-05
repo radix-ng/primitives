@@ -12,6 +12,9 @@ export const ownedQuery = settings === 'query-ownership';
 export const queryItems = ['owned', 'edited'];
 export const late = settings === 'late-defaults';
 export const native = settings === 'native-form';
+export const popupLifecycle = settings?.endsWith('-popup-lifecycle')
+    ? { autocomplete: settings.startsWith('autocomplete'), retain: settings.startsWith('autocomplete') }
+    : undefined;
 
 export const popupClass = 'bg-background text-foreground border p-2 w-48';
 export const itemClass = 'px-2 py-1 data-[highlighted]:bg-muted';
@@ -21,7 +24,10 @@ export function installProbe() {
         reference: __PARITY_REFERENCE__,
         selections: [] as Array<{ value: string | null; reason: string }>,
         openings: [] as Array<{ open: boolean; reason: string }>,
-        submissions: [] as string[][]
+        submissions: [] as string[][],
+        completions: [] as boolean[],
+        initialFocus: [] as (string | null)[],
+        finalFocus: [] as (string | null)[]
     };
     document.addEventListener('submit', (event) => {
         event.preventDefault();

@@ -1,4 +1,4 @@
-import { afterNextRender, Directive, ElementRef, inject, Injector } from '@angular/core';
+import { afterNextRender, computed, Directive, effect, ElementRef, inject, Injector } from '@angular/core';
 import { setupInternalBackdrop } from '@radix-ng/primitives/core';
 import {
     DROPDOWN_COLLISION_AVOIDANCE,
@@ -29,21 +29,29 @@ import { injectComboboxRootContext } from './combobox-root';
             align: 'start',
             collisionAvoidance: DROPDOWN_COLLISION_AVOIDANCE
         })
-    ]
+    ],
+    host: {
+        '[hidden]': '!positioningActive()'
+    }
 })
 export class RdxComboboxPositioner extends RdxPopperContentWrapper {
+    protected readonly rootContext = injectComboboxRootContext();
+    protected override positioningActive = computed(
+        () => this.rootContext.open() || this.rootContext.transitionStatus() === 'ending'
+    );
+
     constructor() {
         super();
-        const rootContext = injectComboboxRootContext();
+        effect(() => this.nonInteractive.set(!this.rootContext.open()));
         const injector = inject(Injector);
         const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
         // A modal combobox isolates the background with an internal backdrop (Base UI); the input stays
         // clickable through a cutout. (Combobox is non-modal by default — usually no backdrop.)
         afterNextRender(() =>
             setupInternalBackdrop(host, injector, {
-                isOpen: () => rootContext.open(),
-                shouldRender: () => rootContext.modal(),
-                cutout: () => rootContext.inputElement() ?? null
+                isOpen: () => this.rootContext.open(),
+                shouldRender: () => this.rootContext.modal(),
+                cutout: () => this.rootContext.inputElement() ?? null
             })
         );
     }

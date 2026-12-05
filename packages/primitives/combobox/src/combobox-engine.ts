@@ -3,11 +3,14 @@ import {
     AcceptableValue,
     createLabelRegistry,
     injectId,
+    isMouseEvent,
+    isNode,
     useElementRegistry,
     useFilter,
     useListHighlight,
-    useRenderLifecycle
+    usePopupLifecycle
 } from '@radix-ng/primitives/core';
+import { getInteractionTypeFromEvent, RdxInteractionType } from '@radix-ng/primitives/floating-focus-manager';
 
 /**
  * A combobox item, registered with the engine so it participates in filtering, navigation, and
@@ -67,8 +70,6 @@ export interface ComboboxEngineConfig {
     injector: Injector;
     /** Prefix for the generated list id (e.g. `'rdx-combobox-list-'`). */
     listIdPrefix: string;
-    /** CSS selector of the popup, used to decide focus restoration after a selection. */
-    popupSelector: string;
     /** Whether the popup is open (the root owns the model; the engine only reads it). */
     open: Signal<boolean>;
     /** The active query string (the root derives it from its own typed/value semantics). */
@@ -114,8 +115,6 @@ export interface ComboboxEngineConfig {
     itemToString: (value: AcceptableValue) => string;
     /** Emits when the highlight moves (the root wires this to its `onItemHighlighted` output). */
     onItemHighlighted: (details: ComboboxItemHighlightedDetails, queryChanged: boolean) => void;
-    /** Emits when open changes (skips the initial run); the root wires its `onOpenChange` output. */
-    onOpenChange: (open: boolean) => void;
     /** Called after the open/close transition (including any exit animation) finishes. */
     onOpenChangeComplete: (open: boolean) => void;
 }
@@ -147,20 +146,15 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     //   - `unknown` → no input has mounted yet (e.g. the input lives in a not-yet-opened popup); the
     //     Trigger stays a normal focusable button so it is reachable by `Tab` before the first open.
     const inputLayout = signal<ComboboxInputLayout>('unknown');
-    // Whether the popup was opened by a touch interaction. When the input lives inside the popup, a
-    // touch-open focuses the popup (not the input) so Android doesn't raise the virtual keyboard
-    // (Base UI; iOS handles this itself). Reset to `false` on keyboard/mouse opens.
-    const openedByTouch = signal(false);
-    // Whether the popup directive is currently mounted (open through the close/exit animation, until the
-    // render lifecycle unmounts it). Distinguishes "Escape closed the popup" (still mounted this tick)
-    // from "Escape on an already-closed combobox" (unmounted) — Base UI's `mounted`, since `open()`
-    // flips synchronously when the input's Escape handler (or the dismiss mechanism) closes the popup.
-    const popupMounted = signal(false);
-    let triggerElement: HTMLElement | null = null;
+    const openInteractionType = signal<RdxInteractionType>(null);
+    const closeInteractionType = signal<RdxInteractionType>(null);
+    const popupElementMounted = signal(false);
+    const triggerElement = signal<HTMLElement | null>(null);
+    let triggerPointerType: string | undefined;
+    let inputOpenPending = false;
     // Tracks whether the last interaction was the keyboard, so the highlight doesn't jump to an item
     // the cursor happens to rest on when arrow-key navigation scrolls the list under a still pointer.
     let keyboardActive = false;
-    let inputOpenPending = false;
 
     const itemRegistry = useElementRegistry<ComboboxItemRef>({ injector });
     const orderedItems = itemRegistry.items;
@@ -288,29 +282,11 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
 
     const pendingHighlightEdge = signal<'first' | 'last' | number | null>(null);
 
-    const transition = useRenderLifecycle(config.onOpenChangeComplete, { open: config.open });
+    const lifecycle = usePopupLifecycle(config.open, config.onOpenChangeComplete, config.listIdPrefix);
 
-    // --- effects ---
-
-    // Emit open changes and drive the open/close transition (skip the initial run).
-    let previousOpen = untracked(config.open);
     effect(
         () => {
-            const open = config.open();
-            if (open === previousOpen) {
-                return;
-            }
-            previousOpen = open;
-            untracked(() => {
-                // Drop a deferred open-edge highlight when the popup closes — otherwise a pending
-                // 'first' (e.g. ArrowDown opened an empty list, then it closed) would unexpectedly
-                // highlight on the next plain open, even without autoHighlight.
-                if (!open) {
-                    pendingHighlightEdge.set(null);
-                }
-                config.onOpenChange(open);
-                transition.start(open);
-            });
+            if (!config.open()) pendingHighlightEdge.set(null);
         },
         { injector }
     );
@@ -516,7 +492,8 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
             unregisterLegacyLabel?.();
             unregisterLegacyLabel = id === undefined ? undefined : labelRegistry.registerLabel(id);
         },
-        labelControlElement: () => (inputLayout() === 'outside' ? inputElement() : (triggerElement ?? inputElement())),
+        labelControlElement: () =>
+            inputLayout() === 'outside' ? inputElement() : (triggerElement() ?? inputElement()),
         inputElement: inputElement.asReadonly(),
         setInputElement(el: HTMLInputElement | null): void {
             inputElement.set(el);
@@ -525,9 +502,28 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         setInputLayout(layout: ComboboxInputLayout): void {
             inputLayout.set(layout);
         },
-        openedByTouch: openedByTouch.asReadonly(),
-        setOpenedByTouch(value: boolean): void {
-            openedByTouch.set(value);
+        openedByTouch: computed(() => openInteractionType() === 'touch'),
+        openInteractionType: openInteractionType.asReadonly(),
+        closeInteractionType: closeInteractionType.asReadonly(),
+        recordTriggerPointerType(pointerType: string): void {
+            triggerPointerType = pointerType;
+        },
+        getInteractionType(event: Event): RdxInteractionType {
+            // Some browsers deliver the tap click as a MouseEvent without pointerType.
+            if (
+                triggerPointerType === 'touch' &&
+                isMouseEvent(event) &&
+                event.type === 'click' &&
+                event.detail !== 0 &&
+                isNode(event.target) &&
+                triggerElement()?.contains(event.target)
+            ) {
+                return 'touch';
+            }
+            return getInteractionTypeFromEvent(event);
+        },
+        setInteractionType(open: boolean, type: RdxInteractionType = null): void {
+            (open ? openInteractionType : closeInteractionType).set(type);
         },
         openOnInputEdit(request: () => boolean): void {
             // A second keystroke can arrive before Angular applies an accepted parent binding.
@@ -535,15 +531,15 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
             inputOpenPending = true;
             afterNextRender(() => (inputOpenPending = false), { injector });
         },
-        popupMounted: popupMounted.asReadonly(),
+        popupMounted: computed(() => popupElementMounted() && (config.open() || lifecycle.status() === 'ending')),
         setPopupMounted(value: boolean): void {
-            popupMounted.set(value);
+            popupElementMounted.set(value);
         },
         get triggerElement() {
-            return triggerElement;
+            return triggerElement();
         },
         setTrigger(el: HTMLElement | null) {
-            triggerElement = el;
+            triggerElement.set(el);
         },
 
         orderedItems,
@@ -652,9 +648,9 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
             keyboardActive = value;
         },
 
-        renderLifecycle: transition,
-        transitionStatus: transition.status,
-        registerTransitionElement: transition.registerElement,
+        lifecycle,
+        transitionStatus: lifecycle.status,
+        registerTransitionElement: lifecycle.registerElement,
 
         focusInput(): void {
             inputElement()?.focus();
@@ -662,21 +658,11 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         selectInputText(): void {
             inputElement()?.select();
         },
-        /**
-         * Restore focus after a selection: the input when it sits outside the popup, otherwise the
-         * trigger. Skipped when the consumer moved focus during the `onValueChange` callback — pass the
-         * `document.activeElement` captured *before* the emit so we don't clobber a consumer's choice
-         * (e.g. focusing an external message field after inserting an emoji).
-         */
-        restoreFocusAfterSelect(previousActiveElement: Element | null): void {
-            if (typeof document !== 'undefined' && document.activeElement !== previousActiveElement) {
-                return;
-            }
+        /** Preserve focus on the external input after picking an item unless the consumer moved it. */
+        keepExternalInputFocus(previousActiveElement: Element | null): void {
             const input = inputElement();
-            if (input && !input.closest(config.popupSelector)) {
+            if (inputLayout() === 'outside' && input?.ownerDocument.activeElement === previousActiveElement) {
                 input.focus();
-            } else {
-                triggerElement?.focus();
             }
         }
     };

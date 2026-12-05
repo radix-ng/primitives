@@ -6,6 +6,8 @@ import { RdxComboboxItem } from '../src/combobox-item';
 import { RdxComboboxValue } from '../src/combobox-value';
 import { RdxComboboxChip } from '../src/combobox-chip';
 import { RdxComboboxPositioner } from '../src/combobox-positioner';
+import { RdxComboboxPopup } from '../src/combobox-popup';
+import { RdxComboboxPortal } from '../src/combobox-portal';
 
 <Meta title="Primitives/Combobox" />
 
@@ -13,10 +15,9 @@ import { RdxComboboxPositioner } from '../src/combobox-positioner';
 
 #### A filterable select: a text input that filters a list of options, with the highlighted option tracked via `aria-activedescendant`.
 
-Combobox is headless — it ships no styles and exposes state via `data-*` attributes. Unlike Select,
-DOM focus stays in the `<input>` at all times; the active option is virtual (`data-highlighted` +
-`aria-activedescendant`). It does not accept free-form text — the input always reflects the current
-selection when closed. For free-form entry whose value is the typed text, reach for
+Combobox is headless and exposes state via `data-*` attributes. When browsing options from the
+input, DOM focus stays in the input and `aria-activedescendant` identifies the highlighted option.
+The selection value comes from an option. For free-form entry whose value is the typed text, reach for
 [Autocomplete](?path=/docs/primitives-autocomplete--docs).
 
 <Canvas sourceState="hidden" of={Stories.Default} />
@@ -329,6 +330,10 @@ implements `ControlValueAccessor`.
 `{ value, eventDetails }`; both are cancelable via `eventDetails.cancel()`. The root host exposes
 `data-disabled`.
 
+For externally animated exits, call `eventDetails.preventUnmountOnClose()` during a close request
+and call `root.unmount()` on the exported Root directive when the animation finishes.
+Reopening cancels the previous exit. `onOpenChangeComplete` emits after the current transition finishes.
+
 <ArgTypes of={RdxComboboxRoot} />
 
 ### RdxComboboxInput
@@ -390,7 +395,18 @@ Positions the popup relative to the input. Accepts the popper positioning inputs
 
 ### RdxComboboxPopup
 
-The popup surface (composes the popper content + dismissable layer). Does not trap focus.
+The popup surface. Apply to a container element (typically a `<div>`).
+
+With the search input inside the popup, opening by mouse or keyboard focuses the input. Touch
+focuses the popup so it can open without raising the virtual keyboard. Closing returns focus to
+the trigger by default. In modal mode, Tab cycles inside the popup. An external search input
+keeps focus by default.
+
+Use `[initialFocus]` and `[finalFocus]` to choose an element or supply a callback that receives
+the opening or closing interaction type. Pass `false` to skip that focus move, or `true` for the
+focus manager's default behavior.
+
+<ArgTypes of={RdxComboboxPopup} />
 
 **Data attributes**
 
@@ -403,6 +419,14 @@ The popup surface (composes the popper content + dismissable layer). Does not tr
 | `data-align`          | Resolved alignment — `start` / `center` / `end`.     |
 | `data-starting-style` | The enter transition is about to run.                |
 | `data-ending-style`   | The exit transition is running.                      |
+
+### RdxComboboxPortal
+
+Mount the popup at `document.body` or pass a custom `[container]`. Use `[keepMounted]="true"`
+on the portal template to retain its children after closing. The positioner is hidden after the
+exit finishes and its children are available again on the next open.
+
+<ArgTypes of={RdxComboboxPortal} />
 
 ### RdxComboboxValue
 

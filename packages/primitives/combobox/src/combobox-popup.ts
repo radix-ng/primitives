@@ -1,4 +1,4 @@
-import { afterRenderEffect, computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject, Injector, input } from '@angular/core';
 import {
     RDX_FLOATING_REGISTRATION,
     RDX_FLOATING_ROOT_CONTEXT,
@@ -6,24 +6,57 @@ import {
     useAnchoredScrollLock
 } from '@radix-ng/primitives/core';
 import { RdxDismiss } from '@radix-ng/primitives/dismissable-layer';
-import { injectPopperContentWrapperContext, RdxPopperContent } from '@radix-ng/primitives/popper';
+import {
+    provideFloatingFocusManagerConfig,
+    RdxFloatingFocusManager,
+    RdxInitialFocus,
+    RdxInteractionType,
+    RdxReturnFocus
+} from '@radix-ng/primitives/floating-focus-manager';
+import { RdxPopperContent, RdxPopperContentWrapper } from '@radix-ng/primitives/popper';
 import { injectComboboxRootContext } from './combobox-root';
 
 /**
- * The popup surface. Composes the popper content (for `data-side` / `data-align`) and a dismissable
- * layer for outside-dismiss. It does **not** trap focus — focus stays in the input throughout.
+ * The popup surface. Search inside the popup receives focus on open and returns it on close.
+ * With an external search input, focus stays on the input by default.
  *
  * @group Components
  */
 @Directive({
     selector: '[rdxComboboxPopup]',
     exportAs: 'rdxComboboxPopup',
-    hostDirectives: [RdxPopperContent, RdxFloatingNodeRegistration],
+    hostDirectives: [RdxPopperContent, RdxFloatingNodeRegistration, RdxFloatingFocusManager],
+    providers: [
+        provideFloatingFocusManagerConfig(() => {
+            const root = injectComboboxRootContext();
+            const positioner = inject(RdxPopperContentWrapper, { optional: true });
+            const injector = inject(Injector);
+            const popup = () => injector.get(RdxComboboxPopup);
+            const inputInside = () => root.inputLayout() === 'inside';
+            const reference = () => (inputInside() ? root.triggerElement() : root.inputElement());
+            return {
+                enabled: () => root.open() || root.transitionStatus() === 'ending',
+                initialFocusReady: () => positioner?.isPositioned() ?? true,
+                modal: () => inputInside() && root.modal(),
+                inert: root.modal,
+                initialFocus: () => popup().initialFocus() ?? popup().defaultInitialFocus,
+                returnFocus: () => popup().finalFocus() ?? inputInside(),
+                previousFocusableElement: reference,
+                getInsideElements: () => {
+                    const input = root.inputElement();
+                    return [input, root.triggerElement(), ...(input?.labels ?? [])];
+                },
+                closeOnFocusOut: inputInside,
+                openInteractionType: root.openInteractionType,
+                closeInteractionType: root.closeInteractionType
+            };
+        })
+    ],
     host: {
-        // Base UI: a `dialog` (focusable, tabindex -1) when the input lives inside the popup, otherwise
-        // a presentational wrapper around the `listbox` (the List part owns the listbox role).
         tabindex: '-1',
         '[attr.role]': 'rootContext.inputLayout() === "inside" ? "dialog" : "presentation"',
+        '[attr.aria-modal]':
+            'rootContext.inputLayout() === "inside" && rootContext.open() && rootContext.modal() ? "true" : undefined',
         '[attr.data-open]': 'rootContext.open() ? "" : undefined',
         '[attr.data-closed]': 'rootContext.open() ? undefined : ""',
         '[attr.data-empty]': 'rootContext.visibleCount() === 0 ? "" : undefined',
@@ -36,86 +69,55 @@ export class RdxComboboxPopup {
     protected readonly rootContext = injectComboboxRootContext();
     private readonly floatingContext = inject(RDX_FLOATING_ROOT_CONTEXT);
     private readonly registration = inject(RDX_FLOATING_REGISTRATION, { optional: true });
-    private readonly popper = injectPopperContentWrapperContext();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly manager = inject(RdxFloatingFocusManager);
+
+    /** Where to focus on open. Accepts a target, a boolean, or an interaction-aware callback. */
+    readonly initialFocus = input<RdxInitialFocus>();
+
+    /** Where to return focus on close. Accepts a target, a boolean, or an interaction-aware callback. */
+    readonly finalFocus = input<RdxReturnFocus>();
+
+    private readonly defaultInitialFocus = (interaction: RdxInteractionType) => {
+        if (this.rootContext.inputLayout() !== 'inside') return false;
+        return interaction === 'touch' ? this.element : this.rootContext.inputElement();
+    };
 
     constructor() {
-        // Activation policy (ADR 0016 §2 + §3): lock page scroll while a modal popup is OPEN. The gate
-        // keys on `open` (not mounted), so the lock releases at close-start — before the exit animation
-        // finishes — even though the popup stays mounted through it. For a **touch** open the anchored
-        // helper only locks when the popup is effectively viewport-width, so a small dropdown stays
-        // swipe-to-dismissable on mobile (§3).
         useAnchoredScrollLock(
             computed(() => this.rootContext.open() && this.rootContext.modal()),
-            {
-                touchOpen: () => this.rootContext.openedByTouch(),
-                element: () => this.element
-            }
+            { touchOpen: this.rootContext.openedByTouch, element: () => this.element }
         );
 
-        // The popup's animation determines when the open/close transition (onOpenChangeComplete) is done.
         const unregister = this.rootContext.registerTransitionElement(this.element);
-        // Track mounted state so Escape can tell "closing this open popup" from "already closed".
         this.rootContext.setPopupMounted(true);
+        this.floatingContext.setFloatingElement(this.element);
         inject(DestroyRef).onDestroy(() => {
             unregister();
             this.rootContext.setPopupMounted(false);
+            if (this.floatingContext.floatingElement === this.element) this.floatingContext.setFloatingElement(null);
         });
 
-        // The popup is this layer's floating element (the inside surface for containment checks).
-        this.floatingContext.setFloatingElement(this.element);
-
-        // Dismissal (ADR 0015): an outside press, or focus leaving everything, closes the combobox. The
-        // input / trigger / chips / clear are registered as "inside" (RdxFloatingInsideElement), so the
-        // input keeping focus — or a press on those parts — never self-dismisses. Escape is owned by the
-        // input (it preventDefaults + closes), so the capability does not handle it (`escapeKey: false`).
         new RdxDismiss(this.floatingContext, () => this.registration?.node() ?? null, {
-            escapeKey: () => false,
+            // The input handles Escape itself, including IME and closed-input behavior.
+            escapeKey: (event) => event.target !== this.rootContext.inputElement(),
             outsidePress: () => true,
-            focusOutside: () => true,
+            focusOutside: () => this.rootContext.inputLayout() !== 'inside',
             onDismiss: (reason, event) =>
-                this.rootContext.closePopup(true, reason === 'focus-outside' ? 'focus-out' : 'outside-press', event)
+                this.rootContext.closePopup(
+                    true,
+                    reason === 'escape-key' ? reason : reason === 'focus-outside' ? 'focus-out' : 'outside-press',
+                    event
+                )
         });
 
-        // For the "input inside the popup" pattern, move focus to the input once the popup is
-        // positioned. Use `afterRenderEffect` (not `effect`): when `isPositioned` flips true the
-        // popup's final position/visibility is applied in the *following* render, so a synchronous
-        // `effect` would call `focus()` while the element is still unfocusable and silently no-op.
-        afterRenderEffect(() => {
-            if (!this.popper.isPositioned() || !this.rootContext.open()) {
-                return;
-            }
-            const input = this.rootContext.inputElement();
-            if (input && input.closest('[rdxComboboxPopup]')) {
-                // Base UI: a touch-open focuses the popup itself so Android keeps the virtual keyboard
-                // closed; mouse/keyboard opens focus (and select) the search input as usual.
-                if (this.rootContext.openedByTouch()) {
-                    this.element.focus();
-                } else {
-                    input.focus();
-                    input.select();
-                }
-            }
-        });
+        this.manager.focusOut.subscribe((event) => this.rootContext.closePopup(true, 'focus-out', event));
     }
 
-    /**
-     * Base UI focus handoff: if focus lands on the popup or the list (the `tabindex="-1"` programmatic
-     * focus targets), hand it back to the input so arrow-key navigation (`aria-activedescendant`) keeps
-     * working. Skipped for a touch interaction, where focus is intentionally parked on the popup to keep
-     * the Android virtual keyboard closed.
-     */
+    /** Keep virtual list navigation on the search input when the list is focused programmatically. */
     onFocusIn(event: FocusEvent): void {
-        if (this.rootContext.openedByTouch()) {
-            return;
-        }
-        const input = this.rootContext.inputElement();
+        if (!this.rootContext.open() || this.rootContext.openedByTouch() || this.initialFocus() != null) return;
         const target = event.target as HTMLElement | null;
-        if (!input || !target || target === input) {
-            return;
-        }
-        if (target === this.element || target.matches('[rdxComboboxList]')) {
-            input.focus();
-        }
+        if (target === this.element || target?.id === this.rootContext.listId) this.rootContext.focusInput();
     }
 }

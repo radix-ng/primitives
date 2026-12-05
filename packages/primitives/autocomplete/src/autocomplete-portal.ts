@@ -17,7 +17,7 @@ import { rdxDevError } from '@radix-ng/primitives/core';
 @Directive({
     selector: 'ng-template[rdxAutocompletePortal]',
     exportAs: 'rdxAutocompletePortal',
-    hostDirectives: [{ directive: RdxComboboxPortal, inputs: ['container'] }]
+    hostDirectives: [{ directive: RdxComboboxPortal, inputs: ['container', 'keepMounted'] }]
 })
 export class RdxAutocompletePortal {}
 

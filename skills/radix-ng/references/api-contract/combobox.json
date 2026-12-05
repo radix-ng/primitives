@@ -216,12 +216,24 @@
       "directive": "RdxComboboxPopup",
       "selector": "[rdxComboboxPopup]",
       "exportAs": "rdxComboboxPopup",
-      "description": "The popup surface. Composes the popper content (for `data-side` / `data-align`) and a dismissable\nlayer for outside-dismiss. It does **not** trap focus — focus stays in the input throughout.",
+      "description": "The popup surface. Search inside the popup receives focus on open and returns it on close.\nWith an external search input, focus stays on the input by default.",
       "hostDirectives": [
         "RdxPopperContent",
-        "RdxFloatingNodeRegistration"
+        "RdxFloatingNodeRegistration",
+        "RdxFloatingFocusManager"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "finalFocus",
+          "type": "RdxReturnFocus",
+          "description": "Where to return focus on close. Accepts a target, a boolean, or an interaction-aware callback."
+        },
+        {
+          "name": "initialFocus",
+          "type": "RdxInitialFocus",
+          "description": "Where to focus on open. Accepts a target, a boolean, or an interaction-aware callback."
+        }
+      ],
       "outputs": []
     },
     {
@@ -237,6 +249,11 @@
           "name": "container",
           "type": "RdxPortalContainer",
           "description": "Optional container to portal the content into. Defaults to `document.body`. Declared here (and\nforwarded to the composed {@link RdxPortalPresence}) so the autocomplete portal can re-expose it\nthrough its own `hostDirectives`."
+        },
+        {
+          "name": "keepMounted",
+          "default": "false",
+          "description": "Retain the portal view and hide it once the popup completes its close."
         }
       ],
       "outputs": []

@@ -2637,8 +2637,9 @@ Alert Dialog composes the corresponding Dialog parts. These hooks are inherited 
 
 Autocomplete is headless — it ships no styles and exposes state via `data-*` attributes. It is built on
 the same engine as [Combobox](components/combobox.md), configured for a single, free-form
-string value: typing, picking a suggestion, or clearing all change one string. DOM focus stays in the
-`<input>` at all times; the active option is virtual (`data-highlighted` + `aria-activedescendant`).
+string value. Typing, picking a suggestion, and clearing all update that string. When browsing
+suggestions from the input, DOM focus stays there and `aria-activedescendant` identifies the
+highlighted suggestion.
 
 Use Autocomplete for free-form entry with suggestions (search boxes, command inputs); use Combobox when
 the value is a chosen item (or items) rather than the typed text.
@@ -5096,6 +5097,10 @@ accept them through `openChange`. Use `[(value)]` or the form control for editab
 
 `onValueChange` emits `{ value, reason, eventDetails }` and is cancelable via `eventDetails.cancel()`.
 
+For externally animated exits, call `eventDetails.preventUnmountOnClose()` during a close request
+and call `root.unmount()` on the exported Root directive when the animation finishes.
+Reopening cancels the previous exit. `onOpenChangeComplete` emits after the current transition finishes.
+
 ### RdxAutocompleteInput
 
 The text input. Holds focus; in `both` / `inline` modes it shows the inline completion.
@@ -5129,6 +5134,15 @@ Items have no `data-selected`: autocomplete does not commit a selection.
 
 The popup surface. Apply to a container element (typically a `<div>`).
 
+With the search input inside the popup, opening by mouse or keyboard focuses the input. Touch
+focuses the popup so it can open without raising the virtual keyboard. Closing returns focus to
+the trigger by default. In modal mode, Tab cycles inside the popup. An external search input
+keeps focus by default.
+
+Use `[initialFocus]` and `[finalFocus]` to choose an element or supply a callback that receives
+the opening or closing interaction type. Pass `false` to skip that focus move, or `true` for the
+focus manager's default behavior.
+
 | Attribute             | Present when / value                 |
 | --------------------- | ------------------------------------ |
 | `data-open`           | The popup is open.                   |
@@ -5138,6 +5152,12 @@ The popup surface. Apply to a container element (typically a `<div>`).
 | `data-align`          | The resolved placement alignment.    |
 | `data-starting-style` | The enter transition is starting.    |
 | `data-ending-style`   | The exit transition is running.      |
+
+### RdxAutocompletePortal
+
+Mount the popup at `document.body` or pass a custom `[container]`. Use `[keepMounted]="true"`
+on the portal template to retain its children after closing. The positioner is hidden after the
+exit finishes and its children are available again on the next open.
 
 ### RdxAutocompletePositioner
 
@@ -8594,10 +8614,9 @@ Disabled triggers remain focusable and expose `aria-disabled`.
 
 #### A filterable select: a text input that filters a list of options, with the highlighted option tracked via `aria-activedescendant`.
 
-Combobox is headless — it ships no styles and exposes state via `data-*` attributes. Unlike Select,
-DOM focus stays in the `<input>` at all times; the active option is virtual (`data-highlighted` +
-`aria-activedescendant`). It does not accept free-form text — the input always reflects the current
-selection when closed. For free-form entry whose value is the typed text, reach for
+Combobox is headless and exposes state via `data-*` attributes. When browsing options from the
+input, DOM focus stays in the input and `aria-activedescendant` identifies the highlighted option.
+The selection value comes from an option. For free-form entry whose value is the typed text, reach for
 [Autocomplete](components/autocomplete.md).
 
 ```typescript
@@ -11479,6 +11498,10 @@ implements `ControlValueAccessor`.
 `{ value, eventDetails }`; both are cancelable via `eventDetails.cancel()`. The root host exposes
 `data-disabled`.
 
+For externally animated exits, call `eventDetails.preventUnmountOnClose()` during a close request
+and call `root.unmount()` on the exported Root directive when the animation finishes.
+Reopening cancels the previous exit. `onOpenChangeComplete` emits after the current transition finishes.
+
 ### RdxComboboxInput
 
 The text input. Carries `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-autocomplete`,
@@ -11532,7 +11555,16 @@ Positions the popup relative to the input. Accepts the popper positioning inputs
 
 ### RdxComboboxPopup
 
-The popup surface (composes the popper content + dismissable layer). Does not trap focus.
+The popup surface. Apply to a container element (typically a `<div>`).
+
+With the search input inside the popup, opening by mouse or keyboard focuses the input. Touch
+focuses the popup so it can open without raising the virtual keyboard. Closing returns focus to
+the trigger by default. In modal mode, Tab cycles inside the popup. An external search input
+keeps focus by default.
+
+Use `[initialFocus]` and `[finalFocus]` to choose an element or supply a callback that receives
+the opening or closing interaction type. Pass `false` to skip that focus move, or `true` for the
+focus manager's default behavior.
 
 **Data attributes**
 
@@ -11545,6 +11577,12 @@ The popup surface (composes the popper content + dismissable layer). Does not tr
 | `data-align`          | Resolved alignment — `start` / `center` / `end`.     |
 | `data-starting-style` | The enter transition is about to run.                |
 | `data-ending-style`   | The exit transition is running.                      |
+
+### RdxComboboxPortal
+
+Mount the popup at `document.body` or pass a custom `[container]`. Use `[keepMounted]="true"`
+on the portal template to retain its children after closing. The positioner is hidden after the
+exit finishes and its children are available again on the next open.
 
 ### RdxComboboxValue
 

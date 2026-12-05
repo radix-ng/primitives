@@ -124,7 +124,13 @@ This confirms the registry-backed behavior described in [ADR 0086](../../../docs
 - [Four paired scenarios](../../../apps/parity-testing/primitives/combobox/tests/combobox.parity.spec.ts) cover defaults, selection, grouped and external filtering, and native submission.
 - [SSR consumer page](../../../apps/radix-ssr-testing/src/app/components/combobox/page.ts) exists. Its presence does not prove initial-state, lifecycle or hydration equivalence; inspect actual assertions.
 
-Next compare multiple selections, object equality and chips with grouped virtualized results, and focus/exit behavior.
+The [shared picker popup scenarios](../../../apps/parity-testing/primitives/combobox/tests/combobox.parity.spec.ts)
+compare custom initial and final focus, modal Tab cycling, close holds, reopening before release
+and explicit `unmount()`. Combobox exercises removal after unmount, and Autocomplete exercises
+`Portal.keepMounted` with the same popup implementation and a hidden view after exit.
+
+Next compare multiple selections, object equality and chips with grouped virtualized results, plus
+touch and nested-popup focus interactions.
 See the
 [verification skill](../../../.agents/skills/radix-testing/SKILL.md),
 [matrix index](../../../docs/engineering/parity-matrices.md) and

@@ -298,10 +298,8 @@ export class RdxAutocompleteInput {
                 }
                 break;
             case 'Tab':
-                // Tab dismisses a real popup and lets focus move on. With no popup (the always-open,
-                // inline "command palette" layout), Tab must NOT close — it just moves focus within the
-                // surrounding dialog. Guard on `popupMounted` so closing doesn't tear down that dialog.
-                if (open && this.root.popupMounted()) {
+                // Inside the popup, the floating focus manager owns Tab.
+                if (open && this.root.popupMounted() && this.root.inputLayout() === 'outside') {
                     this.root.closePopup('none', event);
                 }
                 break;

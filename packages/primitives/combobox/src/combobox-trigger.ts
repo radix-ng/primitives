@@ -58,20 +58,18 @@ export class RdxComboboxTrigger {
         inject(DestroyRef).onDestroy(() => this.rootContext.registerTrigger(null));
     }
 
-    // Record whether the opening interaction is touch, so the popup can keep focus off the inner input
-    // (and Android's virtual keyboard closed) when the input lives inside the popup.
     onPointerDown(event: PointerEvent): void {
         if (!this.rootContext.disabledState()) {
             this.pressed.set(true);
+            this.rootContext.recordTriggerPointerType(event.pointerType);
         }
-        this.rootContext.setOpenedByTouch(event.pointerType === 'touch');
     }
 
     onClick(event: MouseEvent): void {
         if (this.rootContext.open()) {
             this.rootContext.closePopup(true, 'trigger-press', event);
         } else {
-            this.rootContext.focusInput();
+            if (this.rootContext.inputLayout() === 'outside') this.rootContext.focusInput();
             this.rootContext.openForBrowse('trigger-press', event);
         }
     }
@@ -84,9 +82,7 @@ export class RdxComboboxTrigger {
         // auto-focus then moves focus to the input (whether it lives inside or outside the popup).
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
-            // A keyboard open must focus the input, not the popup — clear any prior touch flag.
-            this.rootContext.setOpenedByTouch(false);
-            this.rootContext.focusInput();
+            if (this.rootContext.inputLayout() === 'outside') this.rootContext.focusInput();
             this.rootContext.navigateByKeyboard(event.key === 'ArrowUp' ? -1 : 1, event);
         }
     }

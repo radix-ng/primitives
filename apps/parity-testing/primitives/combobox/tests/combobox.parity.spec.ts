@@ -19,7 +19,7 @@ class Driver {
 
     async goto(name: string) {
         await this.page.goto('/' + this.framework + '.html?case=' + name);
-        await expect(this.input).toBeVisible();
+        await expect(name.endsWith('-popup-lifecycle') ? this.page.getByTestId('trigger') : this.input).toBeVisible();
         this.metadata = await this.page.evaluate(() => window.comboboxParity.reference);
     }
 
@@ -65,7 +65,63 @@ class Driver {
 }
 
 const fruits = ['Apple', 'Apricot', 'Pear'];
+const popupScenarios = (['combobox', 'autocomplete'] as const).map((family) => ({
+    name: `${family}-popup-lifecycle`,
+    async run(d: Driver) {
+        const trigger = d.page.getByTestId('trigger');
+        const popup = d.page.getByTestId('popup');
+        const input = d.page.getByTestId('input');
+        const initial = d.page.getByTestId('initial');
+        const final = d.page.getByTestId('final');
+        const expectedCount = family === 'autocomplete' ? 1 : 0;
+        const complete = () => d.page.evaluate(() => window.comboboxParity.completions);
+        const release = () => d.page.getByTestId('release').evaluate((button: HTMLButtonElement) => button.click());
+        const state = () =>
+            d.page.evaluate(() => ({
+                focus: (document.activeElement as HTMLElement | null)?.dataset.testid,
+                mounted: !!document.querySelector('[data-testid="popup"]'),
+                completions: window.comboboxParity.completions,
+                initialFocus: window.comboboxParity.initialFocus,
+                finalFocus: window.comboboxParity.finalFocus
+            }));
+
+        await expect(popup).toHaveCount(expectedCount);
+        await expect(popup).toBeHidden();
+        await trigger.press('Enter');
+        await expect(initial).toBeFocused();
+        await expect.poll(complete).toEqual([true]);
+        await d.page.keyboard.press('Tab');
+        await expect(input).toBeFocused();
+        await d.page.keyboard.press('Tab');
+        await expect(initial).toBeFocused();
+        d.checkpoints.push({ name: 'modal focus cycles inside popup', state: await state() });
+
+        await input.press('Escape');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(popup).toBeVisible();
+        expect(await complete()).toEqual([true]);
+
+        // Reopening invalidates the first hold. A stale release must leave the reopened view alive.
+        await trigger.press('Enter');
+        await expect(popup).toBeVisible();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await release();
+        await expect(initial).toBeFocused();
+        await expect.poll(complete).toEqual([true, true]);
+
+        await initial.press('Escape');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(popup).toBeVisible();
+        await release();
+        await expect(popup).toBeHidden();
+        await expect(popup).toHaveCount(expectedCount);
+        await expect(final).toBeFocused();
+        await expect.poll(complete).toEqual([true, true, false]);
+        d.checkpoints.push({ name: 'manual exit completes and returns focus', state: await state() });
+    }
+}));
 const scenarios = [
+    ...popupScenarios,
     {
         name: 'ownership',
         async run(d: Driver) {

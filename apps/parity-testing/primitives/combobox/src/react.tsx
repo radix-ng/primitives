@@ -13,9 +13,11 @@ import {
     owned,
     ownedQuery,
     popupClass,
+    popupLifecycle,
     queryItems,
     serverResults
 } from './contract';
+import { ReactPickerLifecycle } from './popup-lifecycle.react';
 
 const probe = installProbe();
 
@@ -115,4 +117,4 @@ function ReactCombobox() {
         </>
     );
 }
-createRoot(document.getElementById('root')!).render(<ReactCombobox />);
+createRoot(document.getElementById('root')!).render(popupLifecycle ? <ReactPickerLifecycle /> : <ReactCombobox />);

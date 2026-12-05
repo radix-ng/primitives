@@ -2,8 +2,9 @@
 
 Compares Radix NG with unmodified Base UI **1.9.0**, pinned by
 [reference.json](../../reference.json). The suite covers G1–G4 from the
-[Autocomplete matrix](../../../../packages/primitives/autocomplete/PARITY.md): **209 scenarios / 627
-comparisons**, without skips or reviewed exceptions. G1 contributes 14 initial-state cases; G2 adds
+[Autocomplete matrix](../../../../packages/primitives/autocomplete/PARITY.md): **210 scenarios / 630
+comparisons**, without skips or reviewed exceptions. G1 contributes 14 initial-state cases and
+one controlled open scenario; G2 adds
 79 navigation cases; G3 adds 44 read-only cases; G4 adds 72 value/query/preview cases.
 
 ```bash
@@ -16,7 +17,7 @@ pnpm test-parity autocomplete --project=chromium
 | Omitted and initial default inputs | Empty/closed, default text, default open                                               |
 | Explicit input precedence          | Empty text, closed popup, nonempty text, open popup, combined falsy inputs             |
 | One-time defaults                  | Initially absent defaults, changed defaults, Clear/Escape followed by changed defaults |
-| Application ownership              | Accepted external nonempty/empty and open/closed updates                               |
+| Application ownership              | Accepted external updates plus ignored Trigger and Escape requests                     |
 | Root lifetime                      | Destroy/recreate reads the new defaults without changing the old instance              |
 
 Angular fixtures genuinely omit uncontrolled model bindings. Controlled models use ordinary

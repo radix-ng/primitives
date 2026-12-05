@@ -16,11 +16,11 @@ Shared preparation, TypeScript tooling and commands are documented in the
 
 ## What is compared
 
-The 118 scenarios produce 338 comparisons and 16 capability skips: 106 desktop/dynamic/geometry/composition cases in
+The 119 scenarios produce 341 comparisons and 16 capability skips: 107 desktop/dynamic/geometry/composition cases in
 Chromium, Firefox and WebKit, eight touch-tap cases in Chromium/WebKit and four touch-gesture cases
 in Chromium. They exercise
 keyboard/typeahead, pointer/multiple selection, disabled/read-only states,
-open/value/close cancellation, imperative close and deferred unmount/reopen, native form reset,
+ignored controlled opening, open/value/close cancellation, imperative close and deferred unmount/reopen, native form reset,
 object/array values, Tab/Shift+Tab and focus outside. The default and opt-in Angular focus policies
 are separate scenarios. Both fixtures use uncontrolled defaults and their real public actions.
 Adapters record callbacks; they never synchronize values, focus, open state or lifecycle completion.

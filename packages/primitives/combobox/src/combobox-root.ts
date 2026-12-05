@@ -99,7 +99,6 @@ export interface RdxComboboxOpenChange {
 interface RdxComboboxOpenChangeTransaction {
     payload: RdxComboboxOpenChange;
     eventDetails: RdxComboboxOpenChangeEventDetails;
-    shouldPreventUnmountOnClose: () => boolean;
 }
 
 /** Why the selected value changed (Base UI value-change `reason`). */
@@ -172,7 +171,8 @@ const context = () => {
         itemId: (index: number) => engine.itemId(index),
         isKeyboardActive: () => engine.isKeyboardActive(),
         setKeyboardActive: (value: boolean) => engine.setKeyboardActive(value),
-        renderLifecycle: engine.renderLifecycle,
+        renderLifecycle: engine.lifecycle.renderLifecycle,
+        registerPresence: engine.lifecycle.registerPresence,
         transitionStatus: engine.transitionStatus,
         registerTransitionElement: engine.registerTransitionElement,
         visibleCount: engine.visibleCount,
@@ -197,7 +197,10 @@ const context = () => {
         inputLayout: engine.inputLayout,
         setInputLayout: (layout: ComboboxInputLayout) => engine.setInputLayout(layout),
         openedByTouch: engine.openedByTouch,
-        setOpenedByTouch: (value: boolean) => engine.setOpenedByTouch(value),
+        openInteractionType: engine.openInteractionType,
+        closeInteractionType: engine.closeInteractionType,
+        triggerElement: () => engine.triggerElement,
+        recordTriggerPointerType: engine.recordTriggerPointerType,
         popupMounted: engine.popupMounted,
         setPopupMounted: (value: boolean) => engine.setPopupMounted(value),
         registerTrigger: (el: HTMLElement | null) => engine.setTrigger(el),
@@ -530,9 +533,7 @@ export class RdxComboboxRoot
     readonly touchedState = this.formUi.touchedState;
     /** @ignore */
     readonly dirtyState = this.formUi.dirtyState;
-    private readonly preventUnmountOnClose = signal(false);
-    private pendingOpenChange?: { open: boolean; commit: () => void };
-    readonly present = computed(() => this.open() || this.preventUnmountOnClose());
+    private pendingOpenChange?: { open: boolean; commit: () => void; unmount?: boolean };
 
     /**
      * Whether the input text is a fresh user query rather than the current selection's label. While
@@ -560,7 +561,6 @@ export class RdxComboboxRoot
     private readonly engine: ComboboxEngine = useComboboxEngine({
         injector: this.injector,
         listIdPrefix: 'rdx-combobox-list-',
-        popupSelector: '[rdxComboboxPopup]',
         open: this.open,
         query: this.query,
         filteringEnabled: this.filteringEnabled,
@@ -577,7 +577,6 @@ export class RdxComboboxRoot
         rowOf: (element) => element.closest('[rdxComboboxRow]'),
         itemToString: (value) => this.labelFor(value),
         onItemHighlighted: (details) => this.onItemHighlighted.emit(details),
-        onOpenChange: () => {},
         onOpenChangeComplete: (open) => this.onOpenChangeComplete.emit(open)
     });
 
@@ -629,6 +628,9 @@ export class RdxComboboxRoot
         return this.engine.activeId;
     }
 
+    /** @internal Portal mount intent follows logical open and an accepted manual exit hold. */
+    readonly present = this.engine.lifecycle.present;
+
     private onChange?: (value: ComboboxValue | null) => void;
     private onTouched?: () => void;
 
@@ -648,7 +650,9 @@ export class RdxComboboxRoot
         // as "inside" and never dismisses (ADR 0015).
         effect(() => {
             const input = this.engine.inputElement();
-            this.floatingContext.setReferenceElement(input ?? null);
+            this.floatingContext.setReferenceElement(
+                this.engine.inputLayout() === 'inside' ? this.engine.triggerElement : input
+            );
             // A wrapped input still registers by DI, but Angular content queries cannot see across its view.
             this.popper.anchorOverride.set(
                 this.popper.anchor() || this.engine.inputLayout() === 'inside' ? undefined : (input ?? undefined)
@@ -684,8 +688,12 @@ export class RdxComboboxRoot
             previousOpen = open;
             const pending = this.pendingOpenChange;
             this.pendingOpenChange = undefined;
-            if (pending?.open === open) pending.commit();
-            else if (open) this.preventUnmountOnClose.set(false);
+            if (pending?.open === open) {
+                pending.commit();
+                if (pending.unmount) this.engine.lifecycle.unmount();
+            } else if (this.openInput() !== undefined) {
+                this.engine.setInteractionType(open);
+            }
         });
 
         // Virtualized object values can't be labelled from the DOM (items aren't registered) — without
@@ -734,14 +742,12 @@ export class RdxComboboxRoot
         reason: RdxComboboxOpenChangeReason = 'none',
         event: Event = new Event('combobox.open-change')
     ): void {
-        if (!this.open()) {
-            this.typed.set(false);
-        }
-        this.setOpen(true, reason, event);
-        this.engine.selectInputText();
-        if (this.autoHighlightMode() === 'always') {
-            this.engine.setPendingHighlightEdge('first');
-        }
+        const opening = !this.open();
+        this.setOpen(true, reason, event, () => {
+            if (opening) this.typed.set(false);
+            if (this.engine.inputLayout() === 'outside') this.engine.selectInputText();
+            if (this.autoHighlightMode() === 'always') this.engine.setPendingHighlightEdge('first');
+        });
     }
 
     /** Opens the popup and highlights the given edge once the list mounts. */
@@ -750,12 +756,12 @@ export class RdxComboboxRoot
         reason: RdxComboboxOpenChangeReason = 'list-navigation',
         event: Event = new Event('combobox.open-change')
     ): void {
-        if (!this.open()) {
-            this.typed.set(false);
-        }
-        this.setOpen(true, reason, event);
-        this.engine.selectInputText();
-        this.engine.setPendingHighlightEdge(edge);
+        const opening = !this.open();
+        this.setOpen(true, reason, event, () => {
+            if (opening) this.typed.set(false);
+            if (this.engine.inputLayout() === 'outside') this.engine.selectInputText();
+            this.engine.setPendingHighlightEdge(edge);
+        });
     }
 
     /**
@@ -797,6 +803,7 @@ export class RdxComboboxRoot
         onCommit?: () => void
     ): boolean {
         if (open === this.open()) {
+            onCommit?.();
             return true;
         }
 
@@ -804,7 +811,10 @@ export class RdxComboboxRoot
             return false;
         }
 
+        const transaction = this.engine.lifecycle.prepareOpenChange(open, event);
+        const interactionType = this.engine.getInteractionType(event);
         const change = this.createOpenChangeEvent(open, reason, event);
+        change.eventDetails.preventUnmountOnClose = transaction.preventUnmountOnClose;
         this.onOpenChange.emit(change.payload);
 
         if (change.eventDetails.isCanceled()) {
@@ -812,7 +822,8 @@ export class RdxComboboxRoot
         }
 
         const commit = () => {
-            this.preventUnmountOnClose.set(!open && change.shouldPreventUnmountOnClose());
+            this.engine.setInteractionType(open, interactionType);
+            transaction.commit();
             onCommit?.();
         };
         if (this.openInput() === undefined) {
@@ -823,6 +834,15 @@ export class RdxComboboxRoot
         }
         this.openChange.emit(open);
         return true;
+    }
+
+    /** Finish a pending close after an external animation. */
+    unmount(): void {
+        if (this.open() && this.pendingOpenChange?.open === false) {
+            this.pendingOpenChange.unmount = true;
+            return;
+        }
+        this.engine.lifecycle.unmount();
     }
 
     closePopup(
@@ -962,7 +982,7 @@ export class RdxComboboxRoot
                 this.setLabel(textValue);
             }
             this.closePopup(false, 'item-press', event);
-            this.engine.restoreFocusAfterSelect(activeBefore);
+            this.engine.keepExternalInputFocus(activeBefore);
             this.maybeSubmit();
             return;
         }
@@ -989,7 +1009,7 @@ export class RdxComboboxRoot
             }
             this.setLabel(textValue);
             this.closePopup(false, 'item-press', event);
-            this.engine.restoreFocusAfterSelect(activeBefore);
+            this.engine.keepExternalInputFocus(activeBefore);
         }
 
         this.maybeSubmit();
@@ -1121,8 +1141,7 @@ export class RdxComboboxRoot
                 trigger: change.eventDetails.trigger,
                 eventDetails: change.eventDetails
             },
-            eventDetails: change.eventDetails,
-            shouldPreventUnmountOnClose: change.shouldPreventUnmountOnClose
+            eventDetails: change.eventDetails
         };
     }
 

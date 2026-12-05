@@ -1,4 +1,4 @@
-import { Directive, input, isDevMode } from '@angular/core';
+import { booleanAttribute, Directive, inject, input, isDevMode } from '@angular/core';
 import { rdxDevError } from '@radix-ng/primitives/core';
 import { RdxPortalContainer, RdxPortalPresence } from '@radix-ng/primitives/portal';
 import { provideRdxPresenceContext } from '@radix-ng/primitives/presence';
@@ -21,7 +21,12 @@ import { injectComboboxRootContext } from './combobox-root';
     providers: [
         provideRdxPresenceContext(() => {
             const root = injectComboboxRootContext();
-            return { present: root.present, renderLifecycle: root.renderLifecycle };
+            return {
+                present: root.present,
+                renderLifecycle: root.renderLifecycle,
+                registerPresence: root.registerPresence,
+                keepMounted: inject(RdxComboboxPortal).keepMounted
+            };
         })
     ]
 })
@@ -32,6 +37,9 @@ export class RdxComboboxPortal {
      * through its own `hostDirectives`.
      */
     readonly container = input<RdxPortalContainer>();
+
+    /** Retain the portal view and hide it once the popup completes its close. */
+    readonly keepMounted = input(false, { transform: booleanAttribute });
 }
 
 /**

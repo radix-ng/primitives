@@ -143,7 +143,8 @@ const context = (): RdxComboboxRootContext => {
         itemId: (index: number) => engine.itemId(index),
         isKeyboardActive: () => engine.isKeyboardActive(),
         setKeyboardActive: (value: boolean) => engine.setKeyboardActive(value),
-        renderLifecycle: engine.renderLifecycle,
+        renderLifecycle: engine.lifecycle.renderLifecycle,
+        registerPresence: engine.lifecycle.registerPresence,
         transitionStatus: engine.transitionStatus,
         registerTransitionElement: engine.registerTransitionElement,
         visibleCount: engine.visibleCount,
@@ -168,7 +169,10 @@ const context = (): RdxComboboxRootContext => {
         inputLayout: engine.inputLayout,
         setInputLayout: (layout: ComboboxInputLayout) => engine.setInputLayout(layout),
         openedByTouch: engine.openedByTouch,
-        setOpenedByTouch: (value: boolean) => engine.setOpenedByTouch(value),
+        openInteractionType: engine.openInteractionType,
+        closeInteractionType: engine.closeInteractionType,
+        triggerElement: () => engine.triggerElement,
+        recordTriggerPointerType: engine.recordTriggerPointerType,
         popupMounted: engine.popupMounted,
         setPopupMounted: (value: boolean) => engine.setPopupMounted(value),
         registerTrigger: (el: HTMLElement | null) => engine.setTrigger(el),
@@ -200,7 +204,6 @@ type RdxAutocompleteOpenChangeEventDetails = RdxCancelableChangeEventDetails<Rdx
 interface RdxAutocompleteOpenChangeTransaction {
     payload: RdxComboboxOpenChange;
     eventDetails: RdxAutocompleteOpenChangeEventDetails;
-    shouldPreventUnmountOnClose: () => boolean;
 }
 
 /**
@@ -264,7 +267,7 @@ export class RdxAutocompleteRoot
     readonly open = computed(() => this.openInput() ?? this.uncontrolledOpen());
     /** Accepted open-state requests. Supports `[(open)]`. */
     readonly openChange = output<boolean>();
-    private pendingOpenChange?: { open: boolean; commit: () => void };
+    private pendingOpenChange?: { open: boolean; commit: () => void; unmount?: boolean };
 
     /** Initial open state when uncontrolled. Read once; an explicit `open=false` takes precedence. */
     readonly defaultOpen = input(false, { transform: booleanAttribute });
@@ -410,8 +413,6 @@ export class RdxAutocompleteRoot
     readonly touchedState = this.formUi.touchedState;
     /** @ignore */
     readonly dirtyState = this.formUi.dirtyState;
-    private readonly preventUnmountOnClose = signal(false);
-    readonly present = computed(() => this.open() || this.preventUnmountOnClose());
 
     /** Whether built-in filtering applies in the current mode (`list` / `both`). */
     private readonly filteringMode = computed(() => this.mode() === 'list' || this.mode() === 'both');
@@ -436,7 +437,6 @@ export class RdxAutocompleteRoot
     private readonly engine: ComboboxEngine = useComboboxEngine({
         injector: this.injector,
         listIdPrefix: 'rdx-autocomplete-list-',
-        popupSelector: '[rdxAutocompletePopup]',
         open: this.open,
         query: this.query,
         filteringEnabled: this.filteringMode,
@@ -456,7 +456,6 @@ export class RdxAutocompleteRoot
         rowOf: (element) => element.closest('[rdxAutocompleteRow]'),
         itemToString: (value) => this.labelFor(value),
         onItemHighlighted: (details, queryChanged) => this.handleItemHighlighted(details, queryChanged),
-        onOpenChange: () => {},
         onOpenChangeComplete: (open) => this.onOpenChangeComplete.emit(open)
     });
 
@@ -519,6 +518,9 @@ export class RdxAutocompleteRoot
         return this.engine.triggerElement;
     }
 
+    /** @internal Portal mount intent follows logical open and an accepted manual exit hold. */
+    readonly present = this.engine.lifecycle.present;
+
     private onChange?: (value: string) => void;
     private onTouched?: () => void;
 
@@ -535,7 +537,11 @@ export class RdxAutocompleteRoot
 
         // Keep the dismissal reference in sync with the input (the anchor) so a press / focus on it counts
         // as "inside" and never dismisses (ADR 0015).
-        effect(() => this.floatingContext.setReferenceElement(this.engine.inputElement() ?? null));
+        effect(() =>
+            this.floatingContext.setReferenceElement(
+                this.engine.inputLayout() === 'inside' ? this.engine.triggerElement : this.engine.inputElement()
+            )
+        );
 
         // Apply uncontrolled defaults once.
         watch([], () => {
@@ -548,8 +554,12 @@ export class RdxAutocompleteRoot
         watch([this.open], ([open]) => {
             const pending = this.pendingOpenChange;
             this.pendingOpenChange = undefined;
-            if (pending?.open === open) pending.commit();
-            else if (open) this.preventUnmountOnClose.set(false);
+            if (pending?.open === open) {
+                pending.commit();
+                if (pending.unmount) this.engine.lifecycle.unmount();
+            } else if (this.openInput() !== undefined) {
+                this.engine.setInteractionType(open);
+            }
         });
 
         // Virtualized object values can't be labelled from the DOM — warn once in dev.
@@ -618,7 +628,10 @@ export class RdxAutocompleteRoot
             return false;
         }
 
+        const transaction = this.engine.lifecycle.prepareOpenChange(open, event);
+        const interactionType = this.engine.getInteractionType(event);
         const change = this.createOpenChangeEvent(open, reason, event);
+        change.eventDetails.preventUnmountOnClose = transaction.preventUnmountOnClose;
         this.onOpenChange.emit(change.payload);
 
         if (change.eventDetails.isCanceled()) {
@@ -626,7 +639,8 @@ export class RdxAutocompleteRoot
         }
 
         const commit = () => {
-            this.preventUnmountOnClose.set(!open && change.shouldPreventUnmountOnClose());
+            this.engine.setInteractionType(open, interactionType);
+            transaction.commit();
             onCommit?.();
         };
         if (this.openInput() === undefined) {
@@ -637,6 +651,15 @@ export class RdxAutocompleteRoot
         }
         this.openChange.emit(open);
         return true;
+    }
+
+    /** Finish a pending close after an external animation. */
+    unmount(): void {
+        if (this.open() && this.pendingOpenChange?.open === false) {
+            this.pendingOpenChange.unmount = true;
+            return;
+        }
+        this.engine.lifecycle.unmount();
     }
 
     closePopup(
@@ -733,7 +756,7 @@ export class RdxAutocompleteRoot
         if (!this.commitValue(label, 'item-press', event)) return;
         this.inlinePreviewState.set(null);
         this.closePopup('item-press', event);
-        this.engine.restoreFocusAfterSelect(activeBefore);
+        this.engine.keepExternalInputFocus(activeBefore);
         this.maybeSubmit();
     }
 
@@ -876,8 +899,7 @@ export class RdxAutocompleteRoot
                 trigger: change.eventDetails.trigger,
                 eventDetails: change.eventDetails
             },
-            eventDetails: change.eventDetails,
-            shouldPreventUnmountOnClose: change.shouldPreventUnmountOnClose
+            eventDetails: change.eventDetails
         };
     }
 

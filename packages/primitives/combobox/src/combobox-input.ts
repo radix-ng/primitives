@@ -278,9 +278,8 @@ export class RdxComboboxInput {
                 }
                 break;
             case 'Tab':
-                // Tab dismisses a real popup and lets focus move on. With no popup mounted (an always-open
-                // inline layout) Tab must NOT close — it just moves focus on. Guard on `popupMounted`.
-                if (open && this.rootContext.popupMounted()) {
+                // Inside the popup, the floating focus manager owns Tab.
+                if (open && this.rootContext.popupMounted() && this.rootContext.inputLayout() === 'outside') {
                     this.rootContext.closePopup(true, 'none', event);
                 }
                 break;

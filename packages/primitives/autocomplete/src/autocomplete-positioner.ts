@@ -1,20 +1,13 @@
-import { afterNextRender, Directive, ElementRef, inject, Injector } from '@angular/core';
-import { setupInternalBackdrop } from '@radix-ng/primitives/core';
+import { Directive } from '@angular/core';
+import { RdxComboboxPositioner } from '@radix-ng/primitives/combobox';
 import {
     DROPDOWN_COLLISION_AVOIDANCE,
     provideRdxPopperContentConfig,
-    provideRdxPopperContentWrapper,
-    RdxPopperContentWrapper
+    provideRdxPopperContentWrapper
 } from '@radix-ng/primitives/popper';
-import { RdxAutocompleteRoot } from './autocomplete-root';
 
 /**
- * Positions the autocomplete popup relative to the input anchor using the popper engine.
- *
- * A "thin" positioner (ADR 0012): it inherits the full popper positioning surface — the inputs
- * (`side`, `sideOffset`, `align`, …), the `placed` output, and the host bindings — from
- * {@link RdxPopperContentWrapper}, and only declares autocomplete's Base UI-aligned defaults through
- * the config provider (the same building block the combobox positioner uses).
+ * Positions the autocomplete popup relative to its anchor, sharing the Combobox positioning runtime.
  *
  * @group Components
  */
@@ -30,20 +23,4 @@ import { RdxAutocompleteRoot } from './autocomplete-root';
         })
     ]
 })
-export class RdxAutocompletePositioner extends RdxPopperContentWrapper {
-    constructor() {
-        super();
-        const root = inject(RdxAutocompleteRoot);
-        const injector = inject(Injector);
-        const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-        // A modal autocomplete isolates the background with an internal backdrop (Base UI); the input stays
-        // clickable through a cutout. (Autocomplete is non-modal by default — usually no backdrop.)
-        afterNextRender(() =>
-            setupInternalBackdrop(host, injector, {
-                isOpen: () => root.open(),
-                shouldRender: () => root.modal(),
-                cutout: () => root.inputElement() ?? null
-            })
-        );
-    }
-}
+export class RdxAutocompletePositioner extends RdxComboboxPositioner {}

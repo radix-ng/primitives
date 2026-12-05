@@ -28,9 +28,11 @@ import {
     owned,
     ownedQuery,
     popupClass,
+    popupLifecycle,
     queryItems,
     serverResults
 } from './contract';
+import { AngularPickerLifecycle } from './popup-lifecycle.angular';
 
 @Component({
     selector: 'parity-combobox-parts',
@@ -163,4 +165,6 @@ class AngularCombobox {
         this.probe.openings.push({ open: change.open, reason: change.reason });
     }
 }
-void bootstrapApplication(AngularCombobox, { providers: [provideZonelessChangeDetection()] });
+void bootstrapApplication(popupLifecycle ? AngularPickerLifecycle : AngularCombobox, {
+    providers: [provideZonelessChangeDetection()]
+});

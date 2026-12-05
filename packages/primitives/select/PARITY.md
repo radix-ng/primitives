@@ -6,9 +6,9 @@ Audited on 2026-11-08; close-lifecycle, focus-policy and arbitrary-Value increme
 reproducible reference. Its package version is 1.9.0; it is not the release tag itself.
 
 This is an API/source audit with linked regression coverage, **not a certification of complete
-behavioral parity**. A shared React/Angular differential runner now defines 118 scenarios:
-106 desktop/dynamic/geometry/composition cases in all three engines, eight tap cases in Chromium/WebKit,
-and four native touch-gesture cases in Chromium (338 comparisons; 16 capability skips).
+behavioral parity**. A shared React/Angular differential runner now defines 119 scenarios:
+107 desktop/dynamic/geometry/composition cases in all three engines, eight tap cases in Chromium/WebKit,
+and four native touch-gesture cases in Chromium (341 comparisons; 16 capability skips).
 It checks this pin and records exact known differences ([runner documentation](../../../apps/parity-testing/primitives/select/README.md),
 [ADR 0029](../../../docs/adr/0029-select-differential-behavior-checks.md)). Rows marked as gaps remain open.
 

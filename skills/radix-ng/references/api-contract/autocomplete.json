@@ -194,12 +194,22 @@
       "directive": "RdxAutocompletePopup",
       "selector": "[rdxAutocompletePopup]",
       "exportAs": "rdxAutocompletePopup",
-      "description": "The popup surface. Composes the popper content (for `data-side` / `data-align`) and a dismissable\nlayer for outside-dismiss. It does **not** trap focus — focus stays in the input throughout. When\nthe input lives **inside** the popup (the \"input in popup\" / emoji-picker pattern), it moves focus\nto the input once the popup is positioned.",
+      "description": "The autocomplete popup surface. Shares positioning, dismissal and focus policy with Combobox Popup.",
       "hostDirectives": [
-        "RdxPopperContent",
-        "RdxFloatingNodeRegistration"
+        "RdxComboboxPopup"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "initialFocus",
+          "type": "RdxInitialFocus",
+          "description": "Where to focus on open. Accepts a target, a boolean, or an interaction-aware callback."
+        },
+        {
+          "name": "finalFocus",
+          "type": "RdxReturnFocus",
+          "description": "Where to return focus on close. Accepts a target, a boolean, or an interaction-aware callback."
+        }
+      ],
       "outputs": []
     },
     {
@@ -215,6 +225,11 @@
           "name": "container",
           "type": "RdxPortalContainer",
           "description": "Optional container to portal the content into. Defaults to `document.body`. Declared here (and\nforwarded to the composed {@link RdxPortalPresence}) so the autocomplete portal can re-expose it\nthrough its own `hostDirectives`."
+        },
+        {
+          "name": "keepMounted",
+          "default": "false",
+          "description": "Retain the portal view and hide it once the popup completes its close."
         }
       ],
       "outputs": []
@@ -230,12 +245,12 @@
       "directive": "RdxAutocompletePositioner",
       "selector": "[rdxAutocompletePositioner]",
       "exportAs": "rdxAutocompletePositioner",
-      "description": "Positions the autocomplete popup relative to the input anchor using the popper engine.\n\nA \"thin\" positioner (ADR 0012): it inherits the full popper positioning surface — the inputs\n(`side`, `sideOffset`, `align`, …), the `placed` output, and the host bindings — from\n{@link RdxPopperContentWrapper}, and only declares autocomplete's Base UI-aligned defaults through\nthe config provider (the same building block the combobox positioner uses).",
+      "description": "Positions the autocomplete popup relative to its anchor, sharing the Combobox positioning runtime.",
       "inputs": [
         {
           "name": "align",
           "type": "Align | undefined",
-          "default": "'start'",
+          "default": "'center'",
           "description": "How to align the popup relative to the specified side. May change when collisions occur."
         },
         {
@@ -313,7 +328,7 @@
         {
           "name": "sideOffset",
           "type": "number | OffsetFunction | undefined",
-          "default": "4",
+          "default": "0",
           "description": "Distance between the anchor and the popup in pixels. Also accepts an {@link OffsetFunction} that\nreads the anchor / positioner dimensions and the resolved side / align."
         },
         {

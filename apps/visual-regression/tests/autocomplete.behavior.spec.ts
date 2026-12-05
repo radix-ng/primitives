@@ -74,6 +74,7 @@ test.describe('Autocomplete inline completion', () => {
         await page.locator(input).pressSequentially('fi');
 
         await expect(page.locator(input)).toHaveValue('fi');
+        await expect(page.locator(visibleItems).first()).toBeVisible();
         await page.locator(input).press('ArrowDown');
         await expect(page.locator(input)).toHaveValue('fix');
 
@@ -159,7 +160,7 @@ test.describe('Autocomplete scroll into view', () => {
         }
 
         // The list scrolled to keep the highlighted option visible.
-        expect(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+        await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
         const active = page.locator(highlighted);
         await expect(active).toBeVisible();
         const box = await active.boundingBox();
