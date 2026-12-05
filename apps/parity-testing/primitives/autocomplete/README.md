@@ -1,11 +1,12 @@
 # Autocomplete state and navigation comparisons
 
 Compares Radix NG with unmodified Base UI **1.9.0**, pinned by
-[reference.json](../../reference.json). The suite covers G1–G4 from the
-[Autocomplete matrix](../../../../packages/primitives/autocomplete/PARITY.md): **210 scenarios / 630
+[reference.json](../../reference.json). The suite covers G1–G4 and selected G7–G8 cases from the
+[Autocomplete matrix](../../../../packages/primitives/autocomplete/PARITY.md): **212 scenarios / 636
 comparisons**, without skips or reviewed exceptions. G1 contributes 14 initial-state cases and
-one controlled open scenario; G2 adds
-79 navigation cases; G3 adds 44 read-only cases; G4 adds 72 value/query/preview cases.
+one controlled open case. G2 adds 79 navigation cases, G3 adds 44 read-only cases, and G4 adds 72
+value/query/preview cases. G7 checks grouped and external results. G8 checks the InputGroup anchor
+width and dismissal on pointer presses.
 
 ```bash
 pnpm test-parity autocomplete
@@ -47,9 +48,8 @@ build, lint, formatting, consumer generation and contributor checks.
 
 Angular Reactive Forms, template forms, Signal Forms and native reset are covered by unit
 regressions. Their Angular form integrations are not synthetic paired React observations. SSR
-coverage establishes initial serialized values/metadata, not client hydration. Read-only,
-query/preview, full event metadata, retained/manual exits, grouped data, geometry and native platform
-compositions remain separate matrix increments. `expected-differences.json` is empty.
+coverage establishes initial serialized values/metadata. The matrix tracks full event metadata,
+remaining popup geometry and native platform compositions. `expected-differences.json` is empty.
 
 ## G2 navigation scope
 

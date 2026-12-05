@@ -4,6 +4,7 @@ import { valueCases, type ValueSettings } from './value';
 export interface Settings {
     ignoreOpen?: boolean;
     groupedAnchor?: boolean;
+    collections?: boolean;
     navigation?: NavigationSettings;
     valueState?: ValueSettings;
     value?: string;
@@ -30,12 +31,14 @@ export const initialCases = {
     'initial-remount-defaults': { defaultValue: 'Seed' }
 } satisfies Record<string, Settings>;
 export type CaseName =
+    | 'collections'
     | keyof typeof initialCases
     | keyof typeof navigationCases
     | keyof typeof readOnlyCases
     | keyof typeof valueCases;
 export const cases: Record<CaseName, Settings> = {
     ...initialCases,
+    collections: { collections: true },
     ...navigationCases,
     ...readOnlyCases,
     ...valueCases

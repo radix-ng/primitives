@@ -12,6 +12,23 @@ import {
 } from '@radix-ng/primitives/core';
 import { getInteractionTypeFromEvent, RdxInteractionType } from '@radix-ng/primitives/floating-focus-manager';
 
+export interface RdxComboboxGroupData {
+    readonly items: readonly AcceptableValue[];
+    readonly [key: string]: unknown;
+}
+
+export type RdxComboboxCollection = readonly AcceptableValue[] | readonly RdxComboboxGroupData[];
+
+function isGrouped(items: RdxComboboxCollection): items is readonly RdxComboboxGroupData[] {
+    const first = items[0];
+    return first != null && typeof first === 'object' && Array.isArray(first['items']);
+}
+
+function flattenCollection(items: RdxComboboxCollection | undefined): readonly AcceptableValue[] | undefined {
+    if (!items) return undefined;
+    return isGrouped(items) ? items.flatMap((group) => group.items) : items;
+}
+
 /**
  * A combobox item, registered with the engine so it participates in filtering, navigation, and
  * selection. Implemented by `RdxComboboxItem` (and `RdxAutocompleteItem`); the engine depends only on
@@ -93,9 +110,9 @@ export interface ComboboxEngineConfig {
     /** Whether the list is externally virtualized (navigation runs over {@link items} by index). */
     virtualized: Signal<boolean>;
     /** Full set of item values for virtualized mode; `undefined` for DOM-driven lists. */
-    items: Signal<readonly AcceptableValue[] | undefined>;
+    items: Signal<RdxComboboxCollection | undefined>;
     /** Caller-owned results bypass built-in filtering and limiting, including an empty result. */
-    externalItems?: Signal<readonly AcceptableValue[] | undefined>;
+    externalItems?: Signal<RdxComboboxCollection | undefined>;
     isItemEqual?: (a: AcceptableValue, b: AcceptableValue) => boolean;
     /** Filter: `undefined` → default contains; a function → custom; `null` → built-in filtering off. */
     filter: Signal<ComboboxFilter | null | undefined>;
@@ -160,10 +177,13 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     const itemRegistry = useElementRegistry<ComboboxItemRef>({ injector });
     const orderedItems = itemRegistry.items;
 
+    const externalItems = computed(() => flattenCollection(config.externalItems?.()));
+    const sourceItems = computed(() => externalItems() ?? flattenCollection(config.items()));
+
     const visibleItems = computed<readonly ComboboxItemRef[]>(
         () => {
             const items = orderedItems();
-            const external = config.externalItems?.();
+            const external = externalItems();
             if (external !== undefined) {
                 return items.filter((item) =>
                     external.some(
@@ -220,9 +240,9 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     const isVisible = (item: ComboboxItemRef): boolean => visibleSet().has(item);
 
     const filteredItems = computed<readonly AcceptableValue[]>(() => {
-        const external = config.externalItems?.();
+        const external = externalItems();
         if (external !== undefined) return external;
-        const data = config.items();
+        const data = sourceItems();
         if (data === undefined) {
             return visibleItems().map((item) => item.value());
         }
@@ -248,6 +268,26 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
                     : defaultFilter().contains(config.itemToString(value), query)
             )
         );
+    });
+
+    const filteredCollection = computed<RdxComboboxCollection>(() => {
+        const supplied = config.externalItems?.();
+        if (supplied !== undefined) return supplied;
+
+        const collection = config.items();
+        const filtered = filteredItems();
+        if (!collection || !isGrouped(collection)) return filtered;
+
+        // Walk the ordered matches once so group boundaries survive filtering and limits.
+        let next = 0;
+        return collection.flatMap((group) => {
+            const items = group.items.filter((item) => {
+                if (next >= filtered.length || !Object.is(item, filtered[next])) return false;
+                next++;
+                return true;
+            });
+            return items.length ? [{ ...group, items }] : [];
+        });
     });
 
     const visibleCount = computed(() => (config.virtualized() ? filteredItems().length : visibleItems().length));
@@ -556,7 +596,9 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         orderedItems,
         visibleItems,
         visibleCount,
+        sourceItems,
         filteredItems,
+        filteredCollection,
         isVisible,
         registerItem(item: ComboboxItemRef): void {
             itemRegistry.register(item);

@@ -49,28 +49,14 @@ import {
     ComboboxInputLayout,
     ComboboxItemHighlightedDetails,
     ComboboxItemRef,
+    RdxComboboxCollection,
     useComboboxEngine
 } from './combobox-engine';
 
 /** The value a combobox can hold: a single value, an array (multiple mode), or nothing. */
 export type ComboboxValue = AcceptableValue | AcceptableValue[];
 
-export interface RdxComboboxGroupData {
-    readonly items: readonly AcceptableValue[];
-    readonly [key: string]: unknown;
-}
-
-export type RdxComboboxCollection = readonly AcceptableValue[] | readonly RdxComboboxGroupData[];
-
-function isGrouped(items: RdxComboboxCollection): items is readonly RdxComboboxGroupData[] {
-    const first = items[0];
-    return first != null && typeof first === 'object' && Array.isArray(first['items']);
-}
-
-function flattenCollection(items: RdxComboboxCollection | undefined): readonly AcceptableValue[] | undefined {
-    if (!items) return undefined;
-    return isGrouped(items) ? items.flatMap((group) => group.items) : items;
-}
+export type { RdxComboboxCollection, RdxComboboxGroupData } from './combobox-engine';
 
 export type RdxComboboxOpenChangeReason =
     | 'trigger-press'
@@ -432,7 +418,6 @@ export class RdxComboboxRoot
 
     /** Caller-filtered values or groups, including an empty result. */
     readonly filteredItemsInput = input<RdxComboboxCollection>(undefined, { alias: 'filteredItems' });
-    private readonly flatItems = computed(() => flattenCollection(this.items()));
 
     /**
      * Whether the list is externally virtualized — only a window of items is rendered, so navigation
@@ -554,7 +539,6 @@ export class RdxComboboxRoot
             ? undefined
             : this.filteredItemsInput()
     );
-    private readonly externalItems = computed(() => flattenCollection(this.externalCollection()));
 
     /** Built-in filtering always applies for combobox (the `none` filter is handled inside the engine). */
     private readonly filteringEnabled = signal(true);
@@ -569,8 +553,8 @@ export class RdxComboboxRoot
         loopFocus: this.loopFocus,
         autoHighlightMode: this.autoHighlightMode,
         virtualized: this.virtualized,
-        items: this.flatItems,
-        externalItems: this.externalItems,
+        items: this.items,
+        externalItems: this.externalCollection,
         isItemEqual: (a, b) => itemsEqual(a, b, this.isItemEqualToValue()),
         filter: this.filter,
         locale: this.locale,
@@ -603,22 +587,7 @@ export class RdxComboboxRoot
     }
 
     /** Filtered data with group metadata and boundaries preserved. */
-    readonly filteredCollection = computed<RdxComboboxCollection>(() => {
-        const collection = this.externalCollection() ?? this.items();
-        const filtered = this.filteredItems();
-        if (!collection || !isGrouped(collection)) return filtered;
-        if (this.externalCollection() !== undefined) return collection;
-
-        let next = 0;
-        return collection.flatMap((group) => {
-            const items = group.items.filter((item) => {
-                if (next >= filtered.length || !Object.is(item, filtered[next])) return false;
-                next++;
-                return true;
-            });
-            return items.length ? [{ ...group, items }] : [];
-        });
-    });
+    readonly filteredCollection = this.engine.filteredCollection;
 
     /** Highlighted index into {@link filteredItems} in virtualized mode (engine-backed). */
     get highlightedIndex() {
@@ -705,7 +674,7 @@ export class RdxComboboxRoot
                 if (warned || !this.virtualized() || this.itemToStringLabel()) {
                     return;
                 }
-                if (this.flatItems()?.some((value) => value !== null && typeof value === 'object')) {
+                if (this.engine.sourceItems()?.some((value) => value !== null && typeof value === 'object')) {
                     warned = true;
                     console.warn(
                         '[rdxComboboxRoot] `virtualized` with object item values needs `itemToStringLabel` ' +

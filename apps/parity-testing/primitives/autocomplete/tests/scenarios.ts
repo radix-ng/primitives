@@ -83,4 +83,44 @@ const initialScenarios = (Object.keys(cases) as (keyof typeof cases)[]).map((nam
     }
 }));
 
-export const scenarios = [...initialScenarios, ...navigationScenarios, ...readOnlyScenarios, ...valueScenarios];
+const collectionScenario = {
+    name: 'collections' as const,
+    async run(d: AutocompleteDriver) {
+        const input = d.page.getByTestId('input');
+        const read = () =>
+            d.page.evaluate(() => ({
+                groups: [...document.querySelectorAll('[data-group]')].map((node) => node.textContent!.trim()),
+                items: [...document.querySelectorAll('[role="option"]')].map((node) => node.textContent!.trim())
+            }));
+        async function checkpoint(name: string, value: string, groups: string[], items: string[]) {
+            await d.checkpoint(name, value, true);
+            await expect.poll(read).toEqual({ groups, items });
+            d.checkpoints.push({ name: name + ' collection', state: await read() });
+        }
+        const setResults = (name: string) =>
+            d.page.getByTestId(name).evaluate((button: HTMLButtonElement) => button.click());
+
+        await input.fill('a');
+        await checkpoint('limit spans groups', 'a', ['Fruit', 'Vegetables'], ['Apple', 'Pear', 'Carrot']);
+        await input.fill('pear');
+        await checkpoint('local filtering drops empty groups', 'pear', ['Fruit'], ['Pear']);
+        await setResults('server-results');
+        await checkpoint(
+            'external groups bypass the query and limit',
+            'pear',
+            ['Remote'],
+            ['Zebra', 'Fennel', 'Root', 'Spring']
+        );
+        await setResults('empty-results');
+        await checkpoint('empty external data stays empty', 'pear', [], []);
+        await setResults('local-results');
+        await checkpoint('local filtering resumes', 'pear', ['Fruit'], ['Pear']);
+    }
+};
+export const scenarios = [
+    collectionScenario,
+    ...initialScenarios,
+    ...navigationScenarios,
+    ...readOnlyScenarios,
+    ...valueScenarios
+];

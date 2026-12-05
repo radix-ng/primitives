@@ -14,7 +14,7 @@ const consumers = [
 ] as const;
 
 type Consumer = (typeof consumers)[number];
-const anchorFor = (page: Page, consumer: Consumer) =>
+const openerFor = (page: Page, consumer: Consumer) =>
     consumer.action === 'toast'
         ? page.getByRole('button', { name: 'Anchored toast', exact: true })
         : page
@@ -33,7 +33,7 @@ for (const consumer of consumers.filter((entry) => entry.action !== 'toast')) {
         page
     }) => {
         await page.goto(`/iframe.html?id=primitives-${consumer.name}--default&viewMode=story`);
-        await openConsumer(consumer, anchorFor(page, consumer));
+        await openConsumer(consumer, openerFor(page, consumer));
         const popup = page.locator(`[rdx${consumer.part}Popup]`).first();
         await expect(popup).toBeVisible();
         await expect(page.locator(`[rdx${consumer.part}Positioner]`).first()).toHaveCSS('visibility', 'visible');
@@ -58,14 +58,15 @@ for (const consumer of consumers) {
             `/iframe.html?id=primitives-${consumer.name}--${consumer.action === 'toast' ? 'anchored' : 'default'}&viewMode=story`
         );
         await page.evaluate(() => document.fonts.ready);
-        const anchor = anchorFor(page, consumer);
+        const opener = openerFor(page, consumer);
+        const anchor = consumer.name === 'autocomplete' ? page.locator('[rdxAutocompleteInputGroup]').first() : opener;
         // The Preview Card example uses an ordinary inline link. CSS translate/min-width apply
         // to an inline-block box; this is test layout instrumentation, not a primitive requirement.
         if (consumer.name === 'preview-card')
             await anchor.evaluate((el: HTMLElement) => {
                 el.style.display = 'inline-block';
             });
-        await openConsumer(consumer, anchor);
+        await openConsumer(consumer, opener);
 
         const positioner = page.locator(`[rdx${consumer.part}Positioner]`).first();
         const popup = page.locator(`[rdx${consumer.part}${consumer.action === 'toast' ? 'Root' : 'Popup'}]`).first();

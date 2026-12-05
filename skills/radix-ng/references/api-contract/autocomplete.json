@@ -396,6 +396,12 @@
           "description": "Filter applied to items against the input query (only when {@link mode} is `'list'` / `'both'`).\n`undefined` → locale-aware contains; a function → custom `(value, query, itemToString)`; `null` →\nbuilt-in filtering disabled."
         },
         {
+          "name": "filteredItems",
+          "type": "RdxAutocompleteCollection",
+          "default": "undefined",
+          "description": "Caller-filtered values or groups. A supplied collection bypasses built-in filtering and limits."
+        },
+        {
           "name": "form",
           "type": "string",
           "description": "Id of an external form that owns this control."
@@ -417,8 +423,8 @@
         },
         {
           "name": "items",
-          "type": "readonly AcceptableValue[]",
-          "description": "The full set of item values for {@link virtualized} mode."
+          "type": "RdxAutocompleteCollection",
+          "description": "The full set of values or groups with an items array."
         },
         {
           "name": "itemToStringValue",
@@ -496,7 +502,7 @@
         {
           "name": "virtualized",
           "default": "false",
-          "description": "Whether the list is externally virtualized (navigation runs over {@link items} by index)."
+          "description": "Whether the list is externally virtualized (navigation runs over flat filtered values by index)."
         },
         {
           "name": "dirty",

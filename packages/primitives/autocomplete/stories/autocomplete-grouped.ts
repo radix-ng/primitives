@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
+    type RdxAutocompleteCollection,
     RdxAutocompleteEmpty,
     RdxAutocompleteGroup,
     RdxAutocompleteGroupLabel,
@@ -14,8 +15,8 @@ import {
 } from '@radix-ng/primitives/autocomplete';
 
 interface Group {
-    label: string;
-    items: string[];
+    readonly label: string;
+    readonly items: readonly string[];
 }
 
 @Component({
@@ -35,7 +36,7 @@ interface Group {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div [(value)]="value" rdxAutocompleteRoot>
+        <div #root="rdxAutocompleteRoot" [(value)]="value" [items]="groups" rdxAutocompleteRoot>
             <div
                 class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
@@ -54,7 +55,7 @@ interface Group {
                     rdxAutocompletePopup
                 >
                     <div class="flex flex-col" rdxAutocompleteList aria-label="Tags">
-                        @for (group of groups; track group.label) {
+                        @for (group of resultGroups(root.filteredCollection()); track group.label) {
                             <div rdxAutocompleteGroup>
                                 <div class="demo-menu-group-label px-2 py-1.5" rdxAutocompleteGroupLabel>
                                     {{ group.label }}
@@ -62,6 +63,7 @@ interface Group {
                                 @for (item of group.items; track item) {
                                     <div
                                         class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
+                                        [value]="item"
                                         rdxAutocompleteItem
                                     >
                                         {{ item }}
@@ -78,7 +80,11 @@ interface Group {
 })
 export class AutocompleteGrouped {
     readonly value = signal('');
-    readonly groups: Group[] = [
+
+    protected resultGroups(collection: RdxAutocompleteCollection): readonly Group[] {
+        return collection as readonly Group[];
+    }
+    readonly groups: readonly Group[] = [
         { label: 'Type', items: ['feature', 'fix', 'bug', 'docs', 'internal', 'mobile'] },
         {
             label: 'Component',

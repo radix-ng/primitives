@@ -2,6 +2,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../../../radix-storybook/.storybook/main.css';
+import { ReactAutocompleteCollections } from './collections.react';
 import { config, installProbe, classes as s } from './contract';
 import { ReactNavigation } from './navigation.react';
 import { ReactValueState } from './value.react';
@@ -97,7 +98,9 @@ function ReactAutocomplete() {
     );
 }
 createRoot(document.getElementById('root')!).render(
-    p.valueState ? (
+    p.collections ? (
+        <ReactAutocompleteCollections />
+    ) : p.valueState ? (
         <ReactValueState trace={trace} />
     ) : p.navigation ? (
         <ReactNavigation trace={trace} />

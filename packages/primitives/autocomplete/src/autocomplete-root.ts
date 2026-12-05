@@ -24,6 +24,8 @@ import {
     ComboboxItemHighlightedDetails,
     ComboboxItemRef,
     provideComboboxRootContext,
+    RdxComboboxCollection,
+    RdxComboboxGroupData,
     RdxComboboxOpenChange,
     RdxComboboxOpenChangeReason,
     RdxComboboxRootContext,
@@ -55,6 +57,12 @@ import { RdxPopper } from '@radix-ng/primitives/popper';
 
 /** The shared engine instance shape (the `ComboboxEngine` type is not part of combobox's public API). */
 type ComboboxEngine = ReturnType<typeof useComboboxEngine>;
+
+/** A data group with item values and any metadata the template needs. */
+export type RdxAutocompleteGroupData = RdxComboboxGroupData;
+
+/** A flat list of values, or a list of groups with an items array. */
+export type RdxAutocompleteCollection = RdxComboboxCollection;
 
 /**
  * Autocomplete filtering / inline-completion behavior, mirroring Base UI's `mode`:
@@ -351,10 +359,13 @@ export class RdxAutocompleteRoot
     /** Maximum number of matching items to show. `-1` (default) means no limit. */
     readonly limit = input(-1, { transform: numberAttribute });
 
-    /** The full set of item values for {@link virtualized} mode. */
-    readonly items = input<readonly AcceptableValue[]>();
+    /** The full set of values or groups with an items array. */
+    readonly items = input<RdxAutocompleteCollection>();
 
-    /** Whether the list is externally virtualized (navigation runs over {@link items} by index). */
+    /** Caller-filtered values or groups. A supplied collection bypasses built-in filtering and limits. */
+    readonly filteredItemsInput = input<RdxAutocompleteCollection>(undefined, { alias: 'filteredItems' });
+
+    /** Whether the list is externally virtualized (navigation runs over flat filtered values by index). */
     readonly virtualized = input(false, { transform: booleanAttribute });
 
     /** How item values are compared for equality (a comparator function or an object key). Base UI prop name. */
@@ -452,6 +463,8 @@ export class RdxAutocompleteRoot
         autoHighlightMode: this.autoHighlightMode,
         virtualized: this.virtualized,
         items: this.items,
+        externalItems: this.filteredItemsInput,
+        isItemEqual: (a, b) => itemsEqual(a, b, this.isItemEqualToValue()),
         filter: this.filter,
         locale: this.locale,
         limit: this.limit,
@@ -505,9 +518,13 @@ export class RdxAutocompleteRoot
     get activeId() {
         return this.engine.activeId;
     }
+    /** Flat filtered values for indexed navigation and virtualization. */
     get filteredItems() {
         return this.engine.filteredItems;
     }
+
+    /** Filtered data with group metadata and boundaries preserved. */
+    readonly filteredCollection = this.engine.filteredCollection;
     get visibleCount() {
         return this.engine.visibleCount;
     }
@@ -577,7 +594,7 @@ export class RdxAutocompleteRoot
                 if (!this.virtualized() || this.itemToStringValue()) {
                     return;
                 }
-                if (this.items()?.some((value) => value !== null && typeof value === 'object')) {
+                if (this.engine.sourceItems()?.some((value) => value !== null && typeof value === 'object')) {
                     rdxDevWarning(
                         'autocomplete/virtualized-item-label',
                         '`rdxAutocompleteRoot` `virtualized` with object item values needs `itemToStringValue` ' +

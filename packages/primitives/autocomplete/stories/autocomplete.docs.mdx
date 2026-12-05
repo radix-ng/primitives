@@ -136,8 +136,12 @@ label. External value changes preserve the supplied text, including surrounding 
 
 ### Grouped
 
-Group related suggestions with `rdxAutocompleteGroup` / `rdxAutocompleteGroupLabel`; an empty group
-hides its heading automatically.
+Pass objects with an `items` array to `[items]`. Render `root.filteredCollection()` to preserve group
+labels and metadata while built-in filtering and limits remove empty groups. For indexed navigation
+and virtualization, `root.filteredItems()` returns the flat sequence.
+
+Bind `[filteredItems]` when the application or server owns the results. Supplied values or groups
+bypass the built-in filter and limit, including when the supplied collection is empty.
 
 <Canvas of={Stories.Grouped} />
 

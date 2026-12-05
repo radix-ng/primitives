@@ -16,6 +16,7 @@ import {
 } from '@radix-ng/primitives/autocomplete';
 import type { RdxComboboxOpenChange } from '@radix-ng/primitives/combobox';
 import '../../../../radix-storybook/.storybook/main.css';
+import { AngularAutocompleteCollections } from './collections.angular';
 import { classes, config, installProbe } from './contract';
 import { AngularNavigation } from './navigation.angular';
 import { AngularValueState } from './value.angular';
@@ -186,9 +187,11 @@ class AngularAutocomplete {
     }
 }
 void bootstrapApplication(
-    config().settings.valueState
-        ? AngularValueState
-        : config().settings.navigation
-          ? AngularNavigation
-          : AngularAutocomplete
+    config().settings.collections
+        ? AngularAutocompleteCollections
+        : config().settings.valueState
+          ? AngularValueState
+          : config().settings.navigation
+            ? AngularNavigation
+            : AngularAutocomplete
 );
