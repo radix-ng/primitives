@@ -10,6 +10,7 @@ import {
     RdxAutocompletePortal,
     RdxAutocompletePositioner,
     RdxAutocompleteRoot,
+    RdxAutocompleteTrigger,
     type AutocompleteValueChangeDetails
 } from '@radix-ng/primitives/autocomplete';
 import type { RdxComboboxOpenChange } from '@radix-ng/primitives/combobox';
@@ -23,6 +24,7 @@ import { AngularValueState } from './value.angular';
     imports: [
         RdxAutocompleteInput,
         RdxAutocompleteClear,
+        RdxAutocompleteTrigger,
         RdxAutocompletePortal,
         RdxAutocompletePositioner,
         RdxAutocompletePopup,
@@ -32,6 +34,9 @@ import { AngularValueState } from './value.angular';
     template: `
         <div [class]="s.control">
             <input [class]="s.input" data-testid="input" aria-label="Query" rdxAutocompleteInput />
+            @if (showTrigger) {
+                <button data-testid="trigger" rdxAutocompleteTrigger>Toggle</button>
+            }
             <button type="button" data-testid="clear" rdxAutocompleteClear>Clear</button>
         </div>
         <div *rdxAutocompletePortal rdxAutocompletePositioner>
@@ -46,6 +51,7 @@ import { AngularValueState } from './value.angular';
 })
 class Parts {
     readonly s = classes;
+    readonly showTrigger = config().settings.ignoreOpen;
 }
 
 @Component({
@@ -161,7 +167,7 @@ class AngularAutocomplete {
     }
     acceptOpen(value: boolean) {
         this.trace.probe.modelOutputs.push({ kind: 'open', value });
-        if (this.hasOpen) this.open.set(value);
+        if (this.hasOpen && !this.p.ignoreOpen) this.open.set(value);
     }
     valueRequest({ value, reason, eventDetails: d }: AutocompleteValueChangeDetails) {
         this.trace.change('value', value, reason, d.isCanceled(), d.event, d.trigger);

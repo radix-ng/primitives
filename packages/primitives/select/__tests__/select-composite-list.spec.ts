@@ -50,7 +50,7 @@ describe('Select composite list integration', () => {
 
     async function open(): Promise<RdxCompositeList> {
         const root = fixture.debugElement.query(By.directive(RdxSelectRoot)).injector.get(RdxSelectRoot);
-        root.open.set(true);
+        root.setOpen(true);
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();

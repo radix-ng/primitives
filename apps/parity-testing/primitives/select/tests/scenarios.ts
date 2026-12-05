@@ -22,6 +22,20 @@ export const scenarios: Scenario[] = [
     ...nestedScenarios,
     ...touchScenarios,
     {
+        name: 'ownership: ignores an ArrowDown open request',
+        fixture: 'owned-closed',
+        async run(d) {
+            await d.checkpoint('controlled false wins over default true', { open: false, popupMounted: false });
+            await d.trigger.press('ArrowDown');
+            await d.checkpoint('parent keeps the popup closed', {
+                open: false,
+                popupVisible: false,
+                focus: 'trigger',
+                events: [{ type: 'open', open: true, reason: 'list-navigation', canceled: false, held: false }]
+            });
+        }
+    },
+    {
         name: 'keyboard and typeahead',
         fixture: 'single',
         async run(d) {

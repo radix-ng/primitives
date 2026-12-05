@@ -2,6 +2,7 @@ import { navigationCases, type NavigationSettings } from './navigation';
 import { readOnlyCases } from './read-only';
 import { valueCases, type ValueSettings } from './value';
 export interface Settings {
+    ignoreOpen?: boolean;
     navigation?: NavigationSettings;
     valueState?: ValueSettings;
     value?: string;
@@ -14,6 +15,7 @@ export const initialCases = {
     'initial-default-value': { defaultValue: 'Seed' },
     'initial-default-open': { defaultOpen: true },
     'initial-explicit-empty': { value: '', defaultValue: 'Seed' },
+    'initial-owned-closed': { value: '', open: false, defaultOpen: true, ignoreOpen: true },
     'initial-explicit-closed': { open: false, defaultOpen: true },
     'initial-explicit-value': { value: 'External', defaultValue: 'Seed' },
     'initial-explicit-open': { open: true, defaultOpen: false },

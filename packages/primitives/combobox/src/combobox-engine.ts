@@ -1,4 +1,4 @@
-import { computed, effect, Injector, Signal, signal, untracked } from '@angular/core';
+import { afterNextRender, computed, effect, Injector, Signal, signal, untracked } from '@angular/core';
 import {
     AcceptableValue,
     createLabelRegistry,
@@ -160,6 +160,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     // Tracks whether the last interaction was the keyboard, so the highlight doesn't jump to an item
     // the cursor happens to rest on when arrow-key navigation scrolls the list under a still pointer.
     let keyboardActive = false;
+    let inputOpenPending = false;
 
     const itemRegistry = useElementRegistry<ComboboxItemRef>({ injector });
     const orderedItems = itemRegistry.items;
@@ -349,6 +350,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
             }
             if (
                 config.preserveHighlightOnQuery &&
+                config.open() &&
                 config.items() !== undefined &&
                 !virtualized &&
                 !attempted &&
@@ -526,6 +528,12 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         openedByTouch: openedByTouch.asReadonly(),
         setOpenedByTouch(value: boolean): void {
             openedByTouch.set(value);
+        },
+        openOnInputEdit(request: () => boolean): void {
+            // A second keystroke can arrive before Angular applies an accepted parent binding.
+            if (inputOpenPending || !request()) return;
+            inputOpenPending = true;
+            afterNextRender(() => (inputOpenPending = false), { injector });
         },
         popupMounted: popupMounted.asReadonly(),
         setPopupMounted(value: boolean): void {

@@ -284,6 +284,9 @@ selected label, the full `items` collection is available when it is also supplie
 `defaultValue`, `defaultInputValue` and `defaultOpen` initialize an uncontrolled root once.
 The `value` model supports Angular Forms, including a supplied empty value. Use `[open]` for
 parent-owned popup state, or `[(open)]` to accept open requests through `openChange`.
+Bind `[inputValue]` to own the displayed text and filter query independently of the selection.
+Use `[(inputValue)]` to accept edits through `inputValueChange`. An explicit empty string is a
+controlled query and takes precedence over `defaultInputValue`.
 With native forms, the search draft and committed selection are separate. A required
 selection-mode Combobox needs a selection to submit. Set `form` to the external form's ID when
 the form lives elsewhere.

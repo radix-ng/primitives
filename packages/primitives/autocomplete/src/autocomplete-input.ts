@@ -185,7 +185,7 @@ export class RdxAutocompleteInput {
         if (value === '' && !this.root.openOnInputClick() && this.root.inputLayout() === 'outside') {
             this.root.closePopup('input-clear', event);
         } else if (!this.root.open() && value.trim() !== '') {
-            this.root.setOpen(true, 'input-change', event);
+            this.root.openOnInputEdit(event);
         }
     }
 

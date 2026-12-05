@@ -50,7 +50,8 @@ import {
     serializeNativeFormValue,
     itemToStringValue as stringifyValue,
     useNativeFormControl,
-    usePopupLifecycle
+    usePopupLifecycle,
+    watch
 } from '@radix-ng/primitives/core';
 import { injectDirection } from '@radix-ng/primitives/direction-provider';
 import { injectFieldRootContext } from '@radix-ng/primitives/field';
@@ -263,7 +264,15 @@ export class RdxSelectRoot<Value = unknown, Multiple extends boolean = boolean>
 
     readonly contentId = injectId('rdx-select-content-');
 
-    readonly open = model<boolean>(false);
+    /** Controlled popup state. When supplied, the parent owns opening and closing. */
+    readonly openInput = input<boolean | undefined, BooleanInput>(undefined, {
+        alias: 'open',
+        transform: (value) => (value === undefined ? undefined : booleanAttribute(value))
+    });
+    private readonly uncontrolledOpen = signal(false);
+    readonly open = computed(() => this.openInput() ?? this.uncontrolledOpen());
+    /** Accepted open-state requests. Supports `[(open)]`. */
+    readonly openChange = output<boolean>();
     private readonly forceMount = signal(false, { debugName: 'RdxSelectRoot.forceMount' });
     /** @internal Hidden metadata reads for autofill and typeahead; retained until the next open. */
     readonly autofillProbe = signal(false, { debugName: 'RdxSelectRoot.autofillProbe' });
@@ -392,7 +401,7 @@ export class RdxSelectRoot<Value = unknown, Multiple extends boolean = boolean>
     });
 
     private hasAppliedDefaultValue = false;
-    private hasAppliedDefaultOpen = false;
+    private pendingOpenChange?: { open: boolean; commit: () => void; unmount?: boolean };
 
     private readonly nativeFormControl = useNativeFormControl({
         name: this.effectiveName,
@@ -643,7 +652,7 @@ export class RdxSelectRoot<Value = unknown, Multiple extends boolean = boolean>
             }
         });
 
-        // Seed the uncontrolled value/open exactly once, then hand off to the model (so a later user
+        // Seed the uncontrolled value exactly once, then hand off to the model (so a later user
         // change is not snapped back by the still-set default input).
         effect(() => {
             const defaultValue = this.defaultValue();
@@ -661,11 +670,13 @@ export class RdxSelectRoot<Value = unknown, Multiple extends boolean = boolean>
             }
         });
 
-        effect(() => {
-            const defaultOpen = this.defaultOpen();
-            if (!this.hasAppliedDefaultOpen && defaultOpen) {
-                this.hasAppliedDefaultOpen = true;
-                this.open.set(defaultOpen);
+        watch([], () => this.uncontrolledOpen.set(this.defaultOpen()));
+        watch([this.open], ([open]) => {
+            const pending = this.pendingOpenChange;
+            this.pendingOpenChange = undefined;
+            if (pending?.open === open) {
+                pending.commit();
+                if (pending.unmount) this.lifecycle.unmount();
             }
         });
 
@@ -795,18 +806,29 @@ export class RdxSelectRoot<Value = unknown, Multiple extends boolean = boolean>
             return false;
         }
 
-        this.resetTypeahead();
-        this.open.set(open);
-        transaction.commit();
-
-        if (open) {
-            this.openedByTouch.set((event as PointerEvent | undefined)?.pointerType === 'touch');
-            this.openInteractionType.set(interactionType);
+        const commit = () => {
+            this.resetTypeahead();
+            if (open) {
+                this.openedByTouch.set(interactionType === 'touch');
+                this.openInteractionType.set(interactionType);
+                if (event?.type === 'pointerdown' || event?.type === 'pointerup') {
+                    const pointer = event as PointerEvent;
+                    this.triggerPointerDownPosRef.set({ x: Math.round(pointer.pageX), y: Math.round(pointer.pageY) });
+                }
+            } else {
+                this.triggerPointerDownPosRef.set(null);
+                this.closeInteractionType.set(interactionType);
+            }
+            transaction.commit();
+        };
+        if (this.openInput() === undefined) {
+            this.uncontrolledOpen.set(open);
+            commit();
         } else {
-            this.triggerPointerDownPosRef.set(null);
-            this.closeInteractionType.set(interactionType);
+            this.pendingOpenChange = { open, commit };
         }
 
+        this.openChange.emit(open);
         return true;
     }
 
@@ -817,6 +839,10 @@ export class RdxSelectRoot<Value = unknown, Multiple extends boolean = boolean>
 
     /** Finish a pending close after an external animation; ignored while open or already complete. */
     unmount(): void {
+        if (this.open() && this.pendingOpenChange?.open === false) {
+            this.pendingOpenChange.unmount = true;
+            return;
+        }
         this.lifecycle.unmount();
     }
 

@@ -897,9 +897,9 @@
             },
             {
               "name": "open",
-              "type": "boolean",
-              "default": "false",
-              "description": "Whether the popup is open."
+              "type": "boolean | undefined",
+              "default": "undefined",
+              "description": "Controlled popup state. When supplied, the parent owns opening and closing."
             },
             {
               "name": "openOnInputClick",
@@ -983,6 +983,11 @@
               "name": "onValueChange",
               "type": "AutocompleteValueChangeDetails",
               "description": "Emits when the input value changes (typing, selection, or clear), with the reason."
+            },
+            {
+              "name": "openChange",
+              "type": "boolean",
+              "description": "Accepted open-state requests. Supports `[(open)]`."
             },
             {
               "name": "touch",
@@ -2226,8 +2231,8 @@
             {
               "name": "inputValue",
               "type": "string",
-              "default": "''",
-              "description": "The text currently in the input."
+              "default": "undefined",
+              "description": "Controlled input text. When supplied, the parent owns the query and displayed text."
             },
             {
               "name": "isItemEqualToValue",
@@ -2358,6 +2363,11 @@
             }
           ],
           "outputs": [
+            {
+              "name": "inputValueChange",
+              "type": "string",
+              "description": "Accepted input text requests. Supports `[(inputValue)]`."
+            },
             {
               "name": "onInputValueChange",
               "type": "RdxComboboxInputValueChange",
@@ -7871,8 +7881,9 @@
             },
             {
               "name": "open",
-              "type": "boolean",
-              "default": "false"
+              "type": "boolean | undefined",
+              "default": "undefined",
+              "description": "Controlled popup state. When supplied, the parent owns opening and closing."
             },
             {
               "name": "readOnly",
@@ -7934,6 +7945,11 @@
               "name": "onValueChange",
               "type": "RdxSelectValueChangeEvent<Value, Multiple>",
               "description": "Emits before a value change is committed; call `eventDetails.cancel()` to veto it."
+            },
+            {
+              "name": "openChange",
+              "type": "boolean",
+              "description": "Accepted open-state requests. Supports `[(open)]`."
             },
             {
               "name": "touch",

@@ -1,5 +1,21 @@
 [
     {
+        "scenario": "ownership: ignores an ArrowDown open request",
+        "checkpoint": "parent keeps the popup closed",
+        "field": "popupMounted",
+        "angular": false,
+        "react": true,
+        "category": "closed-dom-retention"
+    },
+    {
+        "scenario": "ownership: ignores an ArrowDown open request",
+        "checkpoint": "parent keeps the popup closed",
+        "field": "selected",
+        "angular": [],
+        "react": ["apple"],
+        "category": "closed-dom-retention"
+    },
+    {
         "scenario": "array-valued item",
         "checkpoint": "initial",
         "field": "label",

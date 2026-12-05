@@ -145,7 +145,7 @@ const context = () => {
         setLabelId: (id: string | undefined) => engine.setLabelId(id),
         dir: root.dir,
         value: root.value,
-        inputValue: root.inputValue.asReadonly(),
+        inputValue: root.inputValue,
         name: root.name,
         form: root.form,
         inputOwnsFormValue: root.inputOwnsFormValue,
@@ -202,11 +202,11 @@ const context = () => {
         setPopupMounted: (value: boolean) => engine.setPopupMounted(value),
         registerTrigger: (el: HTMLElement | null) => engine.setTrigger(el),
         focusInput: () => engine.focusInput(),
-        openPopup: (reason?: RdxComboboxOpenChangeReason, event?: Event) => root.setOpen(true, reason, event),
+        openOnInputEdit: (event: Event) => root.openOnInputEdit(event),
         openForBrowse: (reason?: RdxComboboxOpenChangeReason, event?: Event) => root.openForBrowse(reason, event),
         closePopup: (revert = true, reason?: RdxComboboxOpenChangeReason, event?: Event) =>
             root.closePopup(revert, reason, event),
-        setInputValue: (value: string) => root.setInputValue(value),
+        setInputValue: (value: string, event?: Event) => root.setInputValue(value, event),
         openAndHighlight: (edge: 'first' | 'last', reason?: RdxComboboxOpenChangeReason, event?: Event) =>
             root.openAndHighlight(edge, reason, event),
         navigateByKeyboard: (direction: 1 | -1, event?: Event) => root.navigateByKeyboard(direction, event),
@@ -273,7 +273,7 @@ export class RdxComboboxRoot
     private readonly popper = inject(RdxPopper);
     private readonly field = injectFieldRootContext(true);
     private hasExplicitValue = false;
-    private hasExplicitQuery = false;
+    private readonly hasExplicitQuery = computed(() => this.inputValueInput() !== undefined);
     private hasDefaultQuery = false;
     private hasCvaValue = false;
     private localSelection: ComboboxValue | null | undefined;
@@ -290,8 +290,14 @@ export class RdxComboboxRoot
     /** Initial value when uncontrolled. */
     readonly defaultValue = input<ComboboxValue | null>();
 
-    /** The text currently in the input. */
-    readonly inputValue = model<string>('');
+    /** Controlled input text. When supplied, the parent owns the query and displayed text. */
+    readonly inputValueInput = input<string>(undefined, { alias: 'inputValue' });
+    private readonly uncontrolledInputValue = signal('');
+    /** @ignore The effective input text. */
+    readonly inputValue = computed(() => this.inputValueInput() ?? this.uncontrolledInputValue());
+    /** Accepted input text requests. Supports `[(inputValue)]`. */
+    readonly inputValueChange = output<string>();
+    private pendingInputChange?: { value: string; event: Event };
 
     /** Initial input text when no input value is supplied. Defaults to the selected label in single mode. */
     readonly defaultInputValue = input<string>();
@@ -500,7 +506,7 @@ export class RdxComboboxRoot
         },
         defaultValue: () =>
             this.mode() === 'none'
-                ? this.hasExplicitQuery
+                ? this.hasExplicitQuery()
                     ? this.inputValue()
                     : (this.defaultInputValue() ?? this.inputValue())
                 : this.initialValue(),
@@ -630,7 +636,6 @@ export class RdxComboboxRoot
     // eslint-disable-next-line no-restricted-syntax -- Observe initial model binding presence (ADR 0071).
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['value']?.currentValue !== undefined) this.hasExplicitValue = true;
-        if (changes['inputValue']?.currentValue !== undefined) this.hasExplicitQuery = true;
     }
 
     constructor() {
@@ -653,10 +658,9 @@ export class RdxComboboxRoot
         watch([], () => {
             this.value.set(this.initialValue());
             this.uncontrolledOpen.set(this.defaultOpen());
-            if (this.hasExplicitQuery) return;
             const initialQuery = this.defaultInputValue();
             this.hasDefaultQuery = initialQuery !== undefined;
-            if (initialQuery !== undefined) this.inputValue.set(initialQuery);
+            if (initialQuery !== undefined) this.uncontrolledInputValue.set(initialQuery);
             else this.syncSelectionLabel();
         });
         watch(
@@ -664,10 +668,15 @@ export class RdxComboboxRoot
             ([value]) => {
                 const local = this.localSelection === value;
                 this.localSelection = undefined;
-                if (!local && !this.hasExplicitQuery && !this.hasDefaultQuery) this.syncSelectionLabel();
+                if (!local && !this.hasExplicitQuery() && !this.hasDefaultQuery) this.syncSelectionLabel();
             },
             { defer: true }
         );
+        watch([this.inputValue], ([value]) => {
+            const pending = this.pendingInputChange;
+            this.pendingInputChange = undefined;
+            if (pending?.value === value) this.applyInputEdit(value, pending.event);
+        });
 
         let previousOpen = this.open();
         watch([this.open], ([open]) => {
@@ -776,6 +785,11 @@ export class RdxComboboxRoot
         return !isNullish(current) && itemsEqual(current as AcceptableValue, value, this.isItemEqualToValue());
     }
 
+    /** @internal Request an input-driven opening when the user types. */
+    openOnInputEdit(event: Event): void {
+        this.engine.openOnInputEdit(() => this.setOpen(true, 'input-change', event));
+    }
+
     setOpen(
         open: boolean,
         reason: RdxComboboxOpenChangeReason = 'none',
@@ -828,7 +842,7 @@ export class RdxComboboxRoot
     }
 
     /** Updates the input text from user typing (marks the query as a fresh user query). Cancelable. */
-    setInputValue(value: string, event: Event = new Event('combobox.input-value-change')): void {
+    setInputValue(value: string, event: Event = new Event('combobox.input-value-change')): boolean {
         const { eventDetails } = createCancelableChangeEventDetails(
             'none',
             event,
@@ -836,9 +850,20 @@ export class RdxComboboxRoot
         );
         this.onInputValueChange.emit({ value, eventDetails });
         if (eventDetails.isCanceled()) {
-            return;
+            return false;
         }
-        this.inputValue.set(value);
+        const previous = this.inputValue();
+        if (this.hasExplicitQuery() && value !== previous) {
+            this.pendingInputChange = { value, event };
+        } else {
+            if (!this.hasExplicitQuery()) this.uncontrolledInputValue.set(value);
+            this.applyInputEdit(value, event);
+        }
+        if (value !== previous) this.inputValueChange.emit(value);
+        return true;
+    }
+
+    private applyInputEdit(value: string, event: Event): void {
         this.typed.set(true);
         // Base UI: emptying the field clears a single selection — but only when the input is OUTSIDE the
         // popup. With the input inside the popup, the search box and the committed value are independent,
@@ -863,12 +888,14 @@ export class RdxComboboxRoot
      * `onInputValueChange` for observability but is not vetoable (it is a derived sync, not a user edit).
      */
     private setLabel(value: string, emit = true): void {
+        const previous = this.inputValue();
         this.displayLabel.set(value);
-        this.inputValue.set(value);
+        if (!this.hasExplicitQuery() || !emit) this.uncontrolledInputValue.set(value);
         this.typed.set(false);
         if (!emit) return;
         const { eventDetails } = createCancelableChangeEventDetails('none', new Event('combobox.input-value-change'));
         this.onInputValueChange.emit({ value, eventDetails });
+        if (value !== previous) this.inputValueChange.emit(value);
     }
 
     /** Resets the input text to the current selection's label (single mode) or empty. */

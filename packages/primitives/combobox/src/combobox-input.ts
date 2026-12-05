@@ -6,6 +6,7 @@ import {
     Directive,
     ElementRef,
     inject,
+    Injector,
     input
 } from '@angular/core';
 import { BooleanInput, injectId, rdxPlatform } from '@radix-ng/primitives/core';
@@ -70,6 +71,7 @@ const attr = (value: boolean) => (value ? '' : undefined);
 export class RdxComboboxInput {
     protected readonly rootContext = injectComboboxRootContext();
     private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+    private readonly injector = inject(Injector);
     private readonly fieldRootContext = injectFieldRootContext(true);
     protected readonly labelledBy = computed(() => this.fieldRootContext?.labelId() ?? this.rootContext.labelId());
 
@@ -179,6 +181,22 @@ export class RdxComboboxInput {
     }
 
     private commitInput(value: string, event: Event): void {
+        if (!this.rootContext.setInputValue(value, event)) {
+            this.element.value = this.rootContext.inputValue();
+            return;
+        }
+        // An ignored controlled edit leaves the signal unchanged, so Angular's host binding
+        // does not rewrite the native value. Wait for parent bindings before restoring it.
+        if (this.rootContext.inputValue() !== value) {
+            afterNextRender(
+                {
+                    write: () => {
+                        if (!this.composing) this.element.value = this.rootContext.inputValue();
+                    }
+                },
+                { injector: this.injector }
+            );
+        }
         // Base UI: clearing the field closes the popup only when the input is OUTSIDE it (and doesn't
         // open on click). When the input lives inside the popup, emptying the search must keep the popup
         // open (closing it would dismiss the field the user is typing in); otherwise typing (including
@@ -187,11 +205,8 @@ export class RdxComboboxInput {
             this.rootContext.closePopup(false, 'input-clear', event);
         } else if (!this.rootContext.open() && value.trim() !== '') {
             // Base UI opens on input only for a non-empty trimmed value — whitespace alone won't open it.
-            this.rootContext.openPopup('input-change', event);
+            this.rootContext.openOnInputEdit(event);
         }
-        // setInputValue applies any autoHighlight (deferred until items mount) and, in single mode,
-        // deselects when the field is emptied.
-        this.rootContext.setInputValue(value);
     }
 
     onClick(event: MouseEvent): void {

@@ -434,8 +434,8 @@
         {
           "name": "inputValue",
           "type": "string",
-          "default": "''",
-          "description": "The text currently in the input."
+          "default": "undefined",
+          "description": "Controlled input text. When supplied, the parent owns the query and displayed text."
         },
         {
           "name": "isItemEqualToValue",
@@ -566,6 +566,11 @@
         }
       ],
       "outputs": [
+        {
+          "name": "inputValueChange",
+          "type": "string",
+          "description": "Accepted input text requests. Supports `[(inputValue)]`."
+        },
         {
           "name": "onInputValueChange",
           "type": "RdxComboboxInputValueChange",

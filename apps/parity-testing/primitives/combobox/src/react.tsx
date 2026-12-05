@@ -11,7 +11,9 @@ import {
     late,
     native,
     owned,
+    ownedQuery,
     popupClass,
+    queryItems,
     serverResults
 } from './contract';
 
@@ -23,6 +25,7 @@ function ReactCombobox() {
     const [defaultValue, setDefaultValue] = useState<string | undefined>(owned ? 'Pear' : undefined);
     const [defaultOpen, setDefaultOpen] = useState(owned);
     const [defaultQuery, setDefaultQuery] = useState<string>();
+    const [query, setQuery] = useState(ownedQuery ? 'owned' : undefined);
     const [external, setExternal] = useState<typeof groups>();
     return (
         <>
@@ -31,7 +34,8 @@ function ReactCombobox() {
             </form>
             <form id="local">
                 <Combobox.Root
-                    items={grouped ? groups : fruit}
+                    inputValue={query}
+                    items={ownedQuery ? queryItems : grouped ? groups : fruit}
                     filteredItems={external}
                     required={native}
                     value={owned ? value : undefined}
@@ -92,6 +96,9 @@ function ReactCombobox() {
                 }}
             >
                 Replace defaults
+            </button>
+            <button type="button" onClick={() => setQuery('edited')}>
+                Replace query
             </button>
             <button type="button" onClick={() => setOpen(true)}>
                 Open from parent

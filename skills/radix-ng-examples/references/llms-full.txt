@@ -5091,7 +5091,8 @@ The root. Owns the value (the input string), open state, filtering, inline compl
 `defaultValue` and `defaultOpen` initialize an uncontrolled Root once. Explicit values, including
 `value=""` and `[open]="false"`, take precedence. A value supplied by Angular Forms also takes
 precedence, including an empty value. Later default changes do not refill a cleared input or reopen
-a closed popup. Use `[(value)]` / `[(open)]` or the form control for live application state.
+a closed popup. Use `[open]` to let a parent accept or ignore requests, or `[(open)]` to
+accept them through `openChange`. Use `[(value)]` or the form control for editable text.
 
 `onValueChange` emits `{ value, reason, eventDetails }` and is cancelable via `eventDetails.cancel()`.
 
@@ -11433,6 +11434,9 @@ selected label, the full `items` collection is available when it is also supplie
 `defaultValue`, `defaultInputValue` and `defaultOpen` initialize an uncontrolled root once.
 The `value` model supports Angular Forms, including a supplied empty value. Use `[open]` for
 parent-owned popup state, or `[(open)]` to accept open requests through `openChange`.
+Bind `[inputValue]` to own the displayed text and filter query independently of the selection.
+Use `[(inputValue)]` to accept edits through `inputValueChange`. An explicit empty string is a
+controlled query and takes precedence over `defaultInputValue`.
 With native forms, the search draft and committed selection are separate. A required
 selection-mode Combobox needs a selection to submit. Set `form` to the external form's ID when
 the form lives elsewhere.
@@ -35932,6 +35936,10 @@ template-driven forms while keeping `value = model()` for two-way binding and Si
 `onOpenChange` and `onValueChange` outputs are cancelable and include reason-aware `eventDetails`,
 while `openMethod`, `openInteractionType`, and `closeInteractionType` expose how the popup was opened
 or closed.
+
+Use `[open]` to let a parent decide which open requests to accept, or `[(open)]` to accept
+them through `openChange`. `defaultOpen` seeds uncontrolled state once, and an explicit
+`[open]="false"` takes precedence.
 
 | Action | Result | Behavior |
 | --- | --- | --- |

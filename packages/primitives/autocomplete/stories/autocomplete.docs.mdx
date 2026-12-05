@@ -275,7 +275,8 @@ The root. Owns the value (the input string), open state, filtering, inline compl
 `defaultValue` and `defaultOpen` initialize an uncontrolled Root once. Explicit values, including
 `value=""` and `[open]="false"`, take precedence. A value supplied by Angular Forms also takes
 precedence, including an empty value. Later default changes do not refill a cleared input or reopen
-a closed popup. Use `[(value)]` / `[(open)]` or the form control for live application state.
+a closed popup. Use `[open]` to let a parent accept or ignore requests, or `[(open)]` to
+accept them through `openChange`. Use `[(value)]` or the form control for editable text.
 
 `onValueChange` emits `{ value, reason, eventDetails }` and is cancelable via `eventDetails.cancel()`.
 

@@ -11,6 +11,18 @@ const initialScenarios = (Object.keys(cases) as (keyof typeof cases)[]).map((nam
         const value = p.value ?? p.defaultValue ?? '';
         const open = p.open ?? p.defaultOpen ?? false;
         await d.checkpoint('initial state', value, open, []);
+        if (p.ignoreOpen) {
+            await d.page.getByTestId('trigger').click();
+            const openRequest = [{ kind: 'open' as const, value: true, canceled: false }];
+            await d.checkpoint('parent ignores the trigger request', value, false, openRequest);
+            await d.page.keyboard.press('F3');
+            await d.checkpoint('parent opens directly', 'External', true, openRequest);
+            await d.page.getByTestId('input').press('Escape');
+            await d.checkpoint('parent ignores the Escape request', 'External', true, [
+                ...openRequest,
+                { kind: 'open', value: false, canceled: false }
+            ]);
+        }
         if (['initial-late-defaults', 'initial-changed-defaults', 'initial-remount-defaults'].includes(name)) {
             await d.page.keyboard.press('F2');
             await expect(d.page.getByTestId('default-value')).toHaveText('Later');

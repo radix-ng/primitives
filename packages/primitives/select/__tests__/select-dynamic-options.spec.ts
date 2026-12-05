@@ -43,7 +43,7 @@ describe('Select dynamic option reconciliation', () => {
         await fixture.whenStable();
     }
     async function open() {
-        root.open.set(true);
+        root.setOpen(true);
         await settle();
     }
     beforeEach(async () => {
@@ -89,7 +89,7 @@ describe('Select dynamic option reconciliation', () => {
     });
     it('does not clear selection when the popup closes and its views are removed', async () => {
         await open();
-        root.open.set(false);
+        root.setOpen(false);
         await settle();
         expect(root.value()).toBe('apple');
         expect(fixture.componentInstance.events).toEqual([]);

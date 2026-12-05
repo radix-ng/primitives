@@ -124,6 +124,8 @@ document.documentElement.dir = config.dir;
             </button>
             <div
                 class="grid gap-3"
+                [open]="config.name === 'owned-closed' ? false : undefined"
+                [defaultOpen]="config.name === 'owned-closed'"
                 [defaultValue]="config.initial"
                 [multiple]="config.multiple"
                 [disabled]="config.disabled"

@@ -9,6 +9,7 @@ export type CaseName =
     | 'disabled'
     | 'disabled-navigation'
     | 'read-only'
+    | 'owned-closed'
     | 'cancel-open'
     | 'cancel-value'
     | 'cancel-close'
@@ -96,6 +97,7 @@ export function fixtureConfig(): FixtureConfig {
         'disabled',
         'disabled-navigation',
         'read-only',
+        'owned-closed',
         'cancel-open',
         'cancel-value',
         'cancel-close',

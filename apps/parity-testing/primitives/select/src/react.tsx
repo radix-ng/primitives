@@ -88,6 +88,8 @@ function ReactSelectFixture() {
                             Before
                         </button>
                         <Select.Root<ItemValue, boolean>
+                            open={config.name === 'owned-closed' ? false : undefined}
+                            defaultOpen={config.name === 'owned-closed'}
                             defaultValue={config.initial}
                             multiple={config.multiple}
                             disabled={config.disabled}

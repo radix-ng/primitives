@@ -173,11 +173,11 @@ const context = (): RdxComboboxRootContext => {
         setPopupMounted: (value: boolean) => engine.setPopupMounted(value),
         registerTrigger: (el: HTMLElement | null) => engine.setTrigger(el),
         focusInput: () => engine.focusInput(),
-        openPopup: (reason?: RdxComboboxOpenChangeReason, event?: Event) => root.setOpen(true, reason, event),
+        openOnInputEdit: (event: Event) => root.openOnInputEdit(event),
         openForBrowse: (reason?: RdxComboboxOpenChangeReason, event?: Event) => root.openForBrowse(reason, event),
         closePopup: (_revert = true, reason?: RdxComboboxOpenChangeReason, event?: Event) =>
             root.closePopup(reason, event),
-        setInputValue: (value: string) => root.setQuery(value),
+        setInputValue: (value: string, event?: Event) => root.setQuery(value, event),
         openAndHighlight: (edge: 'first' | 'last', reason?: RdxComboboxOpenChangeReason, event?: Event) =>
             root.openAndHighlight(edge, reason, event),
         navigateByKeyboard: (direction: 1 | -1, event?: Event) => root.navigateByKeyboard(direction, event),
@@ -241,7 +241,6 @@ export class RdxAutocompleteRoot
 {
     private readonly injector = inject(Injector);
     private hasExplicitValueInput = false;
-    private hasExplicitOpenInput = false;
     private hasCvaValue = false;
 
     /** Per-popup floating root context (ADR 0015) — `open` / `triggers` / reference for the dismissal engine. */
@@ -256,8 +255,16 @@ export class RdxAutocompleteRoot
     /** Initial input text when uncontrolled. Read once; an explicit value or form write takes precedence. */
     readonly defaultValue = input<string>();
 
-    /** Whether the popup is open. */
-    readonly open = model<boolean>(false);
+    /** Controlled popup state. When supplied, the parent owns opening and closing. */
+    readonly openInput = input<boolean | undefined, BooleanInput>(undefined, {
+        alias: 'open',
+        transform: (value) => (value === undefined ? undefined : booleanAttribute(value))
+    });
+    private readonly uncontrolledOpen = signal(false);
+    readonly open = computed(() => this.openInput() ?? this.uncontrolledOpen());
+    /** Accepted open-state requests. Supports `[(open)]`. */
+    readonly openChange = output<boolean>();
+    private pendingOpenChange?: { open: boolean; commit: () => void };
 
     /** Initial open state when uncontrolled. Read once; an explicit `open=false` takes precedence. */
     readonly defaultOpen = input(false, { transform: booleanAttribute });
@@ -519,7 +526,6 @@ export class RdxAutocompleteRoot
     // eslint-disable-next-line no-restricted-syntax -- Observe model input presence only; state stays signal-owned (ADR 0071).
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['value']?.currentValue !== undefined) this.hasExplicitValueInput = true;
-        if (changes['open']?.currentValue !== undefined) this.hasExplicitOpenInput = true;
     }
 
     constructor() {
@@ -536,9 +542,14 @@ export class RdxAutocompleteRoot
             if (!this.hasExplicitValueInput && !this.hasCvaValue && this.value() === '') {
                 this.value.set(this.defaultValue() ?? '');
             }
-            if (!this.hasExplicitOpenInput && !this.open()) {
-                this.open.set(this.defaultOpen());
-            }
+            this.uncontrolledOpen.set(this.defaultOpen());
+        });
+
+        watch([this.open], ([open]) => {
+            const pending = this.pendingOpenChange;
+            this.pendingOpenChange = undefined;
+            if (pending?.open === open) pending.commit();
+            else if (open) this.preventUnmountOnClose.set(false);
         });
 
         // Virtualized object values can't be labelled from the DOM — warn once in dev.
@@ -564,10 +575,9 @@ export class RdxAutocompleteRoot
         reason: RdxComboboxOpenChangeReason = 'none',
         event: Event = new Event('autocomplete.open-change')
     ): void {
-        this.setOpen(true, reason, event);
-        if (this.autoHighlightMode() === 'always') {
-            this.engine.setPendingHighlightEdge('first');
-        }
+        this.setOpen(true, reason, event, () => {
+            if (this.autoHighlightMode() === 'always') this.engine.setPendingHighlightEdge('first');
+        });
     }
 
     /** Opens the popup and highlights the given edge once the list mounts. */
@@ -576,8 +586,7 @@ export class RdxAutocompleteRoot
         reason: RdxComboboxOpenChangeReason = 'list-navigation',
         event: Event = new Event('autocomplete.open-change')
     ): void {
-        this.setOpen(true, reason, event);
-        this.engine.setPendingHighlightEdge(edge);
+        this.setOpen(true, reason, event, () => this.engine.setPendingHighlightEdge(edge));
     }
 
     /** Whether the item's value/label matches the current input value (combobox context contract). */
@@ -589,12 +598,19 @@ export class RdxAutocompleteRoot
         return value === current || itemsEqual(value, current, this.isItemEqualToValue());
     }
 
+    /** @internal Request an input-driven opening when the user types. */
+    openOnInputEdit(event: Event): void {
+        this.engine.openOnInputEdit(() => this.setOpen(true, 'input-change', event));
+    }
+
     setOpen(
         open: boolean,
         reason: RdxComboboxOpenChangeReason = 'none',
-        event: Event = new Event('autocomplete.open-change')
+        event: Event = new Event('autocomplete.open-change'),
+        onCommit?: () => void
     ): boolean {
         if (open === this.open()) {
+            onCommit?.();
             return true;
         }
 
@@ -609,8 +625,17 @@ export class RdxAutocompleteRoot
             return false;
         }
 
-        this.preventUnmountOnClose.set(open ? false : change.shouldPreventUnmountOnClose());
-        this.open.set(open);
+        const commit = () => {
+            this.preventUnmountOnClose.set(!open && change.shouldPreventUnmountOnClose());
+            onCommit?.();
+        };
+        if (this.openInput() === undefined) {
+            this.uncontrolledOpen.set(open);
+            commit();
+        } else {
+            this.pendingOpenChange = { open, commit };
+        }
+        this.openChange.emit(open);
         return true;
     }
 
@@ -622,13 +647,11 @@ export class RdxAutocompleteRoot
             return;
         }
 
-        if (!this.setOpen(false, reason, event)) {
-            return;
-        }
-
-        this.engine.clearHighlightState();
-        this.inlinePreviewState.set(null);
-        this.markAsTouched();
+        this.setOpen(false, reason, event, () => {
+            this.engine.clearHighlightState();
+            this.inlinePreviewState.set(null);
+            this.markAsTouched();
+        });
     }
 
     private handleItemHighlighted(details: ComboboxItemHighlightedDetails, queryChanged: boolean): void {

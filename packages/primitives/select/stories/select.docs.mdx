@@ -557,6 +557,10 @@ template-driven forms while keeping `value = model()` for two-way binding and Si
 while `openMethod`, `openInteractionType`, and `closeInteractionType` expose how the popup was opened
 or closed.
 
+Use `[open]` to let a parent decide which open requests to accept, or `[(open)]` to accept
+them through `openChange`. `defaultOpen` seeds uncontrolled state once, and an explicit
+`[open]="false"` takes precedence.
+
 <ArgTypes of={RdxSelectRoot} />
 
 | Action | Result | Behavior |

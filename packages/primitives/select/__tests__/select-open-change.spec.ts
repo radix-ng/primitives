@@ -236,12 +236,13 @@ describe('Select onOpenChange', () => {
         expect(root().closeInteractionType()).toBe('keyboard');
     });
 
-    it('tracks touch opens in public interaction state', () => {
+    it('tracks touch opens in public interaction state', async () => {
         const touchEvent =
             typeof PointerEvent !== 'undefined'
                 ? new PointerEvent('pointerup', { pointerType: 'touch' })
                 : Object.assign(new MouseEvent('pointerup'), { pointerType: 'touch' });
         root().setOpen(true, 'trigger-press', touchEvent);
+        await settle();
 
         expect(root().openMethod()).toBe('touch');
         expect(root().openInteractionType()).toBe('touch');

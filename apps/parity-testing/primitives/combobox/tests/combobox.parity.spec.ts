@@ -87,6 +87,16 @@ const scenarios = [
         }
     },
     {
+        name: 'query-ownership',
+        async run(d: Driver) {
+            await d.step('initial controlled query', 'owned', false, [], ['']);
+            await d.input.fill('edited');
+            await d.step('parent keeps the native text and filter', 'owned', true, ['owned'], ['']);
+            await d.action('Replace query');
+            await d.step('parent replacement updates text and filter', 'edited', true, ['edited'], ['']);
+        }
+    },
+    {
         name: 'late-defaults',
         async run(d: Driver) {
             await d.step('omitted defaults start empty and closed', '', false, [], ['']);

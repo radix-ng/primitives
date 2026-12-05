@@ -446,9 +446,9 @@
         },
         {
           "name": "open",
-          "type": "boolean",
-          "default": "false",
-          "description": "Whether the popup is open."
+          "type": "boolean | undefined",
+          "default": "undefined",
+          "description": "Controlled popup state. When supplied, the parent owns opening and closing."
         },
         {
           "name": "openOnInputClick",
@@ -532,6 +532,11 @@
           "name": "onValueChange",
           "type": "AutocompleteValueChangeDetails",
           "description": "Emits when the input value changes (typing, selection, or clear), with the reason."
+        },
+        {
+          "name": "openChange",
+          "type": "boolean",
+          "description": "Accepted open-state requests. Supports `[(open)]`."
         },
         {
           "name": "touch",

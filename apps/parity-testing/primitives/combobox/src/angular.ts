@@ -26,7 +26,9 @@ import {
     late,
     native,
     owned,
+    ownedQuery,
     popupClass,
+    queryItems,
     serverResults
 } from './contract';
 
@@ -108,6 +110,7 @@ class AngularComboboxParts {
                     #root="rdxComboboxRoot"
                     [defaultValue]="defaultValue()"
                     [defaultOpen]="defaultOpen()"
+                    [inputValue]="query()"
                     [defaultInputValue]="defaultQuery()"
                     [required]="required"
                     [items]="items"
@@ -122,6 +125,7 @@ class AngularComboboxParts {
                 </div>
             }
         </form>
+        <button (click)="query.set('edited')" type="button">Replace query</button>
         <button (click)="replaceDefaults()" type="button">Replace defaults</button>
         <button (click)="open.set(true)" type="button">Open from parent</button>
         <button (click)="selection.set('Pear')" type="button">Select Pear from parent</button>
@@ -131,7 +135,8 @@ class AngularComboboxParts {
 })
 class AngularCombobox {
     protected readonly owned = owned;
-    protected readonly items = grouped ? groups : fruit;
+    protected readonly items = ownedQuery ? queryItems : grouped ? groups : fruit;
+    protected readonly query = signal<string | undefined>(ownedQuery ? 'owned' : undefined);
     protected readonly selection = signal<string | null>(null);
     protected readonly open = signal(false);
     protected readonly defaultValue = signal<string | undefined>(owned ? 'Pear' : undefined);

@@ -481,8 +481,9 @@
         },
         {
           "name": "open",
-          "type": "boolean",
-          "default": "false"
+          "type": "boolean | undefined",
+          "default": "undefined",
+          "description": "Controlled popup state. When supplied, the parent owns opening and closing."
         },
         {
           "name": "readOnly",
@@ -544,6 +545,11 @@
           "name": "onValueChange",
           "type": "RdxSelectValueChangeEvent<Value, Multiple>",
           "description": "Emits before a value change is committed; call `eventDetails.cancel()` to veto it."
+        },
+        {
+          "name": "openChange",
+          "type": "boolean",
+          "description": "Accepted open-state requests. Supports `[(open)]`."
         },
         {
           "name": "touch",

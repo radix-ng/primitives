@@ -54,11 +54,12 @@ function ReactAutocomplete() {
                         }}
                         onOpenChange={(next, d) => {
                             trace.change('open', next, d.reason, d.isCanceled, d.event, d.trigger);
-                            if (Object.hasOwn(p, 'open')) setOpen(next);
+                            if (Object.hasOwn(p, 'open') && !p.ignoreOpen) setOpen(next);
                         }}
                     >
                         <div className={s.control}>
                             <Autocomplete.Input className={s.input} data-testid="input" aria-label="Query" />
+                            {p.ignoreOpen && <Autocomplete.Trigger data-testid="trigger">Toggle</Autocomplete.Trigger>}
                             <Autocomplete.Clear data-testid="clear">Clear</Autocomplete.Clear>
                         </div>
                         <Autocomplete.Portal>
