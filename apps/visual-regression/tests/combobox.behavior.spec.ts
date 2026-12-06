@@ -60,6 +60,50 @@ test('combobox teleports the positioner directly into <body> with no wrapper ele
     expect(parentTag).toBe('BODY');
 });
 
+test('command palette opens beside its input on the docs page and runs the highlighted command', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/iframe.html?id=primitives-combobox--docs&viewMode=docs');
+    const palette = page.locator('combobox-command');
+    const input = palette.getByRole('combobox', { name: 'Command', exact: true });
+    const commands = page.getByRole('listbox', { name: 'Commands', exact: true });
+
+    await input.scrollIntoViewIfNeeded();
+    await input.click();
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    await expect(commands.getByRole('option', { name: 'New File', exact: true })).toHaveAttribute(
+        'data-highlighted',
+        ''
+    );
+    await expect(input).toBeInViewport();
+    await expect(commands).toBeInViewport();
+    await expect(input).toBeFocused();
+
+    await input.fill('save');
+    await expect(commands.getByRole('option', { name: 'Save All', exact: true })).toHaveAttribute(
+        'data-highlighted',
+        ''
+    );
+    await input.press('Enter');
+    await expect(palette.getByText('Save All', { exact: true })).toBeVisible();
+    await expect(commands).toBeHidden();
+});
+
+test('virtualized combobox reveals the last item and selects it without rendering the full list', async ({ page }) => {
+    await gotoStory(page, 'primitives-combobox--virtualized');
+    const input = page.getByRole('combobox', { name: 'Item', exact: true });
+    const list = page.getByRole('listbox', { name: 'Items', exact: true });
+    const last = list.getByRole('option', { name: 'Item 10000', exact: true });
+
+    await input.press('ArrowUp');
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(last).toHaveAttribute('aria-setsize', '10000');
+    await expect(input).toHaveAttribute('aria-activedescendant', (await last.getAttribute('id'))!);
+    expect(await list.getByRole('option').count()).toBeLessThan(50);
+    await input.press('Enter');
+    await expect(input).toHaveValue('Item 10000');
+    await expect(list).toBeHidden();
+});
+
 test('autocomplete teleports the positioner directly into <body> with no wrapper element', async ({ page }) => {
     await gotoStory(page, 'primitives-autocomplete--default');
 

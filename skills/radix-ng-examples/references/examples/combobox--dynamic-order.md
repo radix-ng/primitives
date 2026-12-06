@@ -51,7 +51,10 @@ import {
                     rdxComboboxTrigger
                     aria-label="Open"
                 >
-                    ⌄
+                    <span
+                        class="block size-0 border-x-4 border-t-[4.5px] border-x-transparent border-t-current"
+                        aria-hidden="true"
+                    ></span>
                 </button>
             </div>
             <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxComboboxPortal rdxComboboxPositioner>

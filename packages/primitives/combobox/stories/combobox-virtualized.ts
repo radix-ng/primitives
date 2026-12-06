@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
-import { LucideCheck } from '@lucide/angular';
+import { LucideCheck, LucideChevronDown } from '@lucide/angular';
 import {
     ComboboxItemHighlightedDetails,
     RdxComboboxEmpty,
@@ -10,9 +10,10 @@ import {
     RdxComboboxPopup,
     RdxComboboxPortal,
     RdxComboboxPositioner,
-    RdxComboboxRoot
+    RdxComboboxRoot,
+    RdxComboboxTrigger
 } from '@radix-ng/primitives/combobox';
-
+import { injectId } from '@radix-ng/primitives/core';
 import { injectVirtualizer } from '@tanstack/angular-virtual';
 
 /**
@@ -27,6 +28,7 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
     imports: [
         RdxComboboxRoot,
         RdxComboboxInput,
+        RdxComboboxTrigger,
         RdxComboboxPortal,
         RdxComboboxPositioner,
         RdxComboboxPopup,
@@ -34,10 +36,12 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
         RdxComboboxItem,
         RdxComboboxItemIndicator,
         RdxComboboxEmpty,
-        LucideCheck
+        LucideCheck,
+        LucideChevronDown
     ],
     template: `
         <div
+            class="text-foreground flex flex-col items-start gap-1"
             #cmb="rdxComboboxRoot"
             [(value)]="value"
             [items]="items"
@@ -45,29 +49,38 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
             virtualized
             rdxComboboxRoot
         >
+            <label class="text-sm font-bold" [htmlFor]="inputId">Item</label>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="border-foreground bg-background focus-within:outline-ring relative flex h-8 w-56 max-w-full items-center border focus-within:outline-2 focus-within:-outline-offset-1"
             >
                 <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
+                    class="h-full w-full ps-2 pe-8 text-sm outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base"
+                    [id]="inputId"
                     rdxComboboxInput
                     placeholder="Search 10,000 items…"
-                    aria-label="Item"
                 />
+                <button
+                    class="demo-button demo-button-ghost absolute end-0 top-0 h-full w-6"
+                    rdxComboboxTrigger
+                    aria-label="Open"
+                >
+                    <svg lucideChevronDown size="16"></svg>
+                </button>
             </div>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxComboboxPortal rdxComboboxPositioner>
-                <div
-                    class="border-border bg-popover text-popover-foreground z-50 mt-2 rounded-md border shadow-md data-[closed]:hidden"
-                    rdxComboboxPopup
-                >
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxComboboxEmpty>No items found.</div>
-                    <div class="flex flex-col" rdxComboboxList aria-label="Items">
-                        <div class="max-h-60 overflow-auto overscroll-contain p-1" #scroll>
+            <div class="z-50 data-closed:pointer-events-none" *rdxComboboxPortal [sideOffset]="4" rdxComboboxPositioner>
+                <div class="demo-popup demo-popup-motion w-(--anchor-width) max-w-(--available-width)" rdxComboboxPopup>
+                    <div
+                        class="max-h-[min(22.5rem,var(--available-height,22.5rem))] overflow-y-auto overscroll-contain"
+                        #scroll
+                        rdxComboboxList
+                        aria-label="Items"
+                    >
+                        @if (cmb.filteredItems().length) {
                             <div class="relative w-full" [style.height.px]="virtualizer.getTotalSize()">
                                 @for (row of virtualizer.getVirtualItems(); track row.key) {
                                     <div
-                                        class="data-highlighted:bg-primary data-highlighted:text-primary-foreground absolute top-0 left-0 flex w-full cursor-default items-center rounded-sm pr-2 pl-8 text-sm outline-none select-none data-[selected]:font-medium"
+                                        class="demo-option absolute inset-x-0 top-0 flex items-center px-2 py-2 ps-8 leading-4"
                                         [value]="cmb.filteredItems()[row.index]"
                                         [index]="row.index"
                                         [style.height.px]="row.size"
@@ -75,7 +88,7 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
                                         rdxComboboxItem
                                     >
                                         <span
-                                            class="absolute left-2 flex size-3.5 items-center justify-center"
+                                            class="absolute start-2 flex size-3.5 items-center justify-center"
                                             rdxComboboxItemIndicator
                                         >
                                             <svg lucideCheck size="14"></svg>
@@ -84,7 +97,10 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
                                     </div>
                                 }
                             </div>
-                        </div>
+                        }
+                    </div>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxComboboxEmpty>
+                        No items found.
                     </div>
                 </div>
             </div>
@@ -92,6 +108,8 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
     `
 })
 export class ComboboxVirtualizedExample {
+    protected readonly inputId = injectId('combobox-item-');
+
     readonly value = signal<string | null>(null);
 
     /** 10,000 string items — labels double as filter text, so no `itemToStringLabel` is needed here. */
@@ -105,7 +123,11 @@ export class ComboboxVirtualizedExample {
 
     protected readonly virtualizer = injectVirtualizer(() => ({
         count: this.root()?.filteredItems().length ?? 0,
-        estimateSize: () => 36,
+        estimateSize: () => 32,
+        paddingStart: 4,
+        paddingEnd: 4,
+        scrollPaddingStart: 4,
+        scrollPaddingEnd: 4,
         overscan: 12,
         getItemKey: (index: number) => index,
         scrollElement: this.scrollEl()
