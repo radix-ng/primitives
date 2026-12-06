@@ -1,3 +1,55 @@
+## 1.4.3 (2026-12-06)
+
+### 🚀 Features
+
+- **primitives:** support grouped and external autocomplete results ([6d269209](https://github.com/radix-ng/primitives/commit/6d269209))
+- **primitives:** share combobox and autocomplete popup lifecycle ([20286c6e](https://github.com/radix-ng/primitives/commit/20286c6e))
+- ⚠️  **primitives:** align combobox, navigation menu, and drawer state ([1e8d2bb3](https://github.com/radix-ng/primitives/commit/1e8d2bb3))
+- **number-field:** integrate with field validation ([75f42c6c](https://github.com/radix-ng/primitives/commit/75f42c6c))
+- ⚠️  **number-field:** enable native numeric form validation ([baa2a044](https://github.com/radix-ng/primitives/commit/baa2a044))
+
+### 🩹 Fixes
+
+- stabilize docs navigation, hydration and menu parity ([5f375d50](https://github.com/radix-ng/primitives/commit/5f375d50))
+- **primitives:** handle Select dismissal and Drawer swipe gestures ([58188f36](https://github.com/radix-ng/primitives/commit/58188f36))
+- **primitives:** respect native avatar lazy loading ([dab1cd50](https://github.com/radix-ng/primitives/commit/dab1cd50))
+- **primitives:** allow unhandled native form actions ([88eb29d2](https://github.com/radix-ng/primitives/commit/88eb29d2))
+- **primitives:** anchor picker popups to their input groups ([cc39d39b](https://github.com/radix-ng/primitives/commit/cc39d39b))
+- ⚠️  **primitives:** destroy closed collapsible panel views ([533de703](https://github.com/radix-ng/primitives/commit/533de703))
+- ⚠️  **primitives:** honor controlled popover and preview card triggers ([62623d6e](https://github.com/radix-ng/primitives/commit/62623d6e))
+- ⚠️  **primitives:** honor controlled popup and query state ([9b997a5f](https://github.com/radix-ng/primitives/commit/9b997a5f))
+- **primitives:** respect controlled open state ([3036b53a](https://github.com/radix-ng/primitives/commit/3036b53a))
+- **number-field:** reject nonnumeric composition drafts ([cf5dd3c8](https://github.com/radix-ng/primitives/commit/cf5dd3c8))
+- **primitives:** declare required Angular runtime peers ([6e7bd64e](https://github.com/radix-ng/primitives/commit/6e7bd64e))
+- ⚠️  **number-field:** align interaction behavior with Base UI ([99b4b2a9](https://github.com/radix-ng/primitives/commit/99b4b2a9))
+- **release:** streamline the Nx publish workflow ([2778f978](https://github.com/radix-ng/primitives/commit/2778f978))
+
+### ⚠️  Breaking Changes
+
+- **primitives:** destroy closed collapsible panel views  ([533de703](https://github.com/radix-ng/primitives/commit/533de703))
+  Apply *rdxCollapsiblePanelPresence to the Collapsible Panel.
+  Move keepMounted and hiddenUntilFound into its options object.
+- **primitives:** honor controlled popover and preview card triggers  ([62623d6e](https://github.com/radix-ng/primitives/commit/62623d6e))
+  The Root triggerId is a readonly signal. The triggerIdChange
+  output continues to support two-way bindings, and null uses the internal selection.
+- **primitives:** honor controlled popup and query state  ([9b997a5f](https://github.com/radix-ng/primitives/commit/9b997a5f))
+  Select and Autocomplete open and Combobox inputValue are readonly
+  signals on the roots. Template two-way bindings still work through the corresponding outputs.
+- **primitives:** align combobox, navigation menu, and drawer state  ([1e8d2bb3](https://github.com/radix-ng/primitives/commit/1e8d2bb3))
+  Navigation Menu onValueChange and Drawer onSnapPointChange
+  now emit cancelable payloads. Use valueChange and snapPointChange for plain
+  accepted values. Combobox open is parent-owned when explicitly bound.
+- **number-field:** enable native numeric form validation  ([baa2a044](https://github.com/radix-ng/primitives/commit/baa2a044))
+  Number Field participates in native constraint validation
+  by default. Use step="any" to submit arbitrary fractional values. An
+  enabled, named empty field now submits an empty string.
+- **number-field:** align interaction behavior with Base UI  ([99b4b2a9](https://github.com/radix-ng/primitives/commit/99b4b2a9))
+  onValueCommitted now emits a value and event details object.
+
+### ❤️ Thank You
+
+- Oleg Pimenov @pimenovoleg
+
 ## 1.4.2 (2026-11-29)
 
 ### 🚀 Features

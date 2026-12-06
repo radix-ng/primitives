@@ -1,6 +1,6 @@
 {
     "name": "@radix-ng/primitives",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "description": "Headless, signals-first UI primitives with first-class Angular Forms support.",
     "license": "MIT",
     "publishConfig": {

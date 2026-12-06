@@ -2,7 +2,7 @@
 
 > One example from the [Toast](../components/toast.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.2` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
 
 Drag in an allowed `swipeDirection` and release after travelling more than 40 CSS pixels.
 When both axes are allowed, the first displacement locks the axis. Reversing an armed swipe can
