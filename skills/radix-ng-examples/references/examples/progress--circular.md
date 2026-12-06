@@ -27,13 +27,13 @@ import {
         RdxProgressIndicatorDirective
     ],
     template: `
-        <div class="relative grid size-40 place-items-center" [value]="progress()" rdxProgressRoot>
+        <div class="relative grid size-28 place-items-center" [value]="progress()" rdxProgressRoot>
             <span class="sr-only" rdxProgressLabel>Storage used</span>
 
             <svg class="size-full -rotate-90" viewBox="0 0 100 100" rdxProgressTrack>
-                <circle class="stroke-muted fill-none" cx="50" cy="50" r="44" stroke-width="8" />
+                <circle class="stroke-progress-track fill-none" cx="50" cy="50" r="44" stroke-width="8" />
                 <circle
-                    class="stroke-primary fill-none transition-all duration-500 ease-out"
+                    class="stroke-primary fill-none"
                     [attr.stroke-dasharray]="dashArray()"
                     cx="50"
                     cy="50"
@@ -44,7 +44,7 @@ import {
                 />
             </svg>
 
-            <span class="text-foreground absolute text-lg font-semibold" rdxProgressValue></span>
+            <span class="text-foreground absolute text-sm tabular-nums" rdxProgressValue></span>
         </div>
     `
 })

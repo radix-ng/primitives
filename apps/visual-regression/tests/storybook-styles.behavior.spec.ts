@@ -105,6 +105,43 @@ test('Checkbox keep-mounted fades its indicator and keeps the same element', asy
 });
 
 for (const theme of ['light', 'dark']) {
+    test(`Progress demos share the track and respect reduced motion in ${theme}`, async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 720 });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.goto(`/iframe.html?id=primitives-progress--docs&viewMode=docs&globals=theme:${theme}`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        const upload = page.getByRole('progressbar', { name: 'Upload progress', exact: true }).first();
+        const uploadTrack = upload.locator('[rdxProgressTrack]');
+        await expect(uploadTrack).toHaveCSS('width', '240px');
+        await expect(uploadTrack).toHaveCSS('height', '4px');
+        const trackColor = await uploadTrack.evaluate((element) => getComputedStyle(element).backgroundColor);
+        const uploadFill = upload.locator('[rdxProgressIndicator]');
+        await expect(uploadFill).toHaveCSS('transition-property', 'width');
+        await expect(uploadFill).toHaveCSS('transition-duration', '0.5s');
+
+        await story(page, 'progress--custom-range', theme);
+        const transfer = page.getByRole('progressbar', { name: 'Transfer', exact: true });
+        await expect(transfer.locator('[rdxProgressTrack]')).toHaveCSS('background-color', trackColor);
+        await expect(transfer.locator('[rdxProgressValue]')).toHaveText('250 of 500 MB');
+        await expect(transfer.locator('[rdxProgressIndicator]')).toHaveCSS('width', '120px');
+
+        await story(page, 'progress--indeterminate', theme);
+        const pending = page.getByRole('progressbar', { name: 'Preparing upload', exact: true });
+        const pulse = pending.locator('[rdxProgressIndicator]');
+        await expect(pending).not.toHaveAttribute('aria-valuenow');
+        await expect(pending.locator('[rdxProgressTrack]')).toHaveCSS('height', '4px');
+        await expect(pulse).toHaveCSS('margin-left', '80px');
+        await expect(pulse).toHaveCSS('animation-name', 'pulse');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(pulse).toHaveCSS('animation-name', 'none');
+        await expect(pulse).toHaveCSS('opacity', '1');
+
+        await story(page, 'progress--circular', theme);
+        const circular = page.getByRole('progressbar', { name: 'Storage used', exact: true });
+        await expect(circular.locator('circle').first()).toHaveCSS('stroke', trackColor);
+        await expect(circular.locator('[rdxProgressValue]')).toHaveText('72%');
+    });
+
     test(`Radio and Checkbox show distinct selection states in ${theme}`, async ({ page }) => {
         await story(page, 'radio-group--disabled', theme);
         const radios = page.getByRole('radio');

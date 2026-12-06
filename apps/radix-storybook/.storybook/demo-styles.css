@@ -166,6 +166,7 @@
     --color-primary-foreground: var(--primary-foreground);
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
+    --color-progress-track: var(--progress-track);
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
     --color-border: var(--border);
@@ -204,6 +205,7 @@
     --ease-demo-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-demo-toast: cubic-bezier(0.22, 1, 0.36, 1);
     --shadow-demo-popup: 0.25rem 0.25rem 0 rgb(0 0 0 / 12%);
+    --progress-transition-duration: 500ms;
 }
 
 :root {
@@ -218,6 +220,7 @@
     --primary-foreground: var(--background);
     --muted: var(--color-neutral-100);
     --muted-foreground: var(--color-neutral-600);
+    --progress-track: var(--color-neutral-200);
     --destructive: var(--color-red-700);
     --destructive-foreground: white;
     --border: var(--foreground);
@@ -231,6 +234,7 @@
     --foreground: white;
     --muted: var(--color-neutral-800);
     --muted-foreground: var(--color-neutral-400);
+    --progress-track: var(--color-neutral-800);
     --destructive: var(--color-red-400);
     --destructive-foreground: var(--background);
     --match: var(--color-blue-500);
@@ -465,6 +469,10 @@
 
     .demo-avatar-root {
         @apply rounded-full bg-neutral-200 select-none dark:bg-neutral-800;
+    }
+
+    .demo-progress-track {
+        @apply bg-progress-track overflow-hidden;
     }
 
     .demo-accordion-root {

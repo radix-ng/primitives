@@ -30556,15 +30556,17 @@ const progressSteps = [12, 28, 44, 60, 76, 92, 100] as const;
         RdxProgressIndicatorDirective
     ],
     template: `
-        <div class="grid w-60 max-w-full grid-cols-2 gap-y-2" [value]="progress()" rdxProgressRoot>
-            <div class="contents">
-                <span class="text-foreground text-sm" rdxProgressLabel>Upload progress</span>
-                <span class="text-foreground text-end text-sm tabular-nums" rdxProgressValue></span>
-            </div>
+        <div
+            class="text-foreground grid w-60 max-w-full grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm"
+            [value]="progress()"
+            rdxProgressRoot
+        >
+            <span rdxProgressLabel>Upload progress</span>
+            <span class="text-end tabular-nums" rdxProgressValue></span>
 
-            <div class="col-span-2 h-1 overflow-hidden bg-neutral-200 dark:bg-neutral-800" rdxProgressTrack>
+            <div class="demo-progress-track col-span-2 h-1" rdxProgressTrack>
                 <div
-                    class="bg-primary h-full motion-safe:transition-[width] motion-safe:duration-500"
+                    class="bg-primary h-full motion-safe:transition-[width] motion-safe:duration-(--progress-transition-duration)"
                     rdxProgressIndicator
                 ></div>
             </div>
@@ -30650,15 +30652,17 @@ const progressSteps = [12, 28, 44, 60, 76, 92, 100] as const;
         RdxProgressIndicatorDirective
     ],
     template: `
-        <div class="grid w-60 max-w-full grid-cols-2 gap-y-2" [value]="progress()" rdxProgressRoot>
-            <div class="contents">
-                <span class="text-foreground text-sm" rdxProgressLabel>Upload progress</span>
-                <span class="text-foreground text-end text-sm tabular-nums" rdxProgressValue></span>
-            </div>
+        <div
+            class="text-foreground grid w-60 max-w-full grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm"
+            [value]="progress()"
+            rdxProgressRoot
+        >
+            <span rdxProgressLabel>Upload progress</span>
+            <span class="text-end tabular-nums" rdxProgressValue></span>
 
-            <div class="col-span-2 h-1 overflow-hidden bg-neutral-200 dark:bg-neutral-800" rdxProgressTrack>
+            <div class="demo-progress-track col-span-2 h-1" rdxProgressTrack>
                 <div
-                    class="bg-primary h-full motion-safe:transition-[width] motion-safe:duration-500"
+                    class="bg-primary h-full motion-safe:transition-[width] motion-safe:duration-(--progress-transition-duration)"
                     rdxProgressIndicator
                 ></div>
             </div>
@@ -30685,6 +30689,7 @@ export class ProgressLinearComponent {
 ### Indeterminate
 
 Use `null` when the current value is unknown. Non-finite values also produce indeterminate progress.
+The centered indicator pulses when motion is enabled and stays visible with reduced motion.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -30692,8 +30697,7 @@ import {
     RdxProgressIndicatorDirective,
     RdxProgressLabelDirective,
     RdxProgressRootDirective,
-    RdxProgressTrackDirective,
-    RdxProgressValueDirective
+    RdxProgressTrackDirective
 } from '@radix-ng/primitives/progress';
 
 @Component({
@@ -30704,19 +30708,15 @@ import {
         RdxProgressIndicatorDirective,
         RdxProgressLabelDirective,
         RdxProgressRootDirective,
-        RdxProgressTrackDirective,
-        RdxProgressValueDirective
+        RdxProgressTrackDirective
     ],
     template: `
-        <div class="flex w-80 flex-col gap-2" [value]="null" rdxProgressRoot>
-            <div class="flex items-center justify-between gap-4">
-                <span class="text-foreground text-sm font-medium" rdxProgressLabel>Preparing upload</span>
-                <span class="text-muted-foreground text-sm tabular-nums" rdxProgressValue></span>
-            </div>
+        <div class="text-foreground flex w-60 max-w-full flex-col gap-2 text-sm" [value]="null" rdxProgressRoot>
+            <span rdxProgressLabel>Preparing upload</span>
 
-            <div class="h-3 overflow-hidden bg-neutral-200 dark:bg-neutral-800" rdxProgressTrack>
+            <div class="demo-progress-track h-1" rdxProgressTrack>
                 <div
-                    class="bg-primary h-full w-1/3 transition-transform duration-500 ease-out data-[indeterminate]:animate-pulse data-[indeterminate]:rounded-none"
+                    class="bg-primary mx-auto h-full w-1/3 motion-safe:data-indeterminate:animate-pulse"
                     rdxProgressIndicator
                 ></div>
             </div>
@@ -30754,20 +30754,18 @@ import {
     ],
     template: `
         <div
-            class="flex w-80 flex-col gap-2"
+            class="text-foreground grid w-60 max-w-full grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm"
             [value]="value"
             [min]="min"
             [max]="max"
             [valueLabel]="valueLabel"
             rdxProgressRoot
         >
-            <div class="flex items-center justify-between gap-4">
-                <span class="text-foreground text-sm font-medium" rdxProgressLabel>Transfer</span>
-                <span class="text-muted-foreground text-sm tabular-nums" rdxProgressValue></span>
-            </div>
+            <span rdxProgressLabel>Transfer</span>
+            <span class="text-end tabular-nums" rdxProgressValue></span>
 
-            <div class="h-3 overflow-hidden bg-neutral-200 dark:bg-neutral-800" rdxProgressTrack>
-                <div class="bg-primary h-full transition-[width] duration-500 ease-out" rdxProgressIndicator></div>
+            <div class="demo-progress-track col-span-2 h-1" rdxProgressTrack>
+                <div class="bg-primary h-full" rdxProgressIndicator></div>
             </div>
         </div>
     `
@@ -30805,13 +30803,13 @@ import {
         RdxProgressIndicatorDirective
     ],
     template: `
-        <div class="relative grid size-40 place-items-center" [value]="progress()" rdxProgressRoot>
+        <div class="relative grid size-28 place-items-center" [value]="progress()" rdxProgressRoot>
             <span class="sr-only" rdxProgressLabel>Storage used</span>
 
             <svg class="size-full -rotate-90" viewBox="0 0 100 100" rdxProgressTrack>
-                <circle class="stroke-muted fill-none" cx="50" cy="50" r="44" stroke-width="8" />
+                <circle class="stroke-progress-track fill-none" cx="50" cy="50" r="44" stroke-width="8" />
                 <circle
-                    class="stroke-primary fill-none transition-all duration-500 ease-out"
+                    class="stroke-primary fill-none"
                     [attr.stroke-dasharray]="dashArray()"
                     cx="50"
                     cy="50"
@@ -30822,7 +30820,7 @@ import {
                 />
             </svg>
 
-            <span class="text-foreground absolute text-lg font-semibold" rdxProgressValue></span>
+            <span class="text-foreground absolute text-sm tabular-nums" rdxProgressValue></span>
         </div>
     `
 })

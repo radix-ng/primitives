@@ -20,20 +20,18 @@ import {
     ],
     template: `
         <div
-            class="flex w-80 flex-col gap-2"
+            class="text-foreground grid w-60 max-w-full grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm"
             [value]="value"
             [min]="min"
             [max]="max"
             [valueLabel]="valueLabel"
             rdxProgressRoot
         >
-            <div class="flex items-center justify-between gap-4">
-                <span class="text-foreground text-sm font-medium" rdxProgressLabel>Transfer</span>
-                <span class="text-muted-foreground text-sm tabular-nums" rdxProgressValue></span>
-            </div>
+            <span rdxProgressLabel>Transfer</span>
+            <span class="text-end tabular-nums" rdxProgressValue></span>
 
-            <div class="h-3 overflow-hidden bg-neutral-200 dark:bg-neutral-800" rdxProgressTrack>
-                <div class="bg-primary h-full transition-[width] duration-500 ease-out" rdxProgressIndicator></div>
+            <div class="demo-progress-track col-span-2 h-1" rdxProgressTrack>
+                <div class="bg-primary h-full" rdxProgressIndicator></div>
             </div>
         </div>
     `

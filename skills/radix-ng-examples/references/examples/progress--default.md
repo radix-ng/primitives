@@ -29,15 +29,17 @@ const progressSteps = [12, 28, 44, 60, 76, 92, 100] as const;
         RdxProgressIndicatorDirective
     ],
     template: `
-        <div class="grid w-60 max-w-full grid-cols-2 gap-y-2" [value]="progress()" rdxProgressRoot>
-            <div class="contents">
-                <span class="text-foreground text-sm" rdxProgressLabel>Upload progress</span>
-                <span class="text-foreground text-end text-sm tabular-nums" rdxProgressValue></span>
-            </div>
+        <div
+            class="text-foreground grid w-60 max-w-full grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm"
+            [value]="progress()"
+            rdxProgressRoot
+        >
+            <span rdxProgressLabel>Upload progress</span>
+            <span class="text-end tabular-nums" rdxProgressValue></span>
 
-            <div class="col-span-2 h-1 overflow-hidden bg-neutral-200 dark:bg-neutral-800" rdxProgressTrack>
+            <div class="demo-progress-track col-span-2 h-1" rdxProgressTrack>
                 <div
-                    class="bg-primary h-full motion-safe:transition-[width] motion-safe:duration-500"
+                    class="bg-primary h-full motion-safe:transition-[width] motion-safe:duration-(--progress-transition-duration)"
                     rdxProgressIndicator
                 ></div>
             </div>
