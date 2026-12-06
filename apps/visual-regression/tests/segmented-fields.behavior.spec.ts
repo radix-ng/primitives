@@ -2,11 +2,81 @@ import { expect, Locator, Page, test } from '@playwright/test';
 
 async function gotoStory(page: Page, storyId: string): Promise<void> {
     await page.goto(`/iframe.html?id=${storyId}&viewMode=story`);
-    await expect(page.locator('#storybook-root [role="group"]')).toBeVisible();
+    await expect(page.locator('#storybook-root [role="group"]').first()).toBeVisible();
 }
 
-function segment(page: Page, part: string): Locator {
-    return page.locator(`[data-rdx-date-field-segment="${part}"]`);
+function segment(scope: Page | Locator, part: string): Locator {
+    return scope.locator(`[data-rdx-date-field-segment="${part}"]`);
+}
+
+for (const { field, parts } of [
+    { field: 'date', parts: ['month', 'day', 'year'] },
+    { field: 'time', parts: ['hour', 'minute', 'second'] }
+]) {
+    test(`${field} field navigates wrapped segments in DOM order after moving and removing them`, async ({ page }) => {
+        await gotoStory(page, 'test-fixtures-segmented-fields--wrapped');
+        const group = page.getByTestId(`${field}-segments`);
+        const [first, middle, last] = parts.map((part) => segment(group, part));
+        const originalLast = await last.elementHandle();
+
+        await expect(segment(group, 'literal').first()).toHaveAttribute('contenteditable', 'false');
+        await first.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(middle).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(first).toBeFocused();
+
+        await page.getByRole('button', { name: 'Reverse order' }).click();
+        await expect(
+            group.locator('[data-rdx-date-field-segment]:not([data-rdx-date-field-segment="literal"])').first()
+        ).toHaveAttribute('data-rdx-date-field-segment', parts[2]);
+        expect(await last.evaluate((element, original) => element === original, originalLast)).toBe(true);
+        await last.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(middle).toBeFocused();
+
+        await page.getByRole('button', { name: 'Remove middle segment' }).click();
+        await expect(middle).toHaveCount(0);
+        await last.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(first).toBeFocused();
+
+        await page.getByRole('button', { name: 'Set RTL' }).click();
+        await expect(page.getByTestId(field)).toHaveAttribute('dir', 'rtl');
+        await last.focus();
+        await page.keyboard.press('ArrowLeft');
+        await expect(first).toBeFocused();
+        await page.keyboard.press('ArrowRight');
+        await expect(last).toBeFocused();
+    });
+
+    test(`${field} field keeps projected segments and adjacent or nested fields independent`, async ({ page }) => {
+        await gotoStory(page, 'test-fixtures-segmented-fields--projected');
+        const group = page.getByTestId(`${field}-segments`);
+        const secondary = page.getByTestId(`secondary-${field}`);
+        const outerFirst = segment(group, parts[0]);
+        const outerSecond = segment(group, parts[1]);
+        const innerFirst = segment(secondary, parts[0]);
+        const innerSecond = segment(secondary, parts[1]);
+
+        await outerFirst.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(outerSecond).toBeFocused();
+        await innerFirst.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(innerSecond).toBeFocused();
+
+        await page.getByRole('button', { name: 'Nest secondary fields' }).click();
+        await expect(page.getByTestId(field).getByTestId(`secondary-${field}`)).toBeVisible();
+        await outerFirst.focus();
+        await innerFirst.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(innerSecond).toBeFocused();
+        await page.keyboard.press('ArrowRight');
+        await expect(innerSecond).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(innerFirst).toBeFocused();
+    });
 }
 
 test('[WCAG 2.4.3] Date Field tabs through its editable segments without an extra input', async ({ page }) => {
@@ -25,6 +95,12 @@ test('[WCAG 2.4.3] Date Field tabs through its editable segments without an extr
     await year.focus();
     await year.pressSequentially('2027');
     await expect(year).toHaveAttribute('aria-valuenow', '2027');
+
+    await month.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(day).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(month).toBeFocused();
 
     await month.focus();
     await page.keyboard.press('Tab');
@@ -50,6 +126,12 @@ test('[WCAG 2.4.3] Time Field tabs through its editable segments without an extr
     await minute.focus();
     await minute.pressSequentially('30');
     await expect(minute).toHaveAttribute('aria-valuenow', '30');
+
+    await hour.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(minute).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(hour).toBeFocused();
 
     await hour.focus();
     await page.keyboard.press('Tab');

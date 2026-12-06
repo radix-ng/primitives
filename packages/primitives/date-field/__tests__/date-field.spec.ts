@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { CalendarDate, CalendarDateTime, DateValue } from '@internationalized/date';
-import { Granularity } from '@radix-ng/primitives/core';
+import { Direction, Granularity } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective } from '../src/date-field-input.directive';
 import { RdxDateFieldRootDirective } from '../src/date-field-root.directive';
 
@@ -12,6 +12,7 @@ import { RdxDateFieldRootDirective } from '../src/date-field-root.directive';
     template: `
         <div
             #root="rdxDateFieldRoot"
+            [dir]="direction()"
             [granularity]="granularity()"
             [locale]="locale()"
             [value]="value()"
@@ -25,6 +26,7 @@ import { RdxDateFieldRootDirective } from '../src/date-field-root.directive';
     imports: [RdxDateFieldRootDirective, RdxDateFieldInputDirective]
 })
 class DateFieldHost {
+    readonly direction = signal<Direction>('ltr');
     readonly granularity = signal<Granularity | undefined>(undefined);
     readonly locale = signal<string>('en');
     readonly value = signal<DateValue | null>(null);
@@ -63,14 +65,16 @@ describe('Date Field', () => {
         expect(parts(fixture).sort()).toEqual(['day', 'month', 'year']);
     });
 
-    it('moves focus between segments with arrow keys', () => {
+    it.each(['ltr', 'rtl'] as const)('moves focus between direct segments in %s', (direction) => {
+        host.direction.set(direction);
+        fixture.detectChanges();
         const [first, second] = segments(fixture);
 
         first.focus();
-        first.dispatchEvent(arrowKey('ArrowRight'));
+        first.dispatchEvent(arrowKey(direction === 'ltr' ? 'ArrowRight' : 'ArrowLeft'));
         expect(document.activeElement).toBe(second);
 
-        second.dispatchEvent(arrowKey('ArrowLeft'));
+        second.dispatchEvent(arrowKey(direction === 'ltr' ? 'ArrowLeft' : 'ArrowRight'));
         expect(document.activeElement).toBe(first);
     });
 

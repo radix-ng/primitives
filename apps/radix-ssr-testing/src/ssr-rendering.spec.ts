@@ -54,6 +54,7 @@ import { RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTa
 import { RdxToggle } from '@radix-ng/primitives/toggle';
 import { RdxToggleGroup } from '@radix-ng/primitives/toggle-group';
 import { describe, expect, it, vi } from 'vitest';
+import { SegmentedFieldsFixture } from '../../../packages/primitives/storybook/segmented-fields.fixture';
 import { FieldAuditView } from '../hydration-audit/field-view';
 import { MeterAuditView } from '../hydration-audit/meter-view';
 import { ProgressAuditView } from '../hydration-audit/progress-view';
@@ -702,6 +703,27 @@ class SliderAlignmentsPage {
 }
 
 describe('SSR rendering', () => {
+    it('renders wrapped Date Field and Time Field segments with their Root registrations', async () => {
+        const html = await renderToString('test-segmented-fields', SegmentedFieldsFixture);
+        const document = new DOMParser().parseFromString(html, 'text/html');
+        for (const [field, values, separator] of [
+            ['date', { month: '3', day: '10', year: '2025' }, '/'],
+            ['time', { hour: '16', minute: '20', second: '45' }, ':']
+        ] as const) {
+            const root = document.querySelector(`[data-testid="${field}"]`);
+            expect(root?.getAttribute('data-segment-count')).toBe('3');
+            for (const [part, value] of Object.entries(values)) {
+                const segment = root?.querySelector(
+                    `test-segmented-field-part [data-rdx-date-field-segment="${part}"]`
+                );
+                expect(segment?.getAttribute('aria-valuenow')).toBe(value);
+            }
+            const literal = root?.querySelector('[data-rdx-date-field-segment="literal"]');
+            expect(literal?.textContent).toBe(separator);
+            expect(literal?.getAttribute('contenteditable')).toBe('false');
+        }
+    });
+
     it('renders a single initial Toast and its ARIA relationships at the portal declaration', async () => {
         const html = await renderToString('app-toast', ToastPage);
         const document = new DOMParser().parseFromString(html, 'text/html');

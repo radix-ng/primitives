@@ -1,14 +1,4 @@
-import {
-    booleanAttribute,
-    computed,
-    contentChildren,
-    Directive,
-    input,
-    linkedSignal,
-    model,
-    Signal,
-    signal
-} from '@angular/core';
+import { booleanAttribute, computed, Directive, input, linkedSignal, model, Signal, signal } from '@angular/core';
 import { DateValue } from '@internationalized/date';
 import { injectLocale } from '@radix-ng/primitives/config';
 import {
@@ -41,12 +31,12 @@ import {
 } from '@radix-ng/primitives/core';
 import { injectDirection } from '@radix-ng/primitives/direction-provider';
 import { DATE_FIELDS_ROOT_CONTEXT } from './date-field-context.token';
-import { RdxDateFieldInputDirective } from './date-field-input.directive';
+import { dateFieldSegments } from './date-field-segments';
 
 @Directive({
     selector: '[rdxDateFieldRoot]',
     exportAs: 'rdxDateFieldRoot',
-    providers: [provideExistingToken(DATE_FIELDS_ROOT_CONTEXT, RdxDateFieldRootDirective)],
+    providers: [provideExistingToken(DATE_FIELDS_ROOT_CONTEXT, RdxDateFieldRootDirective), dateFieldSegments.provider],
     host: {
         role: 'group',
         '[attr.aria-disabled]': 'disabled() ? "true" : undefined',
@@ -163,22 +153,10 @@ export class RdxDateFieldRootDirective extends RdxFormUiControlBase implements R
     // Internal state
 
     /**
-     * Segment input parts, collected from the projected content in DOM order. This
-     * stays in sync with `segmentContents()` (granularity / locale / value changes
-     * add or remove segments) instead of being captured once after view init.
-     * @ignore
-     */
-    private readonly segmentInputs = contentChildren(RdxDateFieldInputDirective);
-
-    /**
      * The focusable (non-literal) segment elements, in DOM order.
      * @ignore
      */
-    readonly segmentElements = computed(() =>
-        this.segmentInputs()
-            .filter((seg) => seg.part() !== 'literal')
-            .map((seg) => seg.element)
-    );
+    readonly segmentElements = dateFieldSegments.injectElements();
 
     /**
      * @ignore
@@ -359,17 +337,18 @@ export class RdxDateFieldRootDirective extends RdxFormUiControlBase implements R
      */
     onKeydown(event: Event) {
         const keyEvent = event as KeyboardEvent;
-        const code = keyEvent.code;
-        if ([ARROW_LEFT, ARROW_RIGHT].includes(code)) {
-            if (!isSegmentNavigationKey(keyEvent.key)) return;
+        if (
+            !isSegmentNavigationKey(keyEvent.key) ||
+            !this.segmentElements().some((element) => element === keyEvent.target)
+        )
+            return;
 
-            if (code === ARROW_LEFT) {
-                this.prevFocusableSegment()?.focus();
-            }
+        if (keyEvent.code === ARROW_LEFT) {
+            this.prevFocusableSegment()?.focus();
+        }
 
-            if (code === ARROW_RIGHT) {
-                this.nextFocusableSegment()?.focus();
-            }
+        if (keyEvent.code === ARROW_RIGHT) {
+            this.nextFocusableSegment()?.focus();
         }
     }
 

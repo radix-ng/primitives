@@ -1,6 +1,7 @@
 import { computed, Directive, effect, ElementRef, inject, input, signal } from '@angular/core';
 import { isNullish, SegmentPart, useDateField } from '@radix-ng/primitives/core';
 import { injectDateFieldsRootContext } from './date-field-context.token';
+import { dateFieldSegments } from './date-field-segments';
 
 /**
  * Attribute keys produced by `useDateField().attributes()` that are instead owned by host
@@ -99,6 +100,8 @@ export class RdxDateFieldInputDirective {
     private appliedAttrs = new Set<string>();
 
     constructor() {
+        dateFieldSegments.register(this);
+
         effect(() => {
             const element = this.elementRef.nativeElement as HTMLElement;
             const attrs = this.attributes();

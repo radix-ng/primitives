@@ -16,6 +16,7 @@ const names = [
     'menubar',
     'navigation-menu',
     'otp-field',
+    'segmented-fields',
     'combobox',
     'autocomplete',
     'toast',

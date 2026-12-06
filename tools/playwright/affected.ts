@@ -160,9 +160,12 @@ export function selectChecks(input: {
     docs ||= ['field', 'select', 'menu', 'tabs'].some((family) => affected.has(family));
     for (const suite of input.suites) if (affected.has(suite)) suites.add(suite);
     for (const file of input.specs) {
+        const family = specFamily(file);
         if (
-            affected.has(specFamily(file)) ||
-            (specFamily(file) === 'floating-consumers' && [...affected].some((name) => floatingConsumers.has(name)))
+            affected.has(family) ||
+            (family === 'segmented-fields' &&
+                ['date-field', 'time-field', 'form'].some((name) => affected.has(name))) ||
+            (family === 'floating-consumers' && [...affected].some((name) => floatingConsumers.has(name)))
         )
             specs.add(file);
     }

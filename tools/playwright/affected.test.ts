@@ -20,6 +20,13 @@ const suites = ['context-menu', 'menu', 'menubar', 'popover', 'select'];
 const specs = ['menu', 'menu-submenu', 'menubar', 'context-menu', 'popover', 'select', 'floating-consumers'].map(spec);
 const plan = (changed: string[], extra = {}) => selectChecks({ changed, families, suites, specs, ...extra });
 
+test('Date Field, Time Field and Form changes select the shared segmented fields regression', () => {
+    for (const family of ['date-field', 'time-field', 'form']) {
+        const result = plan([`packages/primitives/${family}/src/root.ts`], { specs: [spec('segmented-fields')] });
+        assert.deepEqual(result.floating, [spec('segmented-fields')]);
+    }
+});
+
 test('a menubar change selects its own suite without selecting upstream dependencies', () => {
     const result = plan(['packages/primitives/menubar/src/menubar-root.ts']);
     assert.deepEqual(result.suites, ['menubar']);

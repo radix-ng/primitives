@@ -4,6 +4,7 @@ export * from './formatter';
 export * from './parser';
 export * from './placeholders';
 export * from './segment';
+export { createDateTimeSegmentRegistry } from './segment-registry';
 export * from './types';
 export * from './useDateField';
 export * from './utils';

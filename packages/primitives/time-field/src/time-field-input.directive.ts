@@ -2,6 +2,7 @@ import { computed, Directive, effect, ElementRef, inject, input, signal, Writabl
 import { DateValue } from '@internationalized/date';
 import { isNullish, SegmentPart, useDateField } from '@radix-ng/primitives/core';
 import { injectTimeFieldsRootContext } from './time-field-context.token';
+import { timeFieldSegments } from './time-field-segments';
 
 const hostManagedAttrs = new Set(['contenteditable', 'style']);
 
@@ -99,6 +100,8 @@ export class RdxTimeFieldInputDirective {
     handleSegmentKeydown: (e: Event) => void;
 
     constructor() {
+        timeFieldSegments.register(this);
+
         effect(() => {
             const { handleSegmentClick, handleSegmentKeydown } = this.fieldData();
             this.handleSegmentKeydown = handleSegmentKeydown as (e: Event) => void;

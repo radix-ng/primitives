@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { form, FormField } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { Time } from '@internationalized/date';
-import { Granularity, HourCycle, TimeValue } from '@radix-ng/primitives/core';
+import { Direction, Granularity, HourCycle, TimeValue } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective } from '../src/time-field-input.directive';
 import { RdxTimeFieldRootDirective } from '../src/time-field-root.directive';
 
@@ -13,6 +13,7 @@ import { RdxTimeFieldRootDirective } from '../src/time-field-root.directive';
         <div
             #root="rdxTimeFieldRoot"
             [(value)]="value"
+            [dir]="direction()"
             [granularity]="granularity()"
             [hourCycle]="hourCycle()"
             [placeholder]="placeholder()"
@@ -26,6 +27,7 @@ import { RdxTimeFieldRootDirective } from '../src/time-field-root.directive';
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective]
 })
 class TimeFieldHost {
+    readonly direction = signal<Direction>('ltr');
     readonly granularity = signal<Granularity | undefined>(undefined);
     readonly hourCycle = signal<HourCycle>(undefined);
     readonly value = signal<TimeValue | null>(null);
@@ -71,16 +73,18 @@ describe('Time Field', () => {
         expect(parts).toEqual(['hour', 'minute', 'dayPeriod']);
     });
 
-    it('moves focus between segments with arrow keys', () => {
+    it.each(['ltr', 'rtl'] as const)('moves focus between direct segments in %s', (direction) => {
+        host.direction.set(direction);
+        fixture.detectChanges();
         const [hour, minute] = segments(fixture);
 
         hour.focus();
         expect(document.activeElement).toBe(hour);
 
-        hour.dispatchEvent(arrowKey('ArrowRight'));
+        hour.dispatchEvent(arrowKey(direction === 'ltr' ? 'ArrowRight' : 'ArrowLeft'));
         expect(document.activeElement).toBe(minute);
 
-        minute.dispatchEvent(arrowKey('ArrowLeft'));
+        minute.dispatchEvent(arrowKey(direction === 'ltr' ? 'ArrowLeft' : 'ArrowRight'));
         expect(document.activeElement).toBe(hour);
     });
 

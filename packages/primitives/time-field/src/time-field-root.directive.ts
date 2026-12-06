@@ -1,14 +1,4 @@
-import {
-    booleanAttribute,
-    computed,
-    contentChildren,
-    Directive,
-    input,
-    linkedSignal,
-    model,
-    Signal,
-    signal
-} from '@angular/core';
+import { booleanAttribute, computed, Directive, input, linkedSignal, model, Signal, signal } from '@angular/core';
 import { DateValue, getLocalTimeZone, isEqualDay, Time, toCalendarDateTime, today } from '@internationalized/date';
 import { injectLocale } from '@radix-ng/primitives/config';
 import {
@@ -40,7 +30,7 @@ import {
 } from '@radix-ng/primitives/core';
 import { injectDirection } from '@radix-ng/primitives/direction-provider';
 import { TIME_FIELDS_ROOT_CONTEXT } from './time-field-context.token';
-import { RdxTimeFieldInputDirective } from './time-field-input.directive';
+import { timeFieldSegments } from './time-field-segments';
 
 function convertValue(value: TimeValue, date: DateValue = today(getLocalTimeZone())) {
     if (value && 'day' in value) {
@@ -71,7 +61,7 @@ function isSameTimeValue(a: TimeValue | null, b: TimeValue | null): boolean {
 @Directive({
     selector: '[rdxTimeFieldRoot]',
     exportAs: 'rdxTimeFieldRoot',
-    providers: [provideExistingToken(TIME_FIELDS_ROOT_CONTEXT, RdxTimeFieldRootDirective)],
+    providers: [provideExistingToken(TIME_FIELDS_ROOT_CONTEXT, RdxTimeFieldRootDirective), timeFieldSegments.provider],
     host: {
         role: 'group',
         '[attr.aria-disabled]': 'disabled() ? "true" : undefined',
@@ -181,22 +171,10 @@ export class RdxTimeFieldRootDirective extends RdxFormUiControlBase implements R
     // Internal state
 
     /**
-     * Segment input parts, collected from the projected content in DOM order. This
-     * stays in sync with `segmentContents()` (granularity / locale / value changes
-     * add or remove segments) instead of being captured once after view init.
-     * @ignore
-     */
-    private readonly segmentInputs = contentChildren(RdxTimeFieldInputDirective);
-
-    /**
      * The focusable (non-literal) segment elements, in DOM order.
      * @ignore
      */
-    readonly segmentElements = computed(() =>
-        this.segmentInputs()
-            .filter((seg) => seg.part() !== 'literal')
-            .map((seg) => seg.element)
-    );
+    readonly segmentElements = timeFieldSegments.injectElements();
 
     /**
      * @ignore
@@ -403,7 +381,11 @@ export class RdxTimeFieldRootDirective extends RdxFormUiControlBase implements R
      */
     onKeydown(event: Event) {
         const keyEvent = event as KeyboardEvent;
-        if (!isSegmentNavigationKey(keyEvent.key)) return;
+        if (
+            !isSegmentNavigationKey(keyEvent.key) ||
+            !this.segmentElements().some((element) => element === keyEvent.target)
+        )
+            return;
         const code = keyEvent.code;
 
         if (code === ARROW_LEFT) {
