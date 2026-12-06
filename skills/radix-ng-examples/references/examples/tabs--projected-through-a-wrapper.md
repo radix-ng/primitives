@@ -10,17 +10,18 @@ in roving focus and implicit selection.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
+import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
     selector: 'tabs-projected-wrapper',
     hostDirectives: [RdxTabsRoot],
-    imports: [RdxTabsList],
+    imports: [RdxTabsList, RdxTabsIndicator],
     template: `
-        <div class="demo-tabs-list flex" rdxTabsList>
+        <div class="demo-tabs-list flex gap-1" rdxTabsList>
             <ng-content select="[rdxTabsTab]" />
+            <span class="demo-tabs-indicator" rdxTabsIndicator></span>
         </div>
-        <ng-content />
+        <div class="demo-tabs-viewport min-h-32"><ng-content /></div>
     `
 })
 class TabsProjectedWrapper {}
@@ -32,44 +33,30 @@ class TabsProjectedWrapper {}
     template: `
         <div class="flex flex-col gap-3">
             <p class="text-muted-foreground text-sm">Focus a tab, then use Arrow, Home, and End keys.</p>
-            <tabs-projected-wrapper class="demo-tabs-root block w-[420px] overflow-hidden">
-                <button
-                    class="text-muted-foreground hover:text-foreground data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="text-muted-foreground hover:text-foreground data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
-                <button
-                    class="text-muted-foreground hover:text-foreground data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="team"
-                >
-                    Team
-                </button>
+            <tabs-projected-wrapper class="block w-80 max-w-full">
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="account">Account</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="password">Password</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="team">Team</button>
 
                 <div
-                    class="bg-background text-foreground p-6 text-sm leading-6 outline-none"
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
                     rdxTabsPanel
                     value="account"
                 >
                     Make changes to your account here. The first projected tab was selected implicitly.
                 </div>
                 <div
-                    class="bg-background text-foreground p-6 text-sm leading-6 outline-none"
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
                     rdxTabsPanel
                     value="password"
                 >
                     Change your password here. After saving, you'll be logged out.
                 </div>
-                <div class="bg-background text-foreground p-6 text-sm leading-6 outline-none" rdxTabsPanel value="team">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="team"
+                >
                     Invite teammates and manage their roles.
                 </div>
             </tabs-projected-wrapper>

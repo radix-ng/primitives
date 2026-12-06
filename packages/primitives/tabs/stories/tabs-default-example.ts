@@ -7,34 +7,33 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
     selector: 'rdx-tabs-default-example',
     imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
-            <div class="relative isolate z-1 -mb-px flex gap-1" rdxTabsList>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
-                <span
-                    class="border-foreground bg-background absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150"
-                    rdxTabsIndicator
-                ></span>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                @for (section of sections; track section.value) {
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section.value" rdxTabsTab>
+                        {{ section.label }}
+                    </button>
+                }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="account">
-                Make changes to your account here. Click save when you're done.
-            </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
+            <div class="demo-tabs-viewport min-h-32">
+                @for (section of sections; track section.value) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-(--tabs-panel-fade-duration)"
+                        [value]="section.value"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
             </div>
         </div>
     `
 })
-export class TabsDefaultStory {}
+export class TabsDefaultStory {
+    protected readonly sections = [
+        { value: 'overview', label: 'Overview', description: 'Workspace activity and key stats.' },
+        { value: 'projects', label: 'Projects', description: 'Project deadlines and milestones.' },
+        { value: 'account', label: 'Account', description: 'Manage your profile and preferences.' }
+    ];
+}

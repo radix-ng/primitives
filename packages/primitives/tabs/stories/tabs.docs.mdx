@@ -138,6 +138,7 @@ position. Restoring focus after a view move does not request automatic activatio
 
 ### Default
 
+The indicator follows the active tab while the panel content fades inside a shared viewport.
 Copy the standalone component and follow the linked example setup.
 
 <Source language="typescript" code={defaultExampleSource} />
@@ -174,11 +175,11 @@ size. It updates when the List or any tab resizes, including when a label change
 
 ### Animated panels
 
-Panels stay mounted by default in Angular, so you can cross-fade them with the `data-starting-style`,
-`data-ending-style` and `data-hidden` attributes — the panel keeps itself visible until the transition
-finishes. Inactive panels are immediately inert, including during an exit, so their contents cannot
-receive focus or pointer input. `data-hidden` is applied after the exit settles; use
-`data-ending-style` to start exit motion.
+Panels stay mounted and can fade and slide using `data-starting-style` and `data-ending-style`.
+Use `data-activation-direction` to slide the incoming panel from the selected tab's side
+and send the outgoing panel the opposite way. Inactive panels become inert immediately, and
+`data-hidden` is applied after the exit settles. The example disables motion when reduced motion
+is requested.
 
 <Canvas of={TabsStories.Animated} />
 

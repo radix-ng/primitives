@@ -19,42 +19,38 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
     selector: 'tabs-indicator-example',
     imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel, RdxTabsIndicator],
     template: `
-        <div class="demo-tabs-root w-[460px] overflow-hidden" rdxTabsRoot defaultValue="overview">
-            <div class="demo-tabs-list relative flex" rdxTabsList>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
-                    rdxTabsTab
-                    value="overview"
-                >
-                    Overview
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
-                    rdxTabsTab
-                    value="activity"
-                >
-                    Activity
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
-                    rdxTabsTab
-                    value="settings"
-                >
-                    Settings
-                </button>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="border-foreground relative flex gap-1 border-b" rdxTabsList>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="overview">Overview</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="activity">Activity</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="settings">Settings</button>
                 <span
-                    class="bg-primary absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] transition-all duration-300 ease-out"
+                    class="bg-primary absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) motion-safe:transition-[translate,width] motion-safe:duration-150 motion-safe:ease-in-out"
                     rdxTabsIndicator
                 ></span>
             </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="overview">
-                A high-level summary of your workspace and recent highlights.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="activity">
-                Everything that happened recently, in reverse chronological order.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="settings">
-                Configure preferences, members, and integrations for this workspace.
+            <div class="demo-tabs-viewport min-h-32 border-t-0">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="overview"
+                >
+                    A high-level summary of your workspace and recent highlights.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="activity"
+                >
+                    Everything that happened recently, in reverse chronological order.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="settings"
+                >
+                    Configure preferences, members, and integrations for this workspace.
+                </div>
             </div>
         </div>
     `

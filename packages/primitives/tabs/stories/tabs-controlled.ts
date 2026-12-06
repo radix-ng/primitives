@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import {
+    RdxTabsIndicator,
     RdxTabsList,
     RdxTabsPanel,
     RdxTabsRoot,
@@ -10,33 +11,34 @@ import {
 
 @Component({
     selector: 'tabs-controlled-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel],
+    imports: [RdxTabsRoot, RdxTabsList, RdxTabsIndicator, RdxTabsTab, RdxTabsPanel],
     template: `
-        <div class="grid w-80 gap-3">
+        <div class="grid w-80 max-w-full gap-3">
             <label class="flex items-center gap-2 text-sm">
                 <input [checked]="blocked()" (change)="blocked.set(!blocked())" type="checkbox" />
                 Block changes
             </label>
-            <div class="grid gap-3" [(value)]="value" (onValueChange)="request($event)" rdxTabsRoot>
-                <div class="flex gap-2" aria-label="Controlled sections" rdxTabsList>
-                    <button
-                        class="demo-button demo-button-ghost data-active:bg-primary data-active:text-primary-foreground h-8 px-3 text-xs"
-                        value="account"
-                        rdxTabsTab
-                    >
-                        Account
-                    </button>
-                    <button
-                        class="demo-button demo-button-ghost data-active:bg-primary data-active:text-primary-foreground h-8 px-3 text-xs"
-                        value="security"
-                        rdxTabsTab
-                    >
-                        Security
-                    </button>
+            <div [(value)]="value" (onValueChange)="request($event)" rdxTabsRoot>
+                <div class="demo-tabs-list flex gap-1" aria-label="Controlled sections" rdxTabsList>
+                    <button class="demo-tabs-tab h-[33px] px-2" value="account" rdxTabsTab>Account</button>
+                    <button class="demo-tabs-tab h-[33px] px-2" value="security" rdxTabsTab>Security</button>
+                    <span class="demo-tabs-indicator" rdxTabsIndicator></span>
                 </div>
-                <div class="border-border border p-4" value="account" rdxTabsPanel>Manage your account.</div>
-                <div class="border-border border p-4" value="security" rdxTabsPanel>
-                    Update your security preferences.
+                <div class="demo-tabs-viewport min-h-32">
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                        value="account"
+                        rdxTabsPanel
+                    >
+                        Manage your account.
+                    </div>
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                        value="security"
+                        rdxTabsPanel
+                    >
+                        Update your security preferences.
+                    </div>
                 </div>
             </div>
             <output class="text-muted-foreground text-sm" data-testid="controlled-value">

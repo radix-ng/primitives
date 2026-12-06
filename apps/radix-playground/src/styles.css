@@ -15,6 +15,7 @@
  * shared component recipes and tokens come from the common CSS entry above.
  */
 @source './app';
+@source '../../../packages/primitives/tabs/stories/tabs-default-example.ts';
 
 body {
     font-family: var(--font-sans);

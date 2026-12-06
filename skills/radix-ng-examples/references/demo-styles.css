@@ -206,6 +206,9 @@
     --ease-demo-toast: cubic-bezier(0.22, 1, 0.36, 1);
     --shadow-demo-popup: 0.25rem 0.25rem 0 rgb(0 0 0 / 12%);
     --progress-transition-duration: 500ms;
+    --tabs-panel-fade-duration: 175ms;
+    --tabs-panel-slide-duration: 350ms;
+    --ease-tabs-panel: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -892,26 +895,24 @@
 }
 
 @layer components {
-    .demo-tabs-root {
-        @apply border-foreground bg-background text-foreground border;
-    }
-}
-
-@layer components {
     .demo-tabs-list {
-        @apply border-foreground bg-background border-b;
+        @apply relative isolate z-1 -mb-px;
     }
-}
 
-@layer components {
     .demo-tabs-tab {
-        @apply text-foreground hover:bg-muted focus-visible:outline-ring text-sm font-normal transition-colors focus-visible:outline-2 focus-visible:-outline-offset-1;
+        @apply text-muted-foreground hover:text-foreground data-active:text-foreground focus-visible:outline-ring inline-flex items-center justify-center text-sm font-normal whitespace-nowrap outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-solid aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-neutral-300;
     }
-}
 
-@layer components {
+    .demo-tabs-indicator {
+        @apply border-foreground bg-background pointer-events-none absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150 motion-safe:ease-in-out;
+    }
+
+    .demo-tabs-viewport {
+        @apply border-foreground bg-background grid grid-cols-[minmax(0,1fr)] border;
+    }
+
     .demo-tabs-panel {
-        @apply bg-background text-foreground text-sm leading-6 outline-none;
+        @apply text-foreground focus-visible:outline-ring flex items-center justify-center text-center text-sm outline-none focus-visible:z-1 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-solid;
     }
 }
 

@@ -4,61 +4,52 @@
 
 > Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
 
-Panels stay mounted by default in Angular, so you can cross-fade them with the `data-starting-style`,
-`data-ending-style` and `data-hidden` attributes — the panel keeps itself visible until the transition
-finishes. Inactive panels are immediately inert, including during an exit, so their contents cannot
-receive focus or pointer input. `data-hidden` is applied after the exit settles; use
-`data-ending-style` to start exit motion.
+Panels stay mounted and can fade and slide using `data-starting-style` and `data-ending-style`.
+Use `data-activation-direction` to slide the incoming panel from the selected tab's side
+and send the outgoing panel the opposite way. Inactive panels become inert immediately, and
+`data-hidden` is applied after the exit settles. The example disables motion when reduced motion
+is requested.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
+import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
+    host: { class: 'contents' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'tabs-animated-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel],
-    // Panels stay mounted and cross-fade using the transition-status data attributes:
-    // `data-starting-style` (enter), `data-ending-style` (exit) and `data-hidden` drive the opacity,
-    // while the panel keeps itself visible until the transition finishes.
+    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
-            <div class="demo-tabs-list flex" rdxTabsList>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                @for (section of sections; track section.value) {
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section.value" rdxTabsTab>
+                        {{ section.label }}
+                    </button>
+                }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="grid">
-                <div
-                    class="demo-tabs-panel col-start-1 row-start-1 p-6 opacity-100 transition-opacity duration-300 ease-out data-[ending-style]:opacity-0 data-[hidden]:opacity-0 data-[starting-style]:opacity-0"
-                    rdxTabsPanel
-                    value="account"
-                >
-                    Make changes to your account here. Click save when you're done.
-                </div>
-                <div
-                    class="demo-tabs-panel col-start-1 row-start-1 p-6 opacity-100 transition-opacity duration-300 ease-out data-[ending-style]:opacity-0 data-[hidden]:opacity-0 data-[starting-style]:opacity-0"
-                    rdxTabsPanel
-                    value="password"
-                >
-                    Change your password here. After saving, you'll be logged out.
-                </div>
+            <div class="demo-tabs-viewport min-h-32 overflow-hidden">
+                @for (section of sections; track section.value) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--tabs-panel-fade-duration),translate_var(--tabs-panel-slide-duration)_var(--ease-tabs-panel)] motion-safe:data-ending-style:data-[activation-direction=left]:translate-x-1/2 motion-safe:data-starting-style:data-[activation-direction=left]:-translate-x-1/2 motion-safe:data-ending-style:data-[activation-direction=right]:-translate-x-1/2 motion-safe:data-starting-style:data-[activation-direction=right]:translate-x-1/2"
+                        [value]="section.value"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
             </div>
         </div>
     `
 })
-export class TabsAnimatedExample {}
+export class TabsAnimatedExample {
+    protected readonly sections = [
+        { value: 'overview', label: 'Overview', description: 'Workspace activity and key stats.' },
+        { value: 'projects', label: 'Projects', description: 'Project deadlines and milestones.' },
+        { value: 'account', label: 'Account', description: 'Manage your profile and preferences.' }
+    ];
+}
 ```
 
 [Example setup](../guides/styling.md#copy-an-example-into-your-app)

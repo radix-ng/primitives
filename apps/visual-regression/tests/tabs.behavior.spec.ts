@@ -1,4 +1,55 @@
 import { expect, test } from '@playwright/test';
+import { holdExitAnimations } from '../helpers/exit-animations';
+
+for (const name of ['default', 'animated']) {
+    test(`Tabs ${name} switches inside the same viewport and keeps the Panel on a quick return`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.goto(`/iframe.html?id=primitives-tabs--${name}&viewMode=story`);
+        const viewport = page.locator('.demo-tabs-viewport');
+        const overview = page.getByRole('tabpanel', { name: 'Overview', includeHidden: true });
+        const projects = page.getByRole('tabpanel', { name: 'Projects', includeHidden: true });
+        await expect(overview).toBeVisible();
+        await expect(viewport).toHaveCSS('min-height', '128px');
+        const initialHeight = await viewport.evaluate((element) => element.getBoundingClientRect().height);
+        await overview.evaluate((element) => element.setAttribute('data-test-original', ''));
+
+        const exit = await holdExitAnimations(page, ['[rdxTabsPanel]'], 'data-ending-style');
+        await page.getByRole('tab', { name: 'Projects', exact: true }).click();
+        await expect(overview).toHaveAttribute('inert', '');
+        await expect(overview).toHaveAttribute('data-ending-style', '');
+        await expect(projects).toBeVisible();
+        await expect.poll(exit.count).toBeGreaterThan(0);
+        await exit.seek(0.5);
+        const middle = await overview.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            return { opacity: Number(getComputedStyle(element).opacity), x: rect.x };
+        });
+        expect(middle.opacity).toBeGreaterThan(0);
+        expect(middle.opacity).toBeLessThan(1);
+        if (name === 'animated') {
+            await expect(overview).toHaveAttribute('data-activation-direction', 'right');
+            expect(middle.x).toBeLessThan((await viewport.boundingBox())!.x);
+        }
+
+        await exit.dispose();
+        await page.getByRole('tab', { name: 'Overview', exact: true }).click();
+        await expect(overview).toHaveAttribute('data-test-original', '');
+        await expect(overview).toHaveCSS('opacity', '1');
+        await expect(projects).toBeHidden();
+        expect(await viewport.evaluate((element) => element.getBoundingClientRect().height)).toBe(initialHeight);
+    });
+}
+
+test('Tabs skips panel and indicator motion with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=primitives-tabs--animated&viewMode=story&globals=theme:dark');
+    await page.getByRole('tab', { name: 'Projects', exact: true }).click();
+    const panel = page.getByRole('tabpanel', { name: 'Projects' });
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS('transition-duration', '0s');
+    await expect(panel).toHaveCSS('translate', 'none');
+    await expect(page.locator('[rdxTabsIndicator]')).toHaveCSS('transition-duration', '0s');
+});
 
 test('Tabs two-way controlled binding accepts requests and respects cancellation', async ({ page }) => {
     const errors: string[] = [];

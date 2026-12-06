@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import {
+    RdxTabsIndicator,
     RdxTabsList,
     RdxTabsPanel,
     RdxTabsPanelPresence,
@@ -10,26 +11,29 @@ import {
 
 @Component({
     selector: 'tabs-object-values-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel, RdxTabsPanelPresence],
+    imports: [RdxTabsRoot, RdxTabsList, RdxTabsIndicator, RdxTabsTab, RdxTabsPanel, RdxTabsPanelPresence],
     template: `
-        <div class="grid w-80 gap-3" [value]="selected()" (onValueChange)="change($event)" rdxTabsRoot>
-            <div class="flex gap-2" aria-label="Workspace sections" rdxTabsList>
+        <div class="w-80 max-w-full" [value]="selected()" (onValueChange)="change($event)" rdxTabsRoot>
+            <div class="demo-tabs-list flex gap-1" aria-label="Workspace sections" rdxTabsList>
                 @for (section of sections; track section) {
-                    <button
-                        class="demo-button demo-button-ghost data-active:bg-primary data-active:text-primary-foreground h-8 px-3 text-xs"
-                        [value]="section"
-                        rdxTabsTab
-                    >
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section" rdxTabsTab>
                         {{ section.label }}
                     </button>
                 }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            @for (section of sections; track section) {
-                <div class="border-border border p-4" *rdxTabsPanelPresence="section" rdxTabsPanel>
-                    {{ section.description }}
-                </div>
-            }
-            <output class="text-muted-foreground text-sm">Selected: {{ selected().label }}</output>
+            <div class="demo-tabs-viewport min-h-32">
+                @for (section of sections; track section) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                        *rdxTabsPanelPresence="section"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
+            </div>
+            <output class="text-muted-foreground mt-3 block text-sm">Selected: {{ selected().label }}</output>
         </div>
     `
 })

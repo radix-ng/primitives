@@ -38725,37 +38725,36 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
     selector: 'rdx-tabs-default-example',
     imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
-            <div class="relative isolate z-1 -mb-px flex gap-1" rdxTabsList>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
-                <span
-                    class="border-foreground bg-background absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150"
-                    rdxTabsIndicator
-                ></span>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                @for (section of sections; track section.value) {
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section.value" rdxTabsTab>
+                        {{ section.label }}
+                    </button>
+                }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="account">
-                Make changes to your account here. Click save when you're done.
-            </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
+            <div class="demo-tabs-viewport min-h-32">
+                @for (section of sections; track section.value) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-(--tabs-panel-fade-duration)"
+                        [value]="section.value"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
             </div>
         </div>
     `
 })
-export class TabsDefaultStory {}
+export class TabsDefaultStory {
+    protected readonly sections = [
+        { value: 'overview', label: 'Overview', description: 'Workspace activity and key stats.' },
+        { value: 'projects', label: 'Projects', description: 'Project deadlines and milestones.' },
+        { value: 'account', label: 'Account', description: 'Manage your profile and preferences.' }
+    ];
+}
 ```
 
 ## Features
@@ -38833,6 +38832,7 @@ For automatic acceptance, use `[(value)]` with a defined initial application val
 ```typescript
 import { Component, computed, signal } from '@angular/core';
 import {
+    RdxTabsIndicator,
     RdxTabsList,
     RdxTabsPanel,
     RdxTabsRoot,
@@ -38843,33 +38843,34 @@ import {
 
 @Component({
     selector: 'tabs-controlled-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel],
+    imports: [RdxTabsRoot, RdxTabsList, RdxTabsIndicator, RdxTabsTab, RdxTabsPanel],
     template: `
-        <div class="grid w-80 gap-3">
+        <div class="grid w-80 max-w-full gap-3">
             <label class="flex items-center gap-2 text-sm">
                 <input [checked]="blocked()" (change)="blocked.set(!blocked())" type="checkbox" />
                 Block changes
             </label>
-            <div class="grid gap-3" [(value)]="value" (onValueChange)="request($event)" rdxTabsRoot>
-                <div class="flex gap-2" aria-label="Controlled sections" rdxTabsList>
-                    <button
-                        class="demo-button demo-button-ghost data-active:bg-primary data-active:text-primary-foreground h-8 px-3 text-xs"
-                        value="account"
-                        rdxTabsTab
-                    >
-                        Account
-                    </button>
-                    <button
-                        class="demo-button demo-button-ghost data-active:bg-primary data-active:text-primary-foreground h-8 px-3 text-xs"
-                        value="security"
-                        rdxTabsTab
-                    >
-                        Security
-                    </button>
+            <div [(value)]="value" (onValueChange)="request($event)" rdxTabsRoot>
+                <div class="demo-tabs-list flex gap-1" aria-label="Controlled sections" rdxTabsList>
+                    <button class="demo-tabs-tab h-[33px] px-2" value="account" rdxTabsTab>Account</button>
+                    <button class="demo-tabs-tab h-[33px] px-2" value="security" rdxTabsTab>Security</button>
+                    <span class="demo-tabs-indicator" rdxTabsIndicator></span>
                 </div>
-                <div class="border-border border p-4" value="account" rdxTabsPanel>Manage your account.</div>
-                <div class="border-border border p-4" value="security" rdxTabsPanel>
-                    Update your security preferences.
+                <div class="demo-tabs-viewport min-h-32">
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                        value="account"
+                        rdxTabsPanel
+                    >
+                        Manage your account.
+                    </div>
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                        value="security"
+                        rdxTabsPanel
+                    >
+                        Update your security preferences.
+                    </div>
                 </div>
             </div>
             <output class="text-muted-foreground text-sm" data-testid="controlled-value">
@@ -38919,6 +38920,7 @@ type, narrow the emitted value before updating it, as in this controlled example
 ```typescript
 import { Component, signal } from '@angular/core';
 import {
+    RdxTabsIndicator,
     RdxTabsList,
     RdxTabsPanel,
     RdxTabsPanelPresence,
@@ -38929,26 +38931,29 @@ import {
 
 @Component({
     selector: 'tabs-object-values-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel, RdxTabsPanelPresence],
+    imports: [RdxTabsRoot, RdxTabsList, RdxTabsIndicator, RdxTabsTab, RdxTabsPanel, RdxTabsPanelPresence],
     template: `
-        <div class="grid w-80 gap-3" [value]="selected()" (onValueChange)="change($event)" rdxTabsRoot>
-            <div class="flex gap-2" aria-label="Workspace sections" rdxTabsList>
+        <div class="w-80 max-w-full" [value]="selected()" (onValueChange)="change($event)" rdxTabsRoot>
+            <div class="demo-tabs-list flex gap-1" aria-label="Workspace sections" rdxTabsList>
                 @for (section of sections; track section) {
-                    <button
-                        class="demo-button demo-button-ghost data-active:bg-primary data-active:text-primary-foreground h-8 px-3 text-xs"
-                        [value]="section"
-                        rdxTabsTab
-                    >
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section" rdxTabsTab>
                         {{ section.label }}
                     </button>
                 }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            @for (section of sections; track section) {
-                <div class="border-border border p-4" *rdxTabsPanelPresence="section" rdxTabsPanel>
-                    {{ section.description }}
-                </div>
-            }
-            <output class="text-muted-foreground text-sm">Selected: {{ selected().label }}</output>
+            <div class="demo-tabs-viewport min-h-32">
+                @for (section of sections; track section) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                        *rdxTabsPanelPresence="section"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
+            </div>
+            <output class="text-muted-foreground mt-3 block text-sm">Selected: {{ selected().label }}</output>
         </div>
     `
 })
@@ -38992,6 +38997,7 @@ position. Restoring focus after a view move does not request automatic activatio
 
 ### Default
 
+The indicator follows the active tab while the panel content fades inside a shared viewport.
 Copy the standalone component and follow the linked example setup.
 
 ```typescript
@@ -39004,37 +39010,36 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
     selector: 'rdx-tabs-default-example',
     imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
-            <div class="relative isolate z-1 -mb-px flex gap-1" rdxTabsList>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
-                <span
-                    class="border-foreground bg-background absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150"
-                    rdxTabsIndicator
-                ></span>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                @for (section of sections; track section.value) {
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section.value" rdxTabsTab>
+                        {{ section.label }}
+                    </button>
+                }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="account">
-                Make changes to your account here. Click save when you're done.
-            </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
+            <div class="demo-tabs-viewport min-h-32">
+                @for (section of sections; track section.value) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-(--tabs-panel-fade-duration)"
+                        [value]="section.value"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
             </div>
         </div>
     `
 })
-export class TabsDefaultStory {}
+export class TabsDefaultStory {
+    protected readonly sections = [
+        { value: 'overview', label: 'Overview', description: 'Workspace activity and key stats.' },
+        { value: 'projects', label: 'Projects', description: 'Project deadlines and milestones.' },
+        { value: 'account', label: 'Account', description: 'Manage your profile and preferences.' }
+    ];
+}
 ```
 
 ### Activate on focus
@@ -39044,52 +39049,44 @@ activation). By default activation is manual — tabs activate on click or `Ente
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-    RdxTabsIndicator,
-    RdxTabsList,
-    RdxTabsPanel,
-    RdxTabsPanelPresence,
-    RdxTabsRoot,
-    RdxTabsTab
-} from '@radix-ng/primitives/tabs';
+import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
     host: { class: 'contents' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'rdx-tabs-activate-on-focus-example',
-    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTab],
+    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
-            <div class="demo-tabs-list flex" rdxTabsList activateOnFocus>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList activateOnFocus>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="account">Account</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="password">Password</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="team">Team</button>
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
+            </div>
+            <div class="demo-tabs-viewport min-h-32">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
                     value="account"
                 >
-                    Account
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
+                    Tabs activate as soon as they receive keyboard focus.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
                     value="password"
                 >
-                    Password
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
+                    Change your password here. After saving, you'll be logged out.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
                     value="team"
                 >
-                    Team
-                </button>
+                    Invite teammates and manage their roles.
+                </div>
             </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="account">
-                Tabs activate as soon as they receive keyboard focus.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="team">Invite teammates and manage their roles.</div>
         </div>
     `
 })
@@ -39103,58 +39100,60 @@ to `ArrowUp` / `ArrowDown`.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-    RdxTabsIndicator,
-    RdxTabsList,
-    RdxTabsPanel,
-    RdxTabsPanelPresence,
-    RdxTabsRoot,
-    RdxTabsTab
-} from '@radix-ng/primitives/tabs';
+import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
     host: { class: 'contents' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'rdx-tabs-vertical-example',
-    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTab],
+    imports: [RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div
-            class="demo-tabs-root flex w-[420px] w-[520px] overflow-hidden"
-            rdxTabsRoot
-            defaultValue="account"
-            orientation="vertical"
-        >
-            <div class="border-border bg-muted/30 flex w-40 shrink-0 flex-col border-r" rdxTabsList>
+        <div class="flex w-80 max-w-full" rdxTabsRoot defaultValue="account" orientation="vertical">
+            <div class="relative z-1 -me-px flex w-24 shrink-0 flex-col gap-1" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center justify-start px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-active:border-foreground data-active:border-e-background data-active:bg-background h-8 justify-start border border-transparent px-2"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center justify-start px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-active:border-foreground data-active:border-e-background data-active:bg-background h-8 justify-start border border-transparent px-2"
                     rdxTabsTab
                     value="password"
                 >
                     Password
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center justify-start px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-active:border-foreground data-active:border-e-background data-active:bg-background h-8 justify-start border border-transparent px-2"
                     rdxTabsTab
                     value="team"
                 >
                     Team
                 </button>
             </div>
-            <div class="demo-tabs-panel flex-1 p-6" rdxTabsPanel value="account">
-                Make changes to your account here. Click save when you're done.
-            </div>
-            <div class="demo-tabs-panel flex-1 p-6" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
-            </div>
-            <div class="demo-tabs-panel flex-1 p-6" rdxTabsPanel value="team">
-                Invite teammates and manage their roles.
+            <div class="demo-tabs-viewport min-h-32 min-w-0 flex-1">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="account"
+                >
+                    Make changes to your account here. Click save when you're done.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="password"
+                >
+                    Change your password here. After saving, you'll be logged out.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="team"
+                >
+                    Invite teammates and manage their roles.
+                </div>
             </div>
         </div>
     `
@@ -39168,53 +39167,44 @@ A disabled tab remains reachable by composite keyboard navigation, but it cannot
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {
-    RdxTabsIndicator,
-    RdxTabsList,
-    RdxTabsPanel,
-    RdxTabsPanelPresence,
-    RdxTabsRoot,
-    RdxTabsTab
-} from '@radix-ng/primitives/tabs';
+import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
     host: { class: 'contents' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'rdx-tabs-disabled-example',
-    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTab],
+    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
-            <div class="demo-tabs-list flex" rdxTabsList>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="account">Account</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="password" disabled>Password</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="team">Team</button>
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
+            </div>
+            <div class="demo-tabs-viewport min-h-32">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
                     value="account"
                 >
-                    Account
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
+                    The Password tab is disabled. Arrow keys can focus it, but it cannot be activated.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
                     value="password"
-                    disabled
                 >
-                    Password
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
+                    Change your password here. After saving, you'll be logged out.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
                     value="team"
                 >
-                    Team
-                </button>
+                    Invite teammates and manage their roles.
+                </div>
             </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="account">
-                The Password tab is disabled. Arrow keys can focus it, but it cannot be activated.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="team">Invite teammates and manage their roles.</div>
         </div>
     `
 })
@@ -39238,42 +39228,38 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
     selector: 'tabs-indicator-example',
     imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel, RdxTabsIndicator],
     template: `
-        <div class="demo-tabs-root w-[460px] overflow-hidden" rdxTabsRoot defaultValue="overview">
-            <div class="demo-tabs-list relative flex" rdxTabsList>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
-                    rdxTabsTab
-                    value="overview"
-                >
-                    Overview
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
-                    rdxTabsTab
-                    value="activity"
-                >
-                    Activity
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
-                    rdxTabsTab
-                    value="settings"
-                >
-                    Settings
-                </button>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="border-foreground relative flex gap-1 border-b" rdxTabsList>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="overview">Overview</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="activity">Activity</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="settings">Settings</button>
                 <span
-                    class="bg-primary absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] transition-all duration-300 ease-out"
+                    class="bg-primary absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) motion-safe:transition-[translate,width] motion-safe:duration-150 motion-safe:ease-in-out"
                     rdxTabsIndicator
                 ></span>
             </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="overview">
-                A high-level summary of your workspace and recent highlights.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="activity">
-                Everything that happened recently, in reverse chronological order.
-            </div>
-            <div class="demo-tabs-panel p-6" rdxTabsPanel value="settings">
-                Configure preferences, members, and integrations for this workspace.
+            <div class="demo-tabs-viewport min-h-32 border-t-0">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="overview"
+                >
+                    A high-level summary of your workspace and recent highlights.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="activity"
+                >
+                    Everything that happened recently, in reverse chronological order.
+                </div>
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="settings"
+                >
+                    Configure preferences, members, and integrations for this workspace.
+                </div>
             </div>
         </div>
     `
@@ -39283,61 +39269,52 @@ export class TabsIndicatorExample {}
 
 ### Animated panels
 
-Panels stay mounted by default in Angular, so you can cross-fade them with the `data-starting-style`,
-`data-ending-style` and `data-hidden` attributes — the panel keeps itself visible until the transition
-finishes. Inactive panels are immediately inert, including during an exit, so their contents cannot
-receive focus or pointer input. `data-hidden` is applied after the exit settles; use
-`data-ending-style` to start exit motion.
+Panels stay mounted and can fade and slide using `data-starting-style` and `data-ending-style`.
+Use `data-activation-direction` to slide the incoming panel from the selected tab's side
+and send the outgoing panel the opposite way. Inactive panels become inert immediately, and
+`data-hidden` is applied after the exit settles. The example disables motion when reduced motion
+is requested.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
+import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
+    host: { class: 'contents' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'tabs-animated-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel],
-    // Panels stay mounted and cross-fade using the transition-status data attributes:
-    // `data-starting-style` (enter), `data-ending-style` (exit) and `data-hidden` drive the opacity,
-    // while the panel keeps itself visible until the transition finishes.
+    imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
-            <div class="demo-tabs-list flex" rdxTabsList>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                @for (section of sections; track section.value) {
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section.value" rdxTabsTab>
+                        {{ section.label }}
+                    </button>
+                }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="grid">
-                <div
-                    class="demo-tabs-panel col-start-1 row-start-1 p-6 opacity-100 transition-opacity duration-300 ease-out data-[ending-style]:opacity-0 data-[hidden]:opacity-0 data-[starting-style]:opacity-0"
-                    rdxTabsPanel
-                    value="account"
-                >
-                    Make changes to your account here. Click save when you're done.
-                </div>
-                <div
-                    class="demo-tabs-panel col-start-1 row-start-1 p-6 opacity-100 transition-opacity duration-300 ease-out data-[ending-style]:opacity-0 data-[hidden]:opacity-0 data-[starting-style]:opacity-0"
-                    rdxTabsPanel
-                    value="password"
-                >
-                    Change your password here. After saving, you'll be logged out.
-                </div>
+            <div class="demo-tabs-viewport min-h-32 overflow-hidden">
+                @for (section of sections; track section.value) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--tabs-panel-fade-duration),translate_var(--tabs-panel-slide-duration)_var(--ease-tabs-panel)] motion-safe:data-ending-style:data-[activation-direction=left]:translate-x-1/2 motion-safe:data-starting-style:data-[activation-direction=left]:-translate-x-1/2 motion-safe:data-ending-style:data-[activation-direction=right]:-translate-x-1/2 motion-safe:data-starting-style:data-[activation-direction=right]:translate-x-1/2"
+                        [value]="section.value"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
             </div>
         </div>
     `
 })
-export class TabsAnimatedExample {}
+export class TabsAnimatedExample {
+    protected readonly sections = [
+        { value: 'overview', label: 'Overview', description: 'Workspace activity and key stats.' },
+        { value: 'projects', label: 'Projects', description: 'Project deadlines and milestones.' },
+        { value: 'account', label: 'Account', description: 'Manage your profile and preferences.' }
+    ];
+}
 ```
 
 ### Mounting & unmounting
@@ -39372,46 +39349,58 @@ The former argument-free inner presence syntax is no longer supported.
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RdxPresenceTarget } from '@radix-ng/primitives/presence';
-import { RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
+import {
+    RdxTabsIndicator,
+    RdxTabsList,
+    RdxTabsPanel,
+    RdxTabsPanelPresence,
+    RdxTabsRoot,
+    RdxTabsTab
+} from '@radix-ng/primitives/tabs';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'tabs-keyframes-example',
-    imports: [RdxTabsRoot, RdxTabsList, RdxTabsTab, RdxTabsPanel, RdxTabsPanelPresence, RdxPresenceTarget],
+    imports: [
+        RdxTabsRoot,
+        RdxTabsList,
+        RdxTabsIndicator,
+        RdxTabsTab,
+        RdxTabsPanel,
+        RdxTabsPanelPresence,
+        RdxPresenceTarget
+    ],
     // The complete panel view is mounted only while its tab is active.
     // On enter the inner element plays `tabs-panel-in`; when the tab is left, the parent panel gets
     // `data-ending-style`, so the inner element runs the exit keyframes while the panel remains
     // visible and inert. Explicit targets share the Panel's render lifetime.
     template: `
-        <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
-            <div class="demo-tabs-list flex" rdxTabsList>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="account">Account</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="password">Password</button>
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="grid">
-                <div class="group col-start-1 row-start-1" *rdxTabsPanelPresence="'account'" rdxTabsPanel>
+            <div class="demo-tabs-viewport min-h-32 overflow-hidden">
+                <div
+                    class="demo-tabs-panel group col-start-1 row-start-1 p-4"
+                    *rdxTabsPanelPresence="'account'"
+                    rdxTabsPanel
+                >
                     <div
-                        class="demo-tabs-panel animate-tabs-panel-in group-data-[ending-style]:animate-tabs-panel-out p-6"
+                        class="motion-safe:animate-tabs-panel-in motion-safe:group-data-ending-style:animate-tabs-panel-out"
                         rdxPresenceTarget
                     >
                         Make changes to your account here. Click save when you're done.
                     </div>
                 </div>
-                <div class="group col-start-1 row-start-1" *rdxTabsPanelPresence="'password'" rdxTabsPanel>
+                <div
+                    class="demo-tabs-panel group col-start-1 row-start-1 p-4"
+                    *rdxTabsPanelPresence="'password'"
+                    rdxTabsPanel
+                >
                     <div
-                        class="demo-tabs-panel animate-tabs-panel-in group-data-[ending-style]:animate-tabs-panel-out p-6"
+                        class="motion-safe:animate-tabs-panel-in motion-safe:group-data-ending-style:animate-tabs-panel-out"
                         rdxPresenceTarget
                     >
                         Change your password here. After saving, you'll be logged out.
@@ -39432,17 +39421,18 @@ in roving focus and implicit selection.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
+import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/primitives/tabs';
 
 @Component({
     selector: 'tabs-projected-wrapper',
     hostDirectives: [RdxTabsRoot],
-    imports: [RdxTabsList],
+    imports: [RdxTabsList, RdxTabsIndicator],
     template: `
-        <div class="demo-tabs-list flex" rdxTabsList>
+        <div class="demo-tabs-list flex gap-1" rdxTabsList>
             <ng-content select="[rdxTabsTab]" />
+            <span class="demo-tabs-indicator" rdxTabsIndicator></span>
         </div>
-        <ng-content />
+        <div class="demo-tabs-viewport min-h-32"><ng-content /></div>
     `
 })
 class TabsProjectedWrapper {}
@@ -39454,44 +39444,30 @@ class TabsProjectedWrapper {}
     template: `
         <div class="flex flex-col gap-3">
             <p class="text-muted-foreground text-sm">Focus a tab, then use Arrow, Home, and End keys.</p>
-            <tabs-projected-wrapper class="demo-tabs-root block w-[420px] overflow-hidden">
-                <button
-                    class="text-muted-foreground hover:text-foreground data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="text-muted-foreground hover:text-foreground data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
-                <button
-                    class="text-muted-foreground hover:text-foreground data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
-                    rdxTabsTab
-                    value="team"
-                >
-                    Team
-                </button>
+            <tabs-projected-wrapper class="block w-80 max-w-full">
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="account">Account</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="password">Password</button>
+                <button class="demo-tabs-tab h-[33px] px-2" rdxTabsTab value="team">Team</button>
 
                 <div
-                    class="bg-background text-foreground p-6 text-sm leading-6 outline-none"
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
                     rdxTabsPanel
                     value="account"
                 >
                     Make changes to your account here. The first projected tab was selected implicitly.
                 </div>
                 <div
-                    class="bg-background text-foreground p-6 text-sm leading-6 outline-none"
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
                     rdxTabsPanel
                     value="password"
                 >
                     Change your password here. After saving, you'll be logged out.
                 </div>
-                <div class="bg-background text-foreground p-6 text-sm leading-6 outline-none" rdxTabsPanel value="team">
+                <div
+                    class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0"
+                    rdxTabsPanel
+                    value="team"
+                >
                     Invite teammates and manage their roles.
                 </div>
             </tabs-projected-wrapper>
@@ -46266,37 +46242,36 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
     selector: 'rdx-tabs-default-example',
     imports: [RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab],
     template: `
-        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="account">
-            <div class="relative isolate z-1 -mb-px flex gap-1" rdxTabsList>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="account"
-                >
-                    Account
-                </button>
-                <button
-                    class="text-foreground hover:not-data-active:bg-muted focus-visible:outline-ring relative inline-flex h-8 items-center px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:opacity-50"
-                    rdxTabsTab
-                    value="password"
-                >
-                    Password
-                </button>
-                <span
-                    class="border-foreground bg-background absolute top-0 left-0 -z-1 h-full w-(--active-tab-width) translate-x-(--active-tab-left) border-x border-t motion-safe:transition-[translate,width] motion-safe:duration-150"
-                    rdxTabsIndicator
-                ></span>
+        <div class="w-80 max-w-full" rdxTabsRoot defaultValue="overview">
+            <div class="demo-tabs-list flex gap-1" rdxTabsList>
+                @for (section of sections; track section.value) {
+                    <button class="demo-tabs-tab h-[33px] px-2" [value]="section.value" rdxTabsTab>
+                        {{ section.label }}
+                    </button>
+                }
+                <span class="demo-tabs-indicator" rdxTabsIndicator></span>
             </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="account">
-                Make changes to your account here. Click save when you're done.
-            </div>
-            <div class="border-foreground text-foreground min-h-32 border p-3 text-sm" rdxTabsPanel value="password">
-                Change your password here. After saving, you'll be logged out.
+            <div class="demo-tabs-viewport min-h-32">
+                @for (section of sections; track section.value) {
+                    <div
+                        class="demo-tabs-panel col-start-1 row-start-1 p-4 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-(--tabs-panel-fade-duration)"
+                        [value]="section.value"
+                        rdxTabsPanel
+                    >
+                        {{ section.description }}
+                    </div>
+                }
             </div>
         </div>
     `
 })
-export class TabsDefaultStory {}
+export class TabsDefaultStory {
+    protected readonly sections = [
+        { value: 'overview', label: 'Overview', description: 'Workspace activity and key stats.' },
+        { value: 'projects', label: 'Projects', description: 'Project deadlines and milestones.' },
+        { value: 'account', label: 'Account', description: 'Manage your profile and preferences.' }
+    ];
+}
 ```
 
 ## Why parts instead of one component
