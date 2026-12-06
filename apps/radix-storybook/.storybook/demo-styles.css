@@ -222,7 +222,7 @@
     --destructive-foreground: white;
     --border: var(--foreground);
     --ring: var(--foreground);
-    --match: oklch(45% 50% 264deg);
+    --match: var(--color-blue-800);
 }
 
 :root[data-theme='dark'] {
@@ -233,7 +233,7 @@
     --muted-foreground: var(--color-neutral-400);
     --destructive: var(--color-red-400);
     --destructive-foreground: var(--background);
-    --match: oklch(69% 50% 264deg);
+    --match: var(--color-blue-500);
 
     --color-gray-50: oklch(17% 0.25% 264deg);
     --color-gray-75: oklch(19% 0.5% 264deg); /* Not a Tailwind step, don't use it in the demos */

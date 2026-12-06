@@ -37,15 +37,10 @@ const CITIES = ['Ankara', 'Bursa', 'Isparta', 'Iğdır', 'İstanbul', 'İzmir', 
         <div class="flex w-80 flex-col gap-3">
             <div class="flex items-center gap-2">
                 <span class="text-muted-foreground text-sm">Locale</span>
-                <div class="border-border inline-flex overflow-hidden rounded-md border">
+                <div class="border-border inline-flex divide-x border">
                     @for (loc of locales; track loc.value) {
                         <button
-                            class="px-2.5 py-1 text-sm outline-none"
-                            [class]="
-                                locale() === loc.value
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-background text-foreground hover:bg-muted'
-                            "
+                            class="demo-button demo-button-ghost aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:focus-visible:outline-primary-foreground aria-pressed:hover:bg-primary h-8 px-2.5"
                             [attr.aria-pressed]="locale() === loc.value"
                             (click)="locale.set(loc.value)"
                             type="button"
@@ -57,38 +52,38 @@ const CITIES = ['Ankara', 'Bursa', 'Isparta', 'Iğdır', 'İstanbul', 'İzmir', 
             </div>
 
             <div [(value)]="value" [locale]="locale()" rdxAutocompleteRoot>
-                <div
-                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                    rdxAutocompleteInputGroup
-                >
-                    <input
-                        class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-3 pr-9 pl-3"
-                        rdxAutocompleteInput
-                        placeholder="Type i…"
-                        aria-label="City"
-                    />
-                </div>
+                <label class="demo-label flex flex-col items-start gap-1">
+                    City
+                    <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                        <input
+                            class="demo-input h-8 w-full px-2 font-normal"
+                            rdxAutocompleteInput
+                            placeholder="Type i…"
+                        />
+                    </span>
+                </label>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                 >
-                    <div
-                        class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                        rdxAutocompletePopup
-                    >
-                        <div class="flex flex-col" rdxAutocompleteList aria-label="Cities">
+                    <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                        <div
+                            class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                            rdxAutocompleteList
+                            aria-label="Cities"
+                        >
                             @for (city of cities; track city) {
-                                <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                    rdxAutocompleteItem
-                                >
+                                <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                     {{ city }}
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No cities found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No cities found.
+                        </div>
                     </div>
                 </div>
             </div>

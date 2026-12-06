@@ -55,41 +55,46 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
     ],
     template: `
         <div #ac="rdxAutocompleteRoot" [(value)]="value" [filter]="fuzzy" rdxAutocompleteRoot>
-            <div
-                class="border-border bg-background focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-80 items-center rounded-md border focus-within:ring-2 focus-within:ring-offset-2"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. React"
-                    aria-label="Documentation"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Fuzzy search documentation
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input
+                        class="demo-input h-8 w-full px-2 font-normal"
+                        rdxAutocompleteInput
+                        placeholder="e.g. React"
+                    />
+                </span>
+            </label>
 
-            <div class="w-80 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="border-border bg-popover text-popover-foreground z-50 mt-2 max-h-72 overflow-y-auto rounded-md border p-1 shadow-md data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
                         No results found for "{{ ac.value() }}".
                     </div>
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Documentation">
+                    <div
+                        class="max-h-[min(28rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        rdxAutocompleteList
+                        aria-label="Documentation"
+                    >
                         @for (item of items; track item.title) {
                             <div
-                                class="data-highlighted:bg-primary data-highlighted:text-primary-foreground flex cursor-default rounded-sm px-2 py-2 outline-none select-none"
+                                class="demo-option data-highlighted:bg-muted data-highlighted:text-foreground flex px-2 py-3"
                                 [value]="item"
                                 [textValue]="item.title"
                                 rdxAutocompleteItem
                             >
-                                <span class="flex flex-col gap-0.5">
+                                <span class="flex w-full flex-col gap-1">
                                     <span
-                                        class="text-foreground leading-5 font-semibold"
+                                        class="leading-5 font-bold"
                                         [innerHTML]="highlight(item.title, ac.value())"
                                     ></span>
                                     <span
-                                        class="text-muted-foreground text-xs leading-4"
+                                        class="text-muted-foreground leading-5"
                                         [innerHTML]="highlight(item.description, ac.value())"
                                     ></span>
                                 </span>
@@ -103,7 +108,7 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
 })
 export class AutocompleteFuzzy {
     protected readonly fuzzy = fuzzyFilter;
-    protected readonly markClass = 'text-match bg-transparent font-semibold';
+    protected readonly markClass = 'text-match bg-transparent font-bold';
 
     readonly value = signal('');
 

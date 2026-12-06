@@ -72,9 +72,9 @@ function chunk<T>(items: T[], size: number): T[][] {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div class="relative flex w-64">
+        <div class="flex w-64 max-w-full">
             <input
-                class="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-ring relative -mr-px h-9 flex-1 rounded-l-md border px-2 text-sm outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset"
+                class="demo-input relative h-8 min-w-0 flex-1 px-2 focus:z-10"
                 #message
                 placeholder="Message…"
                 aria-label="Message"
@@ -89,7 +89,7 @@ function chunk<T>(items: T[], size: number): T[][] {
                 rdxAutocompleteRoot
             >
                 <button
-                    class="border-border bg-background text-foreground hover:bg-muted data-[popup-open]:bg-muted demo-focus relative inline-flex size-9 items-center justify-center rounded-r-md border text-lg focus-visible:z-10"
+                    class="demo-button demo-button-outline data-popup-open:bg-muted relative -ms-px size-8 text-base focus-visible:z-10"
                     rdxAutocompleteTrigger
                     rdxAutocompleteAnchor
                     aria-label="Choose emoji"
@@ -98,32 +98,38 @@ function chunk<T>(items: T[], size: number): T[][] {
                 </button>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                     align="end"
                 >
                     <div
-                        class="border-border bg-popover text-popover-foreground z-50 mt-2 w-64 rounded-md border shadow-md data-[closed]:hidden"
+                        class="demo-popup flex max-h-(--available-height) w-64 max-w-(--available-width) flex-col outline-none"
                         rdxAutocompletePopup
                     >
                         <input
-                            class="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-ring h-9 w-full rounded-t-md border-b px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                            class="demo-input h-8 w-full shrink-0 border-x-0 border-t-0 px-2"
                             rdxAutocompleteInput
                             placeholder="Search emojis…"
                             aria-label="Search emojis"
                         />
-                        <div class="max-h-64 overflow-auto p-1">
+                        <div
+                            class="max-h-64 min-h-0 scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        >
                             @for (group of groups; track group.label) {
-                                <div rdxAutocompleteGroup>
-                                    <div class="demo-menu-group-label px-2 py-1.5" rdxAutocompleteGroupLabel>
+                                <div class="pb-2 last:pb-0" rdxAutocompleteGroup>
+                                    <div
+                                        class="text-muted-foreground px-2 py-2 text-sm leading-4 select-none"
+                                        rdxAutocompleteGroupLabel
+                                    >
                                         {{ group.label }}
                                     </div>
                                     @for (row of group.rows; track $index) {
                                         <div class="grid grid-cols-5" rdxAutocompleteRow>
                                             @for (item of row; track item.emoji) {
                                                 <div
-                                                    class="data-highlighted:bg-primary data-highlighted:text-primary-foreground flex h-10 cursor-default items-center justify-center rounded-sm text-xl outline-none data-[disabled]:opacity-50"
+                                                    class="demo-option flex h-10 items-center justify-center text-xl"
                                                     [textValue]="item.name"
                                                     rdxAutocompleteItem
                                                 >
@@ -135,7 +141,9 @@ function chunk<T>(items: T[], size: number): T[][] {
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No emoji found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No emoji found.
+                        </div>
                     </div>
                 </div>
             </div>

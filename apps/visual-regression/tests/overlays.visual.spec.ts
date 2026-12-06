@@ -18,6 +18,17 @@ async function shoot(page: Page, name: string): Promise<void> {
     await expect(page).toHaveScreenshot(name, { fullPage: true });
 }
 
+for (const theme of ['light', 'dark']) {
+    test(`autocomplete — fuzzy matching (${theme})`, async ({ page }) => {
+        await gotoStory(page, `primitives-autocomplete--fuzzy-matching&globals=theme:${theme}`);
+        const search = page.getByRole('combobox', { name: 'Fuzzy search documentation' });
+        await search.fill('React');
+        await search.press('ArrowDown');
+        await expect(page.locator('[rdxAutocompleteItem][data-highlighted]')).toContainText('React Hooks Guide');
+        await shoot(page, `autocomplete-fuzzy-matching-${theme}.png`);
+    });
+}
+
 test('menubar — file open', async ({ page }) => {
     await gotoStory(page, 'primitives-menubar--default');
     await page.getByRole('menuitem', { name: 'File', exact: true }).click();

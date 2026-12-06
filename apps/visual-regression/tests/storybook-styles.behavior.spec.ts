@@ -39,7 +39,7 @@ const motionCases = [
 
 const focusCases = [
     { story: 'accordion--keep-mounted', control: '[rdxAccordionTrigger]', wrapper: '[rdxAccordionItem]' },
-    { story: 'autocomplete--auto-highlight', control: '[rdxAutocompleteInput]', outline: '.demo-combobox-control' },
+    { story: 'autocomplete--auto-highlight', control: '[rdxAutocompleteInput]' },
     { story: 'navigation-menu--links', control: '[rdxNavigationMenuLink]' },
     { story: 'otp-field--placeholder', control: '[rdxOtpFieldInput]' },
     { story: 'select--live-layout', control: '[rdxSelectTrigger]' },
@@ -76,18 +76,16 @@ for (const theme of ['light', 'dark']) {
             await test.step(example.story, async () => {
                 await story(page, example.story, theme);
                 const control = page.locator(example.control).first();
-                const indicator = example.outline ? page.locator(example.outline).first() : control;
                 await expect(control).toBeVisible();
-                const initialShadow = await indicator.evaluate((element) => getComputedStyle(element).boxShadow);
+                const initialShadow = await control.evaluate((element) => getComputedStyle(element).boxShadow);
                 await page.keyboard.press('Tab');
                 await control.focus();
                 await expect(control).toBeFocused();
-                await expect(indicator).toHaveCSS('outline-style', 'solid');
-                await expect(indicator).toHaveCSS('outline-width', '2px');
-                await expect(indicator).toHaveCSS('box-shadow', initialShadow);
+                await expect(control).toHaveCSS('outline-style', 'solid');
+                await expect(control).toHaveCSS('outline-width', '2px');
+                await expect(control).toHaveCSS('box-shadow', initialShadow);
                 if (example.wrapper)
                     await expect(page.locator(example.wrapper).first()).toHaveCSS('box-shadow', 'none');
-                if (example.outline) await expect(control).toHaveCSS('outline-style', 'none');
             });
         }
     });

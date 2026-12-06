@@ -2684,11 +2684,11 @@ const TAGS = [
     ],
     template: `
         <div [(value)]="value" rdxAutocompleteRoot>
-            <label class="text-foreground flex flex-col items-start gap-1 text-sm font-bold">
+            <label class="demo-label flex flex-col items-start gap-1">
                 Search tags
-                <div class="flex w-64 max-w-full data-disabled:opacity-50" rdxAutocompleteInputGroup>
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
                     <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput placeholder="e.g. fix" />
-                </div>
+                </span>
             </label>
 
             <div
@@ -2699,7 +2699,7 @@ const TAGS = [
             >
                 <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
                     <div
-                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 data-empty:p-0"
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
                         rdxAutocompleteList
                         aria-label="Tags"
                     >
@@ -2882,11 +2882,11 @@ const TAGS = [
     ],
     template: `
         <div [(value)]="value" rdxAutocompleteRoot>
-            <label class="text-foreground flex flex-col items-start gap-1 text-sm font-bold">
+            <label class="demo-label flex flex-col items-start gap-1">
                 Search tags
-                <div class="flex w-64 max-w-full data-disabled:opacity-50" rdxAutocompleteInputGroup>
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
                     <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput placeholder="e.g. fix" />
-                </div>
+                </span>
             </label>
 
             <div
@@ -2897,7 +2897,7 @@ const TAGS = [
             >
                 <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
                     <div
-                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 data-empty:p-0"
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
                         rdxAutocompleteList
                         aria-label="Tags"
                     >
@@ -3009,34 +3009,34 @@ const TAGS = [
     ],
     template: `
         <div [(value)]="value" mode="both" rdxAutocompleteRoot>
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. fix"
-                    aria-label="Search tags"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Search tags
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput placeholder="e.g. fix" />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Tags">
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        rdxAutocompleteList
+                        aria-label="Tags"
+                    >
                         @for (tag of tags; track tag) {
-                            <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                rdxAutocompleteItem
-                            >
+                            <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                 {{ tag }}
                             </div>
                         }
                     </div>
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No tags found.</div>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                        No tags found.
+                    </div>
                 </div>
             </div>
         </div>
@@ -3126,34 +3126,34 @@ const TAGS = [
     ],
     template: `
         <div [(value)]="value" autoHighlight rdxAutocompleteRoot>
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. fix"
-                    aria-label="Search tags"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Auto highlight on type
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput placeholder="e.g. fix" />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Tags">
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        rdxAutocompleteList
+                        aria-label="Tags"
+                    >
                         @for (tag of tags; track tag) {
-                            <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                rdxAutocompleteItem
-                            >
+                            <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                 {{ tag }}
                             </div>
                         }
                     </div>
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No tags found.</div>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                        No tags found.
+                    </div>
                 </div>
             </div>
         </div>
@@ -3214,32 +3214,36 @@ interface Group {
     ],
     template: `
         <div #root="rdxAutocompleteRoot" [(value)]="value" [items]="groups" rdxAutocompleteRoot>
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. fix"
-                    aria-label="Search tags"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Select a tag
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput placeholder="e.g. fix" />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Tags">
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        rdxAutocompleteList
+                        aria-label="Tags"
+                    >
                         @for (group of resultGroups(root.filteredCollection()); track group.label) {
-                            <div rdxAutocompleteGroup>
-                                <div class="demo-menu-group-label px-2 py-1.5" rdxAutocompleteGroupLabel>
+                            <div class="pb-2 last:pb-0" rdxAutocompleteGroup>
+                                <div
+                                    class="text-muted-foreground px-2 py-2 text-sm leading-4 select-none"
+                                    rdxAutocompleteGroupLabel
+                                >
                                     {{ group.label }}
                                 </div>
                                 @for (item of group.items; track item) {
                                     <div
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
+                                        class="demo-option flex items-center px-2 py-2 leading-4"
                                         [value]="item"
                                         rdxAutocompleteItem
                                     >
@@ -3249,7 +3253,9 @@ interface Group {
                             </div>
                         }
                     </div>
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No tags found.</div>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                        No tags found.
+                    </div>
                 </div>
             </div>
         </div>
@@ -3341,36 +3347,39 @@ import {
     ],
     template: `
         <div #ac="rdxAutocompleteRoot" [(value)]="value" [limit]="8" rdxAutocompleteRoot>
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. component"
-                    aria-label="Search tags"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Limit results to 8
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input
+                        class="demo-input h-8 w-full px-2 font-normal"
+                        rdxAutocompleteInput
+                        placeholder="e.g. component"
+                    />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
                 <div
-                    class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
+                    class="demo-popup max-h-[min(22.5rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) scroll-py-1 overflow-y-auto overscroll-contain"
                     rdxAutocompletePopup
                 >
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Tags">
+                    <div class="py-1 in-data-empty:p-0" rdxAutocompleteList aria-label="Tags">
                         @for (tag of tags; track tag) {
-                            <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                rdxAutocompleteItem
-                            >
+                            <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                 {{ tag }}
                             </div>
                         }
                     </div>
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No tags found.</div>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                        No tags found.
+                    </div>
                     @if (hiddenCount(ac.value()); as hidden) {
-                        <div class="text-muted-foreground border-border mt-1 border-t px-2 py-1 text-xs">
+                        <div class="text-muted-foreground border-border border-t px-2 py-2 text-sm leading-4">
                             {{ hidden }} more {{ hidden === 1 ? 'result' : 'results' }} not shown
                         </div>
                     }
@@ -3508,41 +3517,46 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
     ],
     template: `
         <div #ac="rdxAutocompleteRoot" [(value)]="value" [filter]="fuzzy" rdxAutocompleteRoot>
-            <div
-                class="border-border bg-background focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-80 items-center rounded-md border focus-within:ring-2 focus-within:ring-offset-2"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. React"
-                    aria-label="Documentation"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Fuzzy search documentation
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input
+                        class="demo-input h-8 w-full px-2 font-normal"
+                        rdxAutocompleteInput
+                        placeholder="e.g. React"
+                    />
+                </span>
+            </label>
 
-            <div class="w-80 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="border-border bg-popover text-popover-foreground z-50 mt-2 max-h-72 overflow-y-auto rounded-md border p-1 shadow-md data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
                         No results found for "{{ ac.value() }}".
                     </div>
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Documentation">
+                    <div
+                        class="max-h-[min(28rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        rdxAutocompleteList
+                        aria-label="Documentation"
+                    >
                         @for (item of items; track item.title) {
                             <div
-                                class="data-highlighted:bg-primary data-highlighted:text-primary-foreground flex cursor-default rounded-sm px-2 py-2 outline-none select-none"
+                                class="demo-option data-highlighted:bg-muted data-highlighted:text-foreground flex px-2 py-3"
                                 [value]="item"
                                 [textValue]="item.title"
                                 rdxAutocompleteItem
                             >
-                                <span class="flex flex-col gap-0.5">
+                                <span class="flex w-full flex-col gap-1">
                                     <span
-                                        class="text-foreground leading-5 font-semibold"
+                                        class="leading-5 font-bold"
                                         [innerHTML]="highlight(item.title, ac.value())"
                                     ></span>
                                     <span
-                                        class="text-muted-foreground text-xs leading-4"
+                                        class="text-muted-foreground leading-5"
                                         [innerHTML]="highlight(item.description, ac.value())"
                                     ></span>
                                 </span>
@@ -3556,7 +3570,7 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
 })
 export class AutocompleteFuzzy {
     protected readonly fuzzy = fuzzyFilter;
-    protected readonly markClass = 'text-match bg-transparent font-semibold';
+    protected readonly markClass = 'text-match bg-transparent font-bold';
 
     readonly value = signal('');
 
@@ -3710,15 +3724,10 @@ const CITIES = ['Ankara', 'Bursa', 'Isparta', 'Iğdır', 'İstanbul', 'İzmir', 
         <div class="flex w-80 flex-col gap-3">
             <div class="flex items-center gap-2">
                 <span class="text-muted-foreground text-sm">Locale</span>
-                <div class="border-border inline-flex overflow-hidden rounded-md border">
+                <div class="border-border inline-flex divide-x border">
                     @for (loc of locales; track loc.value) {
                         <button
-                            class="px-2.5 py-1 text-sm outline-none"
-                            [class]="
-                                locale() === loc.value
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'bg-background text-foreground hover:bg-muted'
-                            "
+                            class="demo-button demo-button-ghost aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:focus-visible:outline-primary-foreground aria-pressed:hover:bg-primary h-8 px-2.5"
                             [attr.aria-pressed]="locale() === loc.value"
                             (click)="locale.set(loc.value)"
                             type="button"
@@ -3730,38 +3739,38 @@ const CITIES = ['Ankara', 'Bursa', 'Isparta', 'Iğdır', 'İstanbul', 'İzmir', 
             </div>
 
             <div [(value)]="value" [locale]="locale()" rdxAutocompleteRoot>
-                <div
-                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                    rdxAutocompleteInputGroup
-                >
-                    <input
-                        class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-3 pr-9 pl-3"
-                        rdxAutocompleteInput
-                        placeholder="Type i…"
-                        aria-label="City"
-                    />
-                </div>
+                <label class="demo-label flex flex-col items-start gap-1">
+                    City
+                    <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                        <input
+                            class="demo-input h-8 w-full px-2 font-normal"
+                            rdxAutocompleteInput
+                            placeholder="Type i…"
+                        />
+                    </span>
+                </label>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                 >
-                    <div
-                        class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                        rdxAutocompletePopup
-                    >
-                        <div class="flex flex-col" rdxAutocompleteList aria-label="Cities">
+                    <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                        <div
+                            class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                            rdxAutocompleteList
+                            aria-label="Cities"
+                        >
                             @for (city of cities; track city) {
-                                <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                    rdxAutocompleteItem
-                                >
+                                <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                     {{ city }}
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No cities found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No cities found.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -3935,25 +3944,32 @@ const top100Movies: Movie[] = [
     ],
     template: `
         <div [(value)]="value" [filter]="null" (onValueChange)="search($event.value)" rdxAutocompleteRoot>
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="e.g. Pulp Fiction or 1994"
-                    aria-label="Movie"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Search movies by name or year
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input
+                        class="demo-input h-8 w-full px-2 font-normal"
+                        rdxAutocompleteInput
+                        placeholder="e.g. Pulp Fiction or 1994"
+                    />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
                 <div
-                    class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
+                    class="demo-popup max-h-[min(22.5rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) scroll-py-1 overflow-y-auto overscroll-contain"
                     [hidden]="!status()"
                     rdxAutocompletePopup
                 >
-                    <div class="text-muted-foreground flex items-center gap-2 px-2 py-1 text-xs" rdxAutocompleteStatus>
+                    <div
+                        class="text-muted-foreground flex items-center gap-2 px-2 py-2 text-sm leading-4"
+                        rdxAutocompleteStatus
+                    >
                         @if (loading()) {
                             <span
                                 class="inline-block size-3 animate-spin rounded-full border border-current border-r-transparent"
@@ -3964,16 +3980,20 @@ const top100Movies: Movie[] = [
                             {{ status() }}
                         }
                     </div>
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Movies">
+                    <div class="py-1 in-data-empty:p-0" rdxAutocompleteList aria-label="Movies">
                         @for (movie of results(); track movie.id) {
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
+                                class="demo-option group flex items-center gap-2 px-2 py-2 leading-4"
                                 [value]="movie.title"
                                 [textValue]="movie.title"
                                 rdxAutocompleteItem
                             >
                                 {{ movie.title }}
-                                <span class="text-muted-foreground ml-1 text-xs">{{ movie.year }}</span>
+                                <span
+                                    class="text-muted-foreground group-data-highlighted:text-primary-foreground shrink-0 text-xs"
+                                >
+                                    {{ movie.year }}
+                                </span>
                             </div>
                         }
                     </div>
@@ -4048,7 +4068,7 @@ An always-open, inline autocomplete (no popup — the `List` is rendered directl
 (the autocomplete's `open` is shared with the dialog via `[(open)]`).
 
 ```typescript
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import {
     RdxAutocompleteEmpty,
     RdxAutocompleteGroup,
@@ -4099,8 +4119,8 @@ interface Group {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div [(open)]="open" rdxDialogRoot>
-            <button class="demo-button demo-button-primary h-9 px-4" rdxDialogTrigger>Open command palette</button>
+        <div [(open)]="open" (onOpenChangeComplete)="focusSearchAfterOpen($event)" rdxDialogRoot>
+            <button class="demo-button demo-button-outline h-8 px-3" rdxDialogTrigger>Open command palette</button>
 
             <ng-template rdxDialogPortal>
                 <div
@@ -4111,43 +4131,53 @@ interface Group {
                 <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 pt-[12vh]">
                     <div
                         class="demo-popup relative flex w-[92vw] max-w-lg flex-col overflow-hidden p-0 focus:outline-none"
+                        [initialFocus]="cmdInput"
                         rdxDialogPopup
                         aria-label="Command palette"
                     >
                         <div [(open)]="open" autoHighlight="always" rdxAutocompleteRoot>
                             <input
-                                class="border-border bg-background text-foreground placeholder:text-muted-foreground h-12 w-full shrink-0 border-b px-4 text-sm outline-none"
+                                class="demo-input h-10 w-full shrink-0 border-x-0 border-t-0 px-3"
                                 #cmdInput
                                 rdxAutocompleteInput
                                 placeholder="Search for apps and commands…"
                                 aria-label="Command"
                             />
 
-                            <div class="max-h-80 overflow-y-auto p-2" rdxAutocompleteList aria-label="Commands">
+                            <div
+                                class="max-h-80 scroll-py-1 overflow-y-auto overscroll-contain py-1"
+                                rdxAutocompleteList
+                                aria-label="Commands"
+                            >
                                 @for (group of groups; track group.value) {
-                                    <div class="mb-1" rdxAutocompleteGroup>
+                                    <div class="pb-2 last:pb-0" rdxAutocompleteGroup>
                                         <div
-                                            class="text-muted-foreground px-2 py-1.5 text-xs font-medium"
+                                            class="text-muted-foreground px-3 py-2 text-sm leading-4 select-none"
                                             rdxAutocompleteGroupLabel
                                         >
                                             {{ group.value }}
                                         </div>
                                         @for (item of group.items; track item.value) {
                                             <div
-                                                class="data-highlighted:bg-primary data-highlighted:text-primary-foreground grid cursor-default grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-2 py-2 text-sm outline-none select-none"
+                                                class="demo-option group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 leading-4"
                                                 [value]="item"
                                                 [textValue]="item.label"
                                                 rdxAutocompleteItem
                                             >
                                                 <span class="truncate">{{ item.label }}</span>
-                                                <span class="text-muted-foreground shrink-0 text-xs">
+                                                <span
+                                                    class="text-muted-foreground group-data-highlighted:text-primary-foreground text-xs"
+                                                >
                                                     {{ group.value === 'Suggestions' ? 'Application' : 'Command' }}
                                                 </span>
                                             </div>
                                         }
                                     </div>
                                 }
-                                <div class="text-muted-foreground px-2 py-8 text-center text-sm" rdxAutocompleteEmpty>
+                                <div
+                                    class="text-muted-foreground px-3 text-sm leading-4 data-empty:py-4"
+                                    rdxAutocompleteEmpty
+                                >
                                     No results found.
                                 </div>
                             </div>
@@ -4186,6 +4216,14 @@ interface Group {
 })
 export class AutocompleteCommandPalette {
     readonly open = signal(false);
+    private readonly search = viewChild<ElementRef<HTMLInputElement>>('cmdInput');
+
+    protected focusSearchAfterOpen(open: boolean): void {
+        const search = this.search()?.nativeElement;
+        if (open && search && search.ownerDocument.activeElement === search.closest('[rdxDialogPopup]')) {
+            search.focus({ preventScroll: true });
+        }
+    }
 
     readonly groups: Group[] = [
         {
@@ -4297,9 +4335,9 @@ function chunk<T>(items: T[], size: number): T[][] {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div class="relative flex w-64">
+        <div class="flex w-64 max-w-full">
             <input
-                class="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-ring relative -mr-px h-9 flex-1 rounded-l-md border px-2 text-sm outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset"
+                class="demo-input relative h-8 min-w-0 flex-1 px-2 focus:z-10"
                 #message
                 placeholder="Message…"
                 aria-label="Message"
@@ -4314,7 +4352,7 @@ function chunk<T>(items: T[], size: number): T[][] {
                 rdxAutocompleteRoot
             >
                 <button
-                    class="border-border bg-background text-foreground hover:bg-muted data-[popup-open]:bg-muted demo-focus relative inline-flex size-9 items-center justify-center rounded-r-md border text-lg focus-visible:z-10"
+                    class="demo-button demo-button-outline data-popup-open:bg-muted relative -ms-px size-8 text-base focus-visible:z-10"
                     rdxAutocompleteTrigger
                     rdxAutocompleteAnchor
                     aria-label="Choose emoji"
@@ -4323,32 +4361,38 @@ function chunk<T>(items: T[], size: number): T[][] {
                 </button>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                     align="end"
                 >
                     <div
-                        class="border-border bg-popover text-popover-foreground z-50 mt-2 w-64 rounded-md border shadow-md data-[closed]:hidden"
+                        class="demo-popup flex max-h-(--available-height) w-64 max-w-(--available-width) flex-col outline-none"
                         rdxAutocompletePopup
                     >
                         <input
-                            class="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-ring h-9 w-full rounded-t-md border-b px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                            class="demo-input h-8 w-full shrink-0 border-x-0 border-t-0 px-2"
                             rdxAutocompleteInput
                             placeholder="Search emojis…"
                             aria-label="Search emojis"
                         />
-                        <div class="max-h-64 overflow-auto p-1">
+                        <div
+                            class="max-h-64 min-h-0 scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        >
                             @for (group of groups; track group.label) {
-                                <div rdxAutocompleteGroup>
-                                    <div class="demo-menu-group-label px-2 py-1.5" rdxAutocompleteGroupLabel>
+                                <div class="pb-2 last:pb-0" rdxAutocompleteGroup>
+                                    <div
+                                        class="text-muted-foreground px-2 py-2 text-sm leading-4 select-none"
+                                        rdxAutocompleteGroupLabel
+                                    >
                                         {{ group.label }}
                                     </div>
                                     @for (row of group.rows; track $index) {
                                         <div class="grid grid-cols-5" rdxAutocompleteRow>
                                             @for (item of row; track item.emoji) {
                                                 <div
-                                                    class="data-highlighted:bg-primary data-highlighted:text-primary-foreground flex h-10 cursor-default items-center justify-center rounded-sm text-xl outline-none data-[disabled]:opacity-50"
+                                                    class="demo-option flex h-10 items-center justify-center text-xl"
                                                     [textValue]="item.name"
                                                     rdxAutocompleteItem
                                                 >
@@ -4360,7 +4404,9 @@ function chunk<T>(items: T[], size: number): T[][] {
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No emoji found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No emoji found.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4603,30 +4649,31 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
             virtualized
             rdxAutocompleteRoot
         >
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="Search 10,000 items…"
-                    aria-label="Item"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Search 10,000 items
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="border-border bg-popover text-popover-foreground z-50 mt-2 rounded-md border shadow-md data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No items found.</div>
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Items">
-                        <div class="max-h-60 overflow-auto overscroll-contain p-1" #scroll>
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div
+                        class="max-h-[min(22.5rem,var(--available-height))] overflow-y-auto overscroll-contain"
+                        #scroll
+                        rdxAutocompleteList
+                        aria-label="Items"
+                    >
+                        @if (ac.filteredItems().length) {
                             <div class="relative w-full" [style.height.px]="virtualizer.getTotalSize()">
                                 @for (row of virtualizer.getVirtualItems(); track row.key) {
                                     <div
-                                        class="data-highlighted:bg-primary data-highlighted:text-primary-foreground absolute top-0 left-0 flex w-full cursor-default items-center rounded-sm px-2 text-sm outline-none select-none data-[selected]:font-medium"
+                                        class="demo-option absolute inset-x-0 top-0 flex items-center px-2 py-2 leading-4"
                                         [value]="ac.filteredItems()[row.index]"
                                         [index]="row.index"
                                         [style.height.px]="row.size"
@@ -4637,7 +4684,10 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
                                     </div>
                                 }
                             </div>
-                        </div>
+                        }
+                    </div>
+                    <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                        No items found.
                     </div>
                 </div>
             </div>
@@ -4658,7 +4708,11 @@ export class AutocompleteVirtualizedExample {
 
     protected readonly virtualizer = injectVirtualizer(() => ({
         count: this.root()?.filteredItems().length ?? 0,
-        estimateSize: () => 36,
+        estimateSize: () => 32,
+        paddingStart: 4,
+        paddingEnd: 4,
+        scrollPaddingStart: 4,
+        scrollPaddingEnd: 4,
         overscan: 12,
         getItemKey: (index: number) => index,
         scrollElement: this.scrollEl()
@@ -4714,38 +4768,38 @@ import {
     template: `
         <div class="flex flex-col gap-3">
             <div [formControl]="fruit" rdxAutocompleteRoot>
-                <div
-                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                    rdxAutocompleteInputGroup
-                >
-                    <input
-                        class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                        rdxAutocompleteInput
-                        placeholder="Search a fruit…"
-                        aria-label="Fruit"
-                    />
-                </div>
+                <label class="demo-label flex flex-col items-start gap-1">
+                    Fruit
+                    <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                        <input
+                            class="demo-input h-8 w-full px-2 font-normal"
+                            rdxAutocompleteInput
+                            placeholder="Search a fruit…"
+                        />
+                    </span>
+                </label>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                 >
-                    <div
-                        class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                        rdxAutocompletePopup
-                    >
-                        <div class="flex flex-col" rdxAutocompleteList aria-label="Fruits">
+                    <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                        <div
+                            class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                            rdxAutocompleteList
+                            aria-label="Fruits"
+                        >
                             @for (item of fruits; track item) {
-                                <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                    rdxAutocompleteItem
-                                >
+                                <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                     {{ item }}
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No fruit found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No fruit found.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4800,38 +4854,38 @@ import {
     template: `
         <div class="flex flex-col gap-3">
             <div [(ngModel)]="value" rdxAutocompleteRoot>
-                <div
-                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                    rdxAutocompleteInputGroup
-                >
-                    <input
-                        class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                        rdxAutocompleteInput
-                        placeholder="Search a fruit…"
-                        aria-label="Fruit"
-                    />
-                </div>
+                <label class="demo-label flex flex-col items-start gap-1">
+                    Fruit
+                    <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                        <input
+                            class="demo-input h-8 w-full px-2 font-normal"
+                            rdxAutocompleteInput
+                            placeholder="Search a fruit…"
+                        />
+                    </span>
+                </label>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                 >
-                    <div
-                        class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                        rdxAutocompletePopup
-                    >
-                        <div class="flex flex-col" rdxAutocompleteList aria-label="Fruits">
+                    <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                        <div
+                            class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                            rdxAutocompleteList
+                            aria-label="Fruits"
+                        >
                             @for (item of fruits; track item) {
-                                <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                    rdxAutocompleteItem
-                                >
+                                <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                     {{ item }}
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No fruit found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No fruit found.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4889,39 +4943,39 @@ import {
     template: `
         <form class="flex flex-col gap-3" (ngSubmit)="onSubmit()">
             <div [formControl]="fruit" [invalid]="showError()" rdxAutocompleteRoot>
-                <div
-                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                    [class]="showError() ? 'border-destructive has-[input:focus]:outline-destructive' : ''"
-                    rdxAutocompleteInputGroup
-                >
-                    <input
-                        class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                        rdxAutocompleteInput
-                        placeholder="Search a fruit…"
-                        aria-label="Fruit"
-                    />
-                </div>
+                <label class="demo-label flex flex-col items-start gap-1">
+                    Fruit
+                    <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                        <input
+                            class="demo-input h-8 w-full px-2 font-normal"
+                            [class]="showError() ? 'border-destructive focus:outline-destructive' : ''"
+                            rdxAutocompleteInput
+                            placeholder="Search a fruit…"
+                        />
+                    </span>
+                </label>
 
                 <div
-                    class="z-50 w-64 data-[closed]:pointer-events-none"
+                    class="z-50 data-closed:pointer-events-none"
                     *rdxAutocompletePortal
+                    [sideOffset]="4"
                     rdxAutocompletePositioner
                 >
-                    <div
-                        class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                        rdxAutocompletePopup
-                    >
-                        <div class="flex flex-col" rdxAutocompleteList aria-label="Fruits">
+                    <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                        <div
+                            class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                            rdxAutocompleteList
+                            aria-label="Fruits"
+                        >
                             @for (item of fruits; track item) {
-                                <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                    rdxAutocompleteItem
-                                >
+                                <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                     {{ item }}
                                 </div>
                             }
                         </div>
-                        <div class="demo-combobox-empty data-[empty]:py-6" rdxAutocompleteEmpty>No fruit found.</div>
+                        <div class="text-muted-foreground px-2 text-sm leading-4 data-empty:py-4" rdxAutocompleteEmpty>
+                            No fruit found.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4988,29 +5042,31 @@ import {
     ],
     template: `
         <div [(value)]="value" disabled rdxAutocompleteRoot>
-            <div
-                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
-                rdxAutocompleteInputGroup
-            >
-                <input
-                    class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
-                    rdxAutocompleteInput
-                    placeholder="Disabled"
-                    aria-label="Fruit"
-                />
-            </div>
+            <label class="demo-label flex flex-col items-start gap-1">
+                Fruit
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
+                    <input
+                        class="demo-input h-8 w-full px-2 font-normal disabled:opacity-50"
+                        rdxAutocompleteInput
+                        placeholder="Disabled"
+                    />
+                </span>
+            </label>
 
-            <div class="z-50 w-64 data-[closed]:pointer-events-none" *rdxAutocompletePortal rdxAutocompletePositioner>
-                <div
-                    class="demo-combobox-popup mt-2 max-h-60 overflow-y-auto p-1 data-[closed]:hidden"
-                    rdxAutocompletePopup
-                >
-                    <div class="flex flex-col" rdxAutocompleteList aria-label="Fruits">
+            <div
+                class="z-50 data-closed:pointer-events-none"
+                *rdxAutocompletePortal
+                [sideOffset]="4"
+                rdxAutocompletePositioner
+            >
+                <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
+                    <div
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
+                        rdxAutocompleteList
+                        aria-label="Fruits"
+                    >
                         @for (fruit of fruits; track fruit) {
-                            <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex items-center py-1.5 pr-2 pl-8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[selected]:font-medium"
-                                rdxAutocompleteItem
-                            >
+                            <div class="demo-option flex items-center px-2 py-2 leading-4" rdxAutocompleteItem>
                                 {{ fruit }}
                             </div>
                         }

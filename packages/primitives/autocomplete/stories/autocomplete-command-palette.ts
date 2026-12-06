@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild } from '@angular/core';
 import {
     RdxAutocompleteEmpty,
     RdxAutocompleteGroup,
@@ -49,8 +49,8 @@ interface Group {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div [(open)]="open" rdxDialogRoot>
-            <button class="demo-button demo-button-primary h-9 px-4" rdxDialogTrigger>Open command palette</button>
+        <div [(open)]="open" (onOpenChangeComplete)="focusSearchAfterOpen($event)" rdxDialogRoot>
+            <button class="demo-button demo-button-outline h-8 px-3" rdxDialogTrigger>Open command palette</button>
 
             <ng-template rdxDialogPortal>
                 <div
@@ -61,43 +61,53 @@ interface Group {
                 <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 pt-[12vh]">
                     <div
                         class="demo-popup relative flex w-[92vw] max-w-lg flex-col overflow-hidden p-0 focus:outline-none"
+                        [initialFocus]="cmdInput"
                         rdxDialogPopup
                         aria-label="Command palette"
                     >
                         <div [(open)]="open" autoHighlight="always" rdxAutocompleteRoot>
                             <input
-                                class="border-border bg-background text-foreground placeholder:text-muted-foreground h-12 w-full shrink-0 border-b px-4 text-sm outline-none"
+                                class="demo-input h-10 w-full shrink-0 border-x-0 border-t-0 px-3"
                                 #cmdInput
                                 rdxAutocompleteInput
                                 placeholder="Search for apps and commands…"
                                 aria-label="Command"
                             />
 
-                            <div class="max-h-80 overflow-y-auto p-2" rdxAutocompleteList aria-label="Commands">
+                            <div
+                                class="max-h-80 scroll-py-1 overflow-y-auto overscroll-contain py-1"
+                                rdxAutocompleteList
+                                aria-label="Commands"
+                            >
                                 @for (group of groups; track group.value) {
-                                    <div class="mb-1" rdxAutocompleteGroup>
+                                    <div class="pb-2 last:pb-0" rdxAutocompleteGroup>
                                         <div
-                                            class="text-muted-foreground px-2 py-1.5 text-xs font-medium"
+                                            class="text-muted-foreground px-3 py-2 text-sm leading-4 select-none"
                                             rdxAutocompleteGroupLabel
                                         >
                                             {{ group.value }}
                                         </div>
                                         @for (item of group.items; track item.value) {
                                             <div
-                                                class="data-highlighted:bg-primary data-highlighted:text-primary-foreground grid cursor-default grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-2 py-2 text-sm outline-none select-none"
+                                                class="demo-option group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 leading-4"
                                                 [value]="item"
                                                 [textValue]="item.label"
                                                 rdxAutocompleteItem
                                             >
                                                 <span class="truncate">{{ item.label }}</span>
-                                                <span class="text-muted-foreground shrink-0 text-xs">
+                                                <span
+                                                    class="text-muted-foreground group-data-highlighted:text-primary-foreground text-xs"
+                                                >
                                                     {{ group.value === 'Suggestions' ? 'Application' : 'Command' }}
                                                 </span>
                                             </div>
                                         }
                                     </div>
                                 }
-                                <div class="text-muted-foreground px-2 py-8 text-center text-sm" rdxAutocompleteEmpty>
+                                <div
+                                    class="text-muted-foreground px-3 text-sm leading-4 data-empty:py-4"
+                                    rdxAutocompleteEmpty
+                                >
                                     No results found.
                                 </div>
                             </div>
@@ -136,6 +146,14 @@ interface Group {
 })
 export class AutocompleteCommandPalette {
     readonly open = signal(false);
+    private readonly search = viewChild<ElementRef<HTMLInputElement>>('cmdInput');
+
+    protected focusSearchAfterOpen(open: boolean): void {
+        const search = this.search()?.nativeElement;
+        if (open && search && search.ownerDocument.activeElement === search.closest('[rdxDialogPopup]')) {
+            search.focus({ preventScroll: true });
+        }
+    }
 
     readonly groups: Group[] = [
         {

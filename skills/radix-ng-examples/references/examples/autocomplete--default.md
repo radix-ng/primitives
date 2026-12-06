@@ -80,11 +80,11 @@ const TAGS = [
     ],
     template: `
         <div [(value)]="value" rdxAutocompleteRoot>
-            <label class="text-foreground flex flex-col items-start gap-1 text-sm font-bold">
+            <label class="demo-label flex flex-col items-start gap-1">
                 Search tags
-                <div class="flex w-64 max-w-full data-disabled:opacity-50" rdxAutocompleteInputGroup>
+                <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
                     <input class="demo-input h-8 w-full px-2 font-normal" rdxAutocompleteInput placeholder="e.g. fix" />
-                </div>
+                </span>
             </label>
 
             <div
@@ -95,7 +95,7 @@ const TAGS = [
             >
                 <div class="demo-popup w-(--anchor-width) max-w-(--available-width)" rdxAutocompletePopup>
                     <div
-                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 data-empty:p-0"
+                        class="max-h-[min(22.5rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain py-1 in-data-empty:p-0"
                         rdxAutocompleteList
                         aria-label="Tags"
                     >

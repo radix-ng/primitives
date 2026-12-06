@@ -85,30 +85,77 @@ test.describe('Autocomplete inline completion', () => {
     });
 });
 
-test.describe('Autocomplete fuzzy matching', () => {
-    test('highlights the matched text in a distinct colour', async ({ page }) => {
-        await gotoStory(page, 'primitives-autocomplete--fuzzy-matching');
+for (const theme of ['light', 'dark']) {
+    test(`Autocomplete fuzzy matching keeps matched text distinct on the highlighted option in ${theme}`, async ({
+        page
+    }) => {
+        await gotoStory(page, `primitives-autocomplete--fuzzy-matching&globals=theme:${theme}`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-        await page.locator(input).click();
-        await page.locator(input).pressSequentially('react');
+        const search = page.getByRole('combobox', { name: 'Fuzzy search documentation' });
+        const surface = page.locator(popup);
+        await search.fill('react');
+        await expect(search).toHaveCSS('height', '32px');
+        await expect(search).toHaveCSS('outline-width', '2px');
+        await expect(search).toHaveCSS('outline-offset', '-1px');
+        await expect(search).toHaveCSS('box-shadow', 'none');
+        await expect(surface).toHaveCSS('border-radius', '0px');
+        await expect(surface).toHaveCSS('width', '256px');
 
-        // The matched substring is wrapped in a <mark> inside the visible options.
-        const mark = page.locator(`${visibleItems} mark`).first();
-        await expect(mark).toBeVisible();
+        const item = page.locator(visibleItems).first();
+        await expect(item).toContainText('React Hooks Guide');
+        const mark = item.locator('mark').first();
         await expect(mark).toHaveText(/react/i);
+        const normalColour = await item.evaluate((element) => getComputedStyle(element).color);
 
-        // Highlighting must not split the word: the option still reads "React Hooks Guide", not
-        // "Reac t Hooks Guide" (a <mark> interpolated in the template would gain stray spaces).
-        await expect(page.locator(visibleItems).first()).toContainText('React Hooks Guide');
+        await search.press('ArrowDown');
+        await expect(item).toHaveAttribute('data-highlighted', '');
+        await expect(item).toHaveCSS('color', normalColour);
+        await expect(item).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
-        // It must render in a distinct colour, not the surrounding text colour — the bug was an
-        // invisible `text-primary` (≈ foreground). Compare the mark's colour to its parent text.
         const { markColor, textColor } = await mark.evaluate((el) => ({
             markColor: getComputedStyle(el).color,
             textColor: getComputedStyle(el.parentElement as HTMLElement).color
         }));
         expect(markColor).not.toBe(textColor);
+
+        await search.fill('zzzz');
+        await expect(page.getByRole('status')).toHaveText('No results found for "zzzz".');
+        await expect(page.getByRole('listbox')).toHaveCSS('padding-top', '0px');
     });
+}
+
+test('Autocomplete virtualized scrolls to the last row and selects it from the keyboard', async ({ page }) => {
+    await gotoStory(page, 'primitives-autocomplete--virtualized');
+    const search = page.getByRole('combobox', { name: 'Search 10,000 items' });
+    const list = page.getByRole('listbox', { name: 'Items' });
+    const last = list.getByRole('option', { name: 'Item 10000' });
+
+    await search.press('ArrowDown');
+    await expect(list.getByRole('option', { name: 'Item 00001' })).toBeVisible();
+    await search.press('ArrowUp');
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(last).toHaveCSS('height', '32px');
+    await expect(search).toHaveAttribute('aria-activedescendant', (await last.getAttribute('id'))!);
+    expect(await list.getByRole('option').count()).toBeLessThan(60);
+    await search.press('Enter');
+    await expect(search).toHaveValue('Item 10000');
+    await expect(list).toBeHidden();
+});
+
+test('Autocomplete command palette focuses the search field and selects a highlighted command', async ({ page }) => {
+    await gotoStory(page, 'primitives-autocomplete--command-palette');
+    const trigger = page.getByRole('button', { name: 'Open command palette' });
+    const dialog = page.getByRole('dialog', { name: 'Command palette' });
+    await trigger.click();
+    const search = dialog.getByRole('combobox', { name: 'Command', exact: true });
+    await expect(search).toBeFocused();
+    await page.keyboard.type('clip');
+    const result = dialog.getByRole('option', { name: /Clipboard History/ });
+    await expect(result).toHaveAttribute('data-highlighted', '');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
 });
 
 test.describe('Autocomplete async search', () => {
