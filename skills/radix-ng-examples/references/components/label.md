@@ -4,7 +4,7 @@ An optional directive for a native label.
 
 > Index — full source of each example is one click away in `../examples/label--*.md`; the whole-doc dump is in `../llms-full.txt`.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 ## Import
 

@@ -2,7 +2,7 @@
 
 > One example from the [Calendar](../components/calendar.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 Choose a locale and a calendar system with Select. Changing the locale also updates the available calendar systems.
 

@@ -2,7 +2,7 @@
 
 > One example from the [Accordion](../components/accordion.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 Disable the whole accordion via `disabled` on the root, or a single item via `disabled` on the item.
 The trigger's `data-disabled` attribute applies the muted text and disabled cursor styles and suppresses the hover background.

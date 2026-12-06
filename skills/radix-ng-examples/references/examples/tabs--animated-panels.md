@@ -2,7 +2,7 @@
 
 > One example from the [Tabs](../components/tabs.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 Panels stay mounted and can fade and slide using `data-starting-style` and `data-ending-style`.
 Use `data-activation-direction` to slide the incoming panel from the selected tab's side

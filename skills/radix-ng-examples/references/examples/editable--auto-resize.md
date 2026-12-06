@@ -2,7 +2,7 @@
 
 > One example from the [Editable](../components/editable.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 With `autoResize`, the input overlays the preview. Render `preview.text()` so the preview
 sizes the field from the draft while editing, and from the committed text after closing.

@@ -2,7 +2,7 @@
 
 > One example from the [Collapsible](../components/collapsible.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 The panel transitions its height and opacity. `--collapsible-panel-height` provides the measured height
 for the open state. The motion respects the user's reduced-motion preference.

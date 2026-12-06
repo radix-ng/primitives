@@ -2,7 +2,7 @@
 
 > One example from the [Date Field](../components/date-field.md) index — imports, anatomy, and links to the API and styling contracts are there.
 
-> Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
+> Generated from `@radix-ng/primitives@1.4.4` — if the installed version differs, verify the API against the installed package.
 
 The same component is used in the locale examples below with `locale` and `granularity` inputs.
 

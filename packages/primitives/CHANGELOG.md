@@ -1,3 +1,57 @@
+## 1.4.4 (2026-12-06)
+
+### 🚀 Features
+
+- ⚠️  **combobox:** type combobox and autocomplete bindings ([d9bbc0f5](https://github.com/radix-ng/primitives/commit/d9bbc0f5))
+- ⚠️  **config:** inherit the Angular locale in localized primitives ([36d3c6be](https://github.com/radix-ng/primitives/commit/36d3c6be))
+- ⚠️  **calendar:** separate selection and navigation state ([2ab8ca04](https://github.com/radix-ng/primitives/commit/2ab8ca04))
+
+### 🩹 Fixes
+
+- **accordion:** distinguish disabled triggers in examples ([0ea5a886](https://github.com/radix-ng/primitives/commit/0ea5a886))
+- **autocomplete:** wait for popup placement before scrolling options ([0c083af5](https://github.com/radix-ng/primitives/commit/0c083af5))
+- **date-time:** navigate segments across component boundaries ([a0d8d610](https://github.com/radix-ng/primitives/commit/a0d8d610))
+- **otp-field:** register slots across component boundaries ([d8bcd255](https://github.com/radix-ng/primitives/commit/d8bcd255))
+- ⚠️  **editable:** align editing behavior and demos ([01980bf4](https://github.com/radix-ng/primitives/commit/01980bf4))
+- **storybook:** use Select in calendar locale demo ([d653d0e7](https://github.com/radix-ng/primitives/commit/d653d0e7))
+- **storybook:** unify calendar demos ([983f884c](https://github.com/radix-ng/primitives/commit/983f884c))
+- **storybook:** unify collapsible demos ([e73991e1](https://github.com/radix-ng/primitives/commit/e73991e1))
+- **storybook:** unify date and time field demos ([0c78b382](https://github.com/radix-ng/primitives/commit/0c78b382))
+- **storybook:** align tabs demos and smooth panel transitions ([763e5997](https://github.com/radix-ng/primitives/commit/763e5997))
+- **storybook:** align progress demos with Base UI ([b6577099](https://github.com/radix-ng/primitives/commit/b6577099))
+- **storybook:** align radio and checkbox demos with Base UI ([7bc0b470](https://github.com/radix-ng/primitives/commit/7bc0b470))
+- **storybook:** stabilize navigation menu and align examples ([e47d2589](https://github.com/radix-ng/primitives/commit/e47d2589))
+- **storybook:** align autocomplete demos with Base UI ([ed5a8b24](https://github.com/radix-ng/primitives/commit/ed5a8b24))
+- **storybook:** align menu highlights and submenu placement ([c753a9c1](https://github.com/radix-ng/primitives/commit/c753a9c1))
+- **storybook:** remove duplicate focus indicators ([76529de3](https://github.com/radix-ng/primitives/commit/76529de3))
+- **combobox:** stabilize command palette and align examples ([baa9095d](https://github.com/radix-ng/primitives/commit/baa9095d))
+
+### Refactors
+
+- ⚠️  **combobox:** scope shared parts to their nearest root ([48a8271d](https://github.com/radix-ng/primitives/commit/48a8271d))
+
+### ⚠️  Breaking Changes
+
+- **combobox:** scope shared parts to their nearest root  ([48a8271d](https://github.com/radix-ng/primitives/commit/48a8271d))
+- **combobox:** type combobox and autocomplete bindings  ([d9bbc0f5](https://github.com/radix-ng/primitives/commit/d9bbc0f5))
+  Typed collections constrain item callbacks, events and selection bindings.
+  Use the selection type for the active Combobox mode and a string model for Autocomplete.
+- **config:** inherit the Angular locale in localized primitives  ([36d3c6be](https://github.com/radix-ng/primitives/commit/36d3c6be))
+  Locale-aware roots inherit LOCALE_ID. Set locale="en" to keep English formatting.
+  RadixNG.locale() returns the configured override. Use injectLocale() for the effective locale.
+- **editable:** align editing behavior and demos  ([01980bf4](https://github.com/radix-ng/primitives/commit/01980bf4))
+  Use data-editing on Editable Area and preview.text() for auto-resize.
+  Use native labels for inputs and visible text or explicit labels for action buttons.
+  Outside submissions report the blur reason.
+- **calendar:** separate selection and navigation state  ([2ab8ca04](https://github.com/radix-ng/primitives/commit/2ab8ca04))
+  Calendar value and placeholder use controlled inputs and change outputs.
+  Use defaultValue and defaultPlaceholder to seed uncontrolled state. Render date triggers
+  on native buttons with day and month inputs, and supply date on the containing cell.
+
+### ❤️ Thank You
+
+- Oleg Pimenov @pimenovoleg
+
 ## 1.4.3 (2026-12-06)
 
 ### 🚀 Features
