@@ -55,6 +55,14 @@ test('Menu Portal ArgTypes publish shared destination inputs', async ({ page }) 
     await expect(labelTable.getByText('id', { exact: true })).toHaveCount(1);
 });
 
+test('Editable docs display the equality operator without ligatures', async ({ page }) => {
+    await page.goto('/iframe.html?id=primitives-editable--docs&viewMode=docs');
+    const example = page.locator('pre.prismjs').filter({ hasText: 'change.value.trim()' });
+    await expect(example).toContainText("change.value.trim() === ''");
+    const operator = example.getByText('===', { exact: true });
+    await expect(operator).toHaveCSS('font-variant-ligatures', 'none');
+});
+
 test('changing stories after opening Navigation Menu updates the Code panel and Canvas', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -71,6 +79,7 @@ test('changing stories after opening Navigation Menu updates the Code panel and 
     await page.getByRole('tab', { name: /^Code/ }).click();
     const source = page.locator('pre').filter({ hasText: 'rdxNavigationMenuRoot' });
     await expect(source).toContainText('RdxNavigationMenuDefaultComponent');
+    await expect(source).toHaveCSS('font-variant-ligatures', 'none');
     if (await page.evaluate(() => Boolean(window.Highlight && CSS.highlights))) {
         await expect
             .poll(() =>

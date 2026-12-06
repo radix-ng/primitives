@@ -1,0 +1,6 @@
+pre,
+code,
+kbd,
+samp {
+    font-variant-ligatures: none;
+}

@@ -4,6 +4,7 @@
  * Storybook and Playground use the same Tailwind entry for tokens, keyframes and shared demo styles.
  */
 @import '../../radix-storybook/.storybook/main.css';
+@import '../../radix-storybook/.storybook/code-typography.css';
 @import '@fontsource-variable/inter/wght.css';
 
 /*

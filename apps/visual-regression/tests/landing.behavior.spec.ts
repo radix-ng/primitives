@@ -248,6 +248,10 @@ test('Project settings copies its rendered Angular source and both quick start p
         'utf8'
     );
     expect(await page.evaluate(() => sessionStorage.getItem('copied'))).toBe(source);
+    await page.getByText('Angular code and setup', { exact: true }).click();
+    const displayedSource = page.locator('pre code').filter({ hasText: 'option.value === this.saved()' });
+    await expect(displayedSource).toBeVisible();
+    await expect(displayedSource).toHaveCSS('font-variant-ligatures', 'none');
 
     const setup = page.getByRole('region', { name: 'Set up Radix NG' });
     const setupText = setup.locator('pre');

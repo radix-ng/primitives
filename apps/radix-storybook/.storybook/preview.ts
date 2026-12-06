@@ -28,6 +28,7 @@ import { applicationConfig, Preview } from '@storybook/angular';
 import { createElement } from 'react';
 import CompodocPlugin from './plugins/compodoc';
 
+import './code-typography.css';
 import { docsTocOptions, DocsTocTitle } from './docs-navigation';
 import './docs-navigation.css';
 import { installRdxDirectiveHighlight } from './highlight-rdx-directives';

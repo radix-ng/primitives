@@ -1,6 +1,7 @@
 import React from 'react';
 import { addons, types } from 'storybook/manager-api';
 import packageJson from '../../../packages/primitives/package.json';
+import './code-typography.css';
 import { installRdxDirectiveHighlight } from './highlight-rdx-directives';
 import './rdx-directive-highlight.css';
 import { light } from './themes';
