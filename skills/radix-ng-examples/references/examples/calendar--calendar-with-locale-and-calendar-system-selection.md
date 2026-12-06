@@ -25,6 +25,7 @@ import {
 } from '@radix-ng/primitives/calendar';
 
 @Component({
+    host: { class: 'min-w-0 max-w-full' },
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'app-calendar-with-locale',
     imports: [
@@ -43,10 +44,10 @@ import {
         LucideChevronRight
     ],
     template: `
-        <div class="flex w-[300px] flex-col gap-3">
+        <div class="flex w-72 max-w-full flex-col gap-3">
             <label class="text-foreground flex flex-col gap-1 text-sm font-medium">
                 Locale
-                <select class="demo-input h-9 w-full px-3" [value]="locale()" (change)="updateLocale($event)">
+                <select class="demo-input h-8 w-full px-2" [value]="locale()" (change)="updateLocale($event)">
                     @for (option of preferences; track option.locale) {
                         <option [value]="option.locale">{{ option.label }}</option>
                     }
@@ -55,7 +56,7 @@ import {
 
             <label class="text-foreground flex flex-col gap-1 text-sm font-medium">
                 Calendar
-                <select class="demo-input h-9 w-full px-3" [value]="calendar()" (change)="updateCalendar($event)">
+                <select class="demo-input h-8 w-full px-2" [value]="calendar()" (change)="updateCalendar($event)">
                     @for (option of preferredCalendars(); track option!.key) {
                         <option [value]="option!.key">{{ option!.name }}</option>
                     }
@@ -63,34 +64,26 @@ import {
             </label>
 
             <div
-                class="demo-calendar-root w-[300px] p-4"
+                class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
                 #root="rdxCalendarRoot"
                 [value]="value()"
                 [locale]="locale()"
                 rdxCalendarRoot
                 fixedWeeks
             >
-                <div class="flex items-center justify-between" rdxCalendarHeader>
-                    <button
-                        class="demo-button-ghost demo-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-md"
-                        type="button"
-                        rdxCalendarPrev
-                    >
-                        <svg lucideChevronLeft size="16" />
+                <div class="flex items-center justify-between gap-2 text-center" rdxCalendarHeader>
+                    <button class="demo-button demo-button-outline size-8" type="button" rdxCalendarPrev>
+                        <svg class="rtl:rotate-180" lucideChevronLeft size="16" aria-hidden="true" />
                     </button>
                     <div class="demo-label" #head="rdxCalendarHeading" rdxCalendarHeading>
                         {{ head.headingValue() }}
                     </div>
-                    <button
-                        class="demo-button-ghost demo-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-md"
-                        type="button"
-                        rdxCalendarNext
-                    >
-                        <svg lucideChevronRight size="16" />
+                    <button class="demo-button demo-button-outline size-8" type="button" rdxCalendarNext>
+                        <svg class="rtl:rotate-180" lucideChevronRight size="16" aria-hidden="true" />
                     </button>
                 </div>
 
-                <table class="mt-4 w-full border-collapse select-none" rdxCalendarGrid>
+                <table class="mt-3 w-full border-collapse select-none" rdxCalendarGrid>
                     @for (month of root.months(); track $index) {
                         <thead rdxCalendarGridHead>
                             <tr class="grid w-full grid-cols-7">
@@ -103,9 +96,9 @@ import {
                             @for (weekDates of month.weeks; track $index) {
                                 <tr class="grid grid-cols-7">
                                     @for (weekDate of weekDates; track $index) {
-                                        <td class="relative text-center text-sm" [date]="weekDate" rdxCalendarCell>
+                                        <td class="text-center" [date]="weekDate" rdxCalendarCell>
                                             <div
-                                                class="demo-calendar-day data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary data-[highlighted]:bg-muted data-[outside-view]:text-muted-foreground/60 data-[unavailable]:text-muted-foreground/60 data-[today]:before:bg-primary demo-focus relative mx-auto flex size-8 items-center justify-center data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[today]:before:absolute data-[today]:before:top-1 data-[today]:before:size-1 data-[today]:before:rounded-full data-[today]:before:content-[''] data-[unavailable]:pointer-events-none data-[unavailable]:line-through"
+                                                class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                                 #cell="rdxCalendarCellTrigger"
                                                 [day]="weekDate"
                                                 [month]="month.value"

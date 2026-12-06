@@ -391,9 +391,9 @@
           "values": "Present when the date is outside the months that are visible on the calendar."
         },
         {
-          "attribute": "data-focused",
+          "attribute": "data-focus",
           "parts": "Cell Trigger",
-          "values": "Present when focused"
+          "values": "Present on the calendar's current keyboard target."
         }
       ]
     },

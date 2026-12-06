@@ -402,16 +402,16 @@
         @apply text-foreground hover:bg-muted cursor-text rounded-md border border-transparent text-sm;
     }
 
-    .demo-calendar-root {
-        @apply border-border bg-background rounded-xl border shadow-sm;
-    }
-
     .demo-calendar-head-cell {
-        @apply text-muted-foreground rounded-md text-center text-xs;
+        @apply text-muted-foreground text-center text-xs font-normal;
     }
 
     .demo-calendar-day {
-        @apply text-foreground hover:bg-muted cursor-pointer rounded-full text-sm outline-none;
+        @apply text-foreground focus-visible:outline-ring hover:not-aria-disabled:not-data-selected:bg-muted data-outside-view:not-data-selected:text-muted-foreground data-selected:bg-primary data-selected:text-primary-foreground data-unavailable:not-data-selected:text-muted-foreground relative cursor-pointer text-sm tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-1 aria-disabled:cursor-not-allowed data-disabled:opacity-50 data-unavailable:line-through;
+    }
+
+    .demo-calendar-day[data-today]::before {
+        @apply absolute top-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current content-[''];
     }
 
     .demo-dialog-title {

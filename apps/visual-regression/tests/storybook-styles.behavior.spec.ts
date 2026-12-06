@@ -129,7 +129,64 @@ test('Checkbox keep-mounted fades its indicator and keeps the same element', asy
     await expect(indicator).toHaveAttribute('data-test-retained', '');
 });
 
+test('Calendar shows two grids side by side and stacks them in a narrow viewport', async ({ page }) => {
+    await story(page, 'calendar--number-of-months', 'light');
+    const grids = page.locator('[rdxCalendarGrid]');
+    await expect(grids).toHaveCount(2);
+    const first = grids.nth(0);
+    const second = grids.nth(1);
+    const top = (element: Element) => element.getBoundingClientRect().top;
+    expect(await first.evaluate(top)).toBe(await second.evaluate(top));
+
+    await page.setViewportSize({ width: 390, height: 640 });
+    await expect.poll(async () => (await second.evaluate(top)) - (await first.evaluate(top))).toBeGreaterThan(0);
+    const root = page.locator('[rdxCalendarRoot]');
+    const bounds = await root.evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return { left, right };
+    });
+    expect(bounds.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.right).toBeLessThanOrEqual(390);
+});
+
 for (const theme of ['light', 'dark']) {
+    test(`Calendar uses one focus outline and distinguishes day states in ${theme}`, async ({ page }) => {
+        await story(page, 'calendar--default', theme);
+        const root = page.locator('[rdxCalendarRoot]');
+        const previous = page.getByRole('button', { name: 'Previous page' });
+        const selected = root.locator('[data-value="2024-10-03"]');
+        const nextDay = root.locator('[data-value="2024-10-04"]');
+
+        await expect(root).toHaveCSS('border-radius', '0px');
+        await page.keyboard.press('Tab');
+        await expect(previous).toBeFocused();
+        await expect(previous).toHaveCSS('outline-width', '2px');
+        await expect(previous).toHaveCSS('box-shadow', 'none');
+        await expect(selected).toHaveAttribute('data-selected', '');
+        const selectedFill = await selected.evaluate((element) => getComputedStyle(element).backgroundColor);
+        await expect(nextDay).not.toHaveCSS('background-color', selectedFill);
+        await selected.hover();
+        await expect(selected).toHaveCSS('background-color', selectedFill);
+        await selected.press('ArrowRight');
+        await expect(nextDay).toBeFocused();
+        await expect(nextDay).toHaveCSS('outline-width', '2px');
+        await expect(nextDay).toHaveCSS('box-shadow', 'none');
+        await page.getByRole('button', { name: 'Next page' }).press('Enter');
+        await expect(page.locator('[rdxCalendarHeading]')).toHaveText('November 2024');
+
+        await story(page, 'calendar--disabled-dates', theme);
+        const weekend = page.locator('[data-value="2024-10-05"]');
+        await expect(weekend).toBeDisabled();
+        await expect(weekend).toHaveCSS('opacity', '0.5');
+
+        await story(page, 'calendar--unavailable-dates', theme);
+        const unavailable = page.locator('[data-value="2024-10-10"]');
+        await expect(unavailable).toHaveAttribute('data-unavailable', '');
+        await expect(unavailable).toHaveCSS('text-decoration-line', 'line-through');
+        await unavailable.press('Enter');
+        await expect(unavailable).not.toHaveAttribute('data-selected');
+    });
+
     for (const example of collapsibleCases) {
         test(`Collapsible ${example.name} has consistent focus and panel motion in ${theme}`, async ({ page }) => {
             await page.emulateMedia({ reducedMotion: 'no-preference' });
