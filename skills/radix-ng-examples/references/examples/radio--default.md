@@ -32,13 +32,13 @@ import {
                 @for (option of options; track option.value) {
                     <label class="flex items-center gap-2">
                         <span
-                            class="demo-choice size-4 rounded-full"
+                            class="demo-choice size-4 rounded-full motion-safe:transition-colors motion-safe:duration-150"
                             [value]="option.value"
                             [aria-labelledby]="labelId + '-' + option.value"
                             rdxRadioItem
                         >
                             <span
-                                class="size-2 rounded-full bg-current"
+                                class="size-2 rounded-full bg-current data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-150"
                                 *rdxRadioIndicatorPresence
                                 rdxRadioIndicator
                             ></span>

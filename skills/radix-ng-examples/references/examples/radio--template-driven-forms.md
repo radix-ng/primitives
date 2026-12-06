@@ -23,7 +23,7 @@ import {
     template: `
         <form class="flex w-72 flex-col gap-4" (ngSubmit)="submit()">
             <div
-                class="flex flex-col gap-2.5"
+                class="flex flex-col items-start gap-1"
                 [(ngModel)]="hotelRoom"
                 name="hotelRoom"
                 rdxRadioRoot
@@ -31,19 +31,12 @@ import {
                 aria-label="Hotel room"
             >
                 @for (room of rooms; track room) {
-                    <label class="flex items-center gap-3">
-                        <span
-                            class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                            [value]="room"
-                            rdxRadioItem
-                        >
-                            <span
-                                class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                                rdxRadioIndicator
-                            ></span>
+                    <label class="flex items-center gap-2">
+                        <span class="demo-choice size-4 rounded-full" [value]="room" rdxRadioItem>
+                            <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                             <input rdxRadioItemInput />
                         </span>
-                        <span class="demo-label">
+                        <span class="text-foreground text-sm">
                             {{ room }}
                         </span>
                     </label>

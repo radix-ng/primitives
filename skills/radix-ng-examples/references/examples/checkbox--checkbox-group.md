@@ -34,6 +34,7 @@ import {
     RdxCheckboxIndicatorPresenceDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 /**
  * `rdxCheckboxGroup` holds the array of checked values. Each child participates by its `value`, and
@@ -66,34 +67,34 @@ import {
         >
             <div class="flex items-center gap-2">
                 <div parent rdxCheckboxRoot>
-                    <button class="demo-choice size-4" id="all" rdxCheckboxButton>
+                    <button class="demo-choice size-4" [id]="id + 'all'" rdxCheckboxButton>
                         <svg
-                            class="flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             [lucideIcon]="group.parentState() === 'indeterminate' ? minusIcon : checkIcon"
                             rdxCheckboxIndicator
-                            size="12"
+                            size="16"
                         />
                     </button>
                 </div>
-                <label class="text-foreground text-sm" for="all">Select all</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'all'">Select all</label>
             </div>
 
             <div class="ms-4 flex flex-col items-start gap-1">
                 @for (item of items; track item.value) {
                     <div class="flex items-center gap-2">
                         <div [value]="item.value" rdxCheckboxRoot>
-                            <button class="demo-choice size-4" [id]="item.value" rdxCheckboxButton>
+                            <button class="demo-choice size-4" [id]="id + item.value" rdxCheckboxButton>
                                 <svg
-                                    class="flex items-center"
+                                    class="shrink-0"
                                     *rdxCheckboxIndicatorPresence
                                     rdxCheckboxIndicator
-                                    size="12"
+                                    size="16"
                                     lucideCheck
                                 />
                             </button>
                         </div>
-                        <label class="text-foreground text-sm" [attr.for]="item.value">
+                        <label class="text-foreground text-sm" [attr.for]="id + item.value">
                             {{ item.label }}
                         </label>
                     </div>
@@ -103,6 +104,7 @@ import {
     `
 })
 export class CheckboxGroupExample {
+    protected readonly id = injectId('checkbox-group-');
     protected readonly minusIcon = LucideMinus;
     protected readonly checkIcon = LucideCheck;
     protected readonly items = [

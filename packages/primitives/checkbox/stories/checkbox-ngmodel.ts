@@ -8,6 +8,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 /**
  * Template-driven forms: two-way bind the root with `[(ngModel)]`.
@@ -26,29 +27,20 @@ import {
         LucideCheck
     ],
     template: `
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
             <div [(ngModel)]="subscribed" rdxCheckboxRoot>
-                <button
-                    class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    id="sub"
-                    rdxCheckboxButton
-                >
-                    <svg
-                        class="text-primary flex items-center"
-                        *rdxCheckboxIndicatorPresence
-                        rdxCheckboxIndicator
-                        size="16"
-                        lucideCheck
-                    />
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
+                    <svg class="shrink-0" *rdxCheckboxIndicatorPresence rdxCheckboxIndicator size="16" lucideCheck />
                 </button>
                 <input rdxCheckboxInput />
             </div>
-            <label class="text-foreground text-sm font-medium" for="sub">Subscribe to the newsletter</label>
+            <label class="text-foreground text-sm" [attr.for]="id">Subscribe to the newsletter</label>
         </div>
 
         <p class="text-muted-foreground mt-3 text-sm">subscribed: {{ subscribed }}</p>
     `
 })
 export class CheckboxNgModelExample {
+    protected readonly id = injectId('checkbox-ngmodel-');
     subscribed = false;
 }

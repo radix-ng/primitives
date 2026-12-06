@@ -7294,6 +7294,7 @@ import {
     RdxCheckboxIndicatorPresenceDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     host: { class: 'contents' },
@@ -7310,23 +7311,16 @@ import {
     template: `
         <div class="flex items-center gap-2">
             <div [readOnly]="readOnly()" [disabled]="disabled()" [checked]="true" rdxCheckboxRoot>
-                <button class="demo-choice size-4" id="checkbox-1" rdxCheckboxButton>
-                    <svg
-                        class="flex items-center"
-                        *rdxCheckboxIndicatorPresence
-                        rdxCheckboxIndicator
-                        size="12"
-                        lucideCheck
-                    />
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
+                    <svg class="shrink-0" *rdxCheckboxIndicatorPresence rdxCheckboxIndicator size="16" lucideCheck />
                 </button>
             </div>
-            <label class="text-foreground flex items-center text-sm" for="checkbox-1">
-                Accept terms and conditions.
-            </label>
+            <label class="text-foreground text-sm" [attr.for]="id">Accept terms and conditions.</label>
         </div>
     `
 })
 export class CheckboxDefaultStory {
+    protected readonly id = injectId('checkbox-default-example-');
     readonly readOnly = input(false);
     readonly disabled = input(false);
 }
@@ -7386,6 +7380,7 @@ import {
     RdxCheckboxIndicatorPresenceDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     host: { class: 'contents' },
@@ -7402,23 +7397,16 @@ import {
     template: `
         <div class="flex items-center gap-2">
             <div [readOnly]="readOnly()" [disabled]="disabled()" [checked]="true" rdxCheckboxRoot>
-                <button class="demo-choice size-4" id="checkbox-1" rdxCheckboxButton>
-                    <svg
-                        class="flex items-center"
-                        *rdxCheckboxIndicatorPresence
-                        rdxCheckboxIndicator
-                        size="12"
-                        lucideCheck
-                    />
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
+                    <svg class="shrink-0" *rdxCheckboxIndicatorPresence rdxCheckboxIndicator size="16" lucideCheck />
                 </button>
             </div>
-            <label class="text-foreground flex items-center text-sm" for="checkbox-1">
-                Accept terms and conditions.
-            </label>
+            <label class="text-foreground text-sm" [attr.for]="id">Accept terms and conditions.</label>
         </div>
     `
 })
 export class CheckboxDefaultStory {
+    protected readonly id = injectId('checkbox-default-example-');
     readonly readOnly = input(false);
     readonly disabled = input(false);
 }
@@ -7489,6 +7477,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -7503,20 +7492,16 @@ import {
         JsonPipe
     ],
     template: `
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
             <div
                 [controlledChecked]="checked()"
                 [indeterminate]="indeterminate()"
                 (onCheckedChange)="checked.set($event.checked); indeterminate.set(false)"
                 rdxCheckboxRoot
             >
-                <button
-                    class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    id="r1"
-                    rdxCheckboxButton
-                >
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
                     <svg
-                        class="text-primary flex items-center"
+                        class="shrink-0"
                         *rdxCheckboxIndicatorPresence
                         [lucideIcon]="icon()"
                         rdxCheckboxIndicator
@@ -7525,7 +7510,7 @@ import {
                 </button>
                 <input rdxCheckboxInput />
             </div>
-            <label class="text-foreground flex items-center text-sm font-medium" for="r1">I'm a checkbox</label>
+            <label class="text-foreground text-sm" [attr.for]="id">I'm a checkbox</label>
         </div>
 
         <section class="text-muted-foreground mt-3 text-sm">
@@ -7539,6 +7524,7 @@ import {
     `
 })
 export class CheckboxIndeterminate {
+    protected readonly id = injectId('checkbox-indeterminate-');
     readonly checked = model<boolean>(false);
     readonly indeterminate = model<boolean>(false);
 
@@ -7569,6 +7555,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -7583,15 +7570,15 @@ import {
         JsonPipe
     ],
     template: `
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
             <div [controlledChecked]="checked()" (onCheckedChange)="checked.set($event.checked)" rdxCheckboxRoot>
                 <button
-                    class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    id="r1"
+                    class="demo-choice size-4 motion-safe:transition-colors motion-safe:duration-150"
+                    [id]="id"
                     rdxCheckboxButton
                 >
                     <svg
-                        class="text-primary flex items-center transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 data-[unchecked]:opacity-0"
+                        class="shrink-0 data-ending-style:opacity-0 data-starting-style:opacity-0 data-unchecked:opacity-0 motion-safe:transition-opacity motion-safe:duration-150"
                         *rdxCheckboxIndicatorPresence="{ keepMounted: true }"
                         [lucideIcon]="Check"
                         rdxCheckboxIndicator
@@ -7600,7 +7587,7 @@ import {
                 </button>
                 <input rdxCheckboxInput />
             </div>
-            <label class="text-foreground flex items-center text-sm font-medium" for="r1">I'm a checkbox</label>
+            <label class="text-foreground text-sm" [attr.for]="id">I'm a checkbox</label>
         </div>
 
         <section class="text-muted-foreground mt-3 text-sm">
@@ -7609,6 +7596,7 @@ import {
     `
 })
 export class CheckboxKeepMountedExample {
+    protected readonly id = injectId('checkbox-presence-');
     readonly checked = model<boolean>(false);
     protected readonly Check = Check;
 }
@@ -7629,6 +7617,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 /**
  * Template-driven forms: two-way bind the root with `[(ngModel)]`.
@@ -7647,30 +7636,21 @@ import {
         LucideCheck
     ],
     template: `
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
             <div [(ngModel)]="subscribed" rdxCheckboxRoot>
-                <button
-                    class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    id="sub"
-                    rdxCheckboxButton
-                >
-                    <svg
-                        class="text-primary flex items-center"
-                        *rdxCheckboxIndicatorPresence
-                        rdxCheckboxIndicator
-                        size="16"
-                        lucideCheck
-                    />
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
+                    <svg class="shrink-0" *rdxCheckboxIndicatorPresence rdxCheckboxIndicator size="16" lucideCheck />
                 </button>
                 <input rdxCheckboxInput />
             </div>
-            <label class="text-foreground text-sm font-medium" for="sub">Subscribe to the newsletter</label>
+            <label class="text-foreground text-sm" [attr.for]="id">Subscribe to the newsletter</label>
         </div>
 
         <p class="text-muted-foreground mt-3 text-sm">subscribed: {{ subscribed }}</p>
     `
 })
 export class CheckboxNgModelExample {
+    protected readonly id = injectId('checkbox-ngmodel-');
     subscribed = false;
 }
 ```
@@ -7691,21 +7671,18 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'checkbox-groups-forms-example',
     template: `
         <section [formGroup]="personality">
-            <div class="flex items-center gap-3 pb-3">
+            <div class="flex items-center gap-2 pb-3">
                 <div rdxCheckboxRoot formControlName="fun">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="r1"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'r1'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -7714,18 +7691,14 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground flex items-center text-sm font-medium" for="r1">Fun</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'r1'">Fun</label>
             </div>
 
-            <div class="flex items-center gap-3 pb-3">
+            <div class="flex items-center gap-2 pb-3">
                 <div rdxCheckboxRoot formControlName="serious">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="r2"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'r2'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -7734,18 +7707,14 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground flex items-center text-sm font-medium" for="r2">Serious</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'r2'">Serious</label>
             </div>
 
-            <div class="flex items-center gap-3 pb-3">
+            <div class="flex items-center gap-2 pb-3">
                 <div rdxCheckboxRoot formControlName="smart" form="smart">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="r3"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'r3'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -7754,7 +7723,7 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground flex items-center text-sm font-medium" for="r3">Smart</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'r3'">Smart</label>
             </div>
         </section>
 
@@ -7781,6 +7750,7 @@ import {
     ]
 })
 export class CheckboxReactiveFormsExampleComponent {
+    protected readonly id = injectId('checkbox-forms-');
     private readonly formBuilder = inject(FormBuilder);
 
     personality = this.formBuilder.group({
@@ -7813,6 +7783,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 /**
  * Reactive forms with validation: `Validators.requiredTrue` forces the box to be
@@ -7833,15 +7804,11 @@ import {
     ],
     template: `
         <form class="flex flex-col gap-3" [formGroup]="form" (ngSubmit)="onSubmit()">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
                 <div rdxCheckboxRoot formControlName="terms">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="terms"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -7850,7 +7817,7 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground text-sm font-medium" for="terms">I accept the terms and conditions</label>
+                <label class="text-foreground text-sm" [attr.for]="id">I accept the terms and conditions</label>
             </div>
 
             @if (form.controls.terms.invalid && form.controls.terms.touched) {
@@ -7866,6 +7833,7 @@ import {
     `
 })
 export class CheckboxValidationExample {
+    protected readonly id = injectId('checkbox-validation-');
     private readonly formBuilder = inject(FormBuilder);
 
     readonly form = this.formBuilder.group({
@@ -7914,6 +7882,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 interface Item {
     id: string;
@@ -7938,21 +7907,17 @@ interface Item {
         LucideCheck
     ],
     template: `
-        <div class="flex flex-col gap-3">
-            <div class="flex items-center gap-3">
+        <div class="flex flex-col items-start gap-1">
+            <div class="flex items-center gap-2">
                 <div
                     [checked]="parentState() === true"
                     [indeterminate]="parentState() === 'indeterminate'"
                     (onCheckedChange)="toggleAll($event)"
                     rdxCheckboxRoot
                 >
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="all"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'all'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             [lucideIcon]="parentState() === 'indeterminate' ? minusIcon : checkIcon"
                             rdxCheckboxIndicator
@@ -7961,20 +7926,16 @@ interface Item {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground text-sm font-medium" for="all">Select all</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'all'">Select all</label>
             </div>
 
-            <div class="ml-6 flex flex-col gap-3">
+            <div class="ms-4 flex flex-col items-start gap-1">
                 @for (item of items(); track item.id) {
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2">
                         <div [checked]="item.checked" (onCheckedChange)="toggleItem(item.id, $event)" rdxCheckboxRoot>
-                            <button
-                                class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                                [id]="item.id"
-                                rdxCheckboxButton
-                            >
+                            <button class="demo-choice size-4" [id]="id + item.id" rdxCheckboxButton>
                                 <svg
-                                    class="text-primary flex items-center"
+                                    class="shrink-0"
                                     *rdxCheckboxIndicatorPresence
                                     rdxCheckboxIndicator
                                     size="16"
@@ -7983,7 +7944,7 @@ interface Item {
                             </button>
                             <input rdxCheckboxInput />
                         </div>
-                        <label class="text-foreground text-sm font-medium" [attr.for]="item.id">
+                        <label class="text-foreground text-sm" [attr.for]="id + item.id">
                             {{ item.label }}
                         </label>
                     </div>
@@ -7993,6 +7954,7 @@ interface Item {
     `
 })
 export class CheckboxSelectAllExample {
+    protected readonly id = injectId('checkbox-select-all-');
     protected readonly minusIcon = LucideMinus;
     protected readonly checkIcon = LucideCheck;
     readonly items = signal<Item[]>([
@@ -8055,6 +8017,7 @@ import {
     RdxCheckboxIndicatorPresenceDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 /**
  * `rdxCheckboxGroup` holds the array of checked values. Each child participates by its `value`, and
@@ -8087,34 +8050,34 @@ import {
         >
             <div class="flex items-center gap-2">
                 <div parent rdxCheckboxRoot>
-                    <button class="demo-choice size-4" id="all" rdxCheckboxButton>
+                    <button class="demo-choice size-4" [id]="id + 'all'" rdxCheckboxButton>
                         <svg
-                            class="flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             [lucideIcon]="group.parentState() === 'indeterminate' ? minusIcon : checkIcon"
                             rdxCheckboxIndicator
-                            size="12"
+                            size="16"
                         />
                     </button>
                 </div>
-                <label class="text-foreground text-sm" for="all">Select all</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'all'">Select all</label>
             </div>
 
             <div class="ms-4 flex flex-col items-start gap-1">
                 @for (item of items; track item.value) {
                     <div class="flex items-center gap-2">
                         <div [value]="item.value" rdxCheckboxRoot>
-                            <button class="demo-choice size-4" [id]="item.value" rdxCheckboxButton>
+                            <button class="demo-choice size-4" [id]="id + item.value" rdxCheckboxButton>
                                 <svg
-                                    class="flex items-center"
+                                    class="shrink-0"
                                     *rdxCheckboxIndicatorPresence
                                     rdxCheckboxIndicator
-                                    size="12"
+                                    size="16"
                                     lucideCheck
                                 />
                             </button>
                         </div>
-                        <label class="text-foreground text-sm" [attr.for]="item.value">
+                        <label class="text-foreground text-sm" [attr.for]="id + item.value">
                             {{ item.label }}
                         </label>
                     </div>
@@ -8124,6 +8087,7 @@ import {
     `
 })
 export class CheckboxGroupExample {
+    protected readonly id = injectId('checkbox-group-');
     protected readonly minusIcon = LucideMinus;
     protected readonly checkIcon = LucideCheck;
     protected readonly items = [
@@ -30989,13 +30953,13 @@ import {
                 @for (option of options; track option.value) {
                     <label class="flex items-center gap-2">
                         <span
-                            class="demo-choice size-4 rounded-full"
+                            class="demo-choice size-4 rounded-full motion-safe:transition-colors motion-safe:duration-150"
                             [value]="option.value"
                             [aria-labelledby]="labelId + '-' + option.value"
                             rdxRadioItem
                         >
                             <span
-                                class="size-2 rounded-full bg-current"
+                                class="size-2 rounded-full bg-current data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-150"
                                 *rdxRadioIndicatorPresence
                                 rdxRadioIndicator
                             ></span>
@@ -31321,13 +31285,13 @@ import {
                 @for (option of options; track option.value) {
                     <label class="flex items-center gap-2">
                         <span
-                            class="demo-choice size-4 rounded-full"
+                            class="demo-choice size-4 rounded-full motion-safe:transition-colors motion-safe:duration-150"
                             [value]="option.value"
                             [aria-labelledby]="labelId + '-' + option.value"
                             rdxRadioItem
                         >
                             <span
-                                class="size-2 rounded-full bg-current"
+                                class="size-2 rounded-full bg-current data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-150"
                                 *rdxRadioIndicatorPresence
                                 rdxRadioIndicator
                             ></span>
@@ -31377,54 +31341,33 @@ import {
     selector: 'radio-disabled-example',
     template: `
         <div
-            class="flex flex-col gap-2.5"
+            class="flex flex-col items-start gap-1"
             [value]="'comfortable'"
             rdxRadioRoot
             name="density-disabled"
             disabled
             aria-label="View density"
         >
-            <label class="flex items-center gap-3">
-                <span
-                    class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    rdxRadioItem
-                    value="default"
-                >
-                    <span
-                        class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                        rdxRadioIndicator
-                    ></span>
+            <label class="flex items-center gap-2">
+                <span class="demo-choice size-4 rounded-full" rdxRadioItem value="default">
+                    <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                     <input rdxRadioItemInput />
                 </span>
-                <span class="demo-label">Default</span>
+                <span class="text-muted-foreground text-sm">Default</span>
             </label>
-            <label class="flex items-center gap-3">
-                <span
-                    class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    rdxRadioItem
-                    value="comfortable"
-                >
-                    <span
-                        class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                        rdxRadioIndicator
-                    ></span>
+            <label class="flex items-center gap-2">
+                <span class="demo-choice size-4 rounded-full" rdxRadioItem value="comfortable">
+                    <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                     <input rdxRadioItemInput />
                 </span>
-                <span class="demo-label">Comfortable</span>
+                <span class="text-muted-foreground text-sm">Comfortable</span>
             </label>
-            <label class="flex items-center gap-3">
-                <span
-                    class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    rdxRadioItem
-                    value="compact"
-                >
-                    <span
-                        class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                        rdxRadioIndicator
-                    ></span>
+            <label class="flex items-center gap-2">
+                <span class="demo-choice size-4 rounded-full" rdxRadioItem value="compact">
+                    <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                     <input rdxRadioItemInput />
                 </span>
-                <span class="demo-label">Compact</span>
+                <span class="text-muted-foreground text-sm">Compact</span>
             </label>
         </div>
     `,
@@ -31454,7 +31397,7 @@ import {
     template: `
         <form class="flex w-72 flex-col gap-4" (ngSubmit)="submit()">
             <div
-                class="flex flex-col gap-2.5"
+                class="flex flex-col items-start gap-1"
                 [(ngModel)]="hotelRoom"
                 name="hotelRoom"
                 rdxRadioRoot
@@ -31462,19 +31405,12 @@ import {
                 aria-label="Hotel room"
             >
                 @for (room of rooms; track room) {
-                    <label class="flex items-center gap-3">
-                        <span
-                            class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                            [value]="room"
-                            rdxRadioItem
-                        >
-                            <span
-                                class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                                rdxRadioIndicator
-                            ></span>
+                    <label class="flex items-center gap-2">
+                        <span class="demo-choice size-4 rounded-full" [value]="room" rdxRadioItem>
+                            <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                             <input rdxRadioItemInput />
                         </span>
-                        <span class="demo-label">
+                        <span class="text-foreground text-sm">
                             {{ room }}
                         </span>
                     </label>

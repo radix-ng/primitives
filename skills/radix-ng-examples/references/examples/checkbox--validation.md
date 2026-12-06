@@ -17,6 +17,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 /**
  * Reactive forms with validation: `Validators.requiredTrue` forces the box to be
@@ -37,15 +38,11 @@ import {
     ],
     template: `
         <form class="flex flex-col gap-3" [formGroup]="form" (ngSubmit)="onSubmit()">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
                 <div rdxCheckboxRoot formControlName="terms">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="terms"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -54,7 +51,7 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground text-sm font-medium" for="terms">I accept the terms and conditions</label>
+                <label class="text-foreground text-sm" [attr.for]="id">I accept the terms and conditions</label>
             </div>
 
             @if (form.controls.terms.invalid && form.controls.terms.touched) {
@@ -70,6 +67,7 @@ import {
     `
 })
 export class CheckboxValidationExample {
+    protected readonly id = injectId('checkbox-validation-');
     private readonly formBuilder = inject(FormBuilder);
 
     readonly form = this.formBuilder.group({

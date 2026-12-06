@@ -8,6 +8,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 interface Item {
     id: string;
@@ -32,21 +33,17 @@ interface Item {
         LucideCheck
     ],
     template: `
-        <div class="flex flex-col gap-3">
-            <div class="flex items-center gap-3">
+        <div class="flex flex-col items-start gap-1">
+            <div class="flex items-center gap-2">
                 <div
                     [checked]="parentState() === true"
                     [indeterminate]="parentState() === 'indeterminate'"
                     (onCheckedChange)="toggleAll($event)"
                     rdxCheckboxRoot
                 >
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="all"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'all'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             [lucideIcon]="parentState() === 'indeterminate' ? minusIcon : checkIcon"
                             rdxCheckboxIndicator
@@ -55,20 +52,16 @@ interface Item {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground text-sm font-medium" for="all">Select all</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'all'">Select all</label>
             </div>
 
-            <div class="ml-6 flex flex-col gap-3">
+            <div class="ms-4 flex flex-col items-start gap-1">
                 @for (item of items(); track item.id) {
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2">
                         <div [checked]="item.checked" (onCheckedChange)="toggleItem(item.id, $event)" rdxCheckboxRoot>
-                            <button
-                                class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                                [id]="item.id"
-                                rdxCheckboxButton
-                            >
+                            <button class="demo-choice size-4" [id]="id + item.id" rdxCheckboxButton>
                                 <svg
-                                    class="text-primary flex items-center"
+                                    class="shrink-0"
                                     *rdxCheckboxIndicatorPresence
                                     rdxCheckboxIndicator
                                     size="16"
@@ -77,7 +70,7 @@ interface Item {
                             </button>
                             <input rdxCheckboxInput />
                         </div>
-                        <label class="text-foreground text-sm font-medium" [attr.for]="item.id">
+                        <label class="text-foreground text-sm" [attr.for]="id + item.id">
                             {{ item.label }}
                         </label>
                     </div>
@@ -87,6 +80,7 @@ interface Item {
     `
 })
 export class CheckboxSelectAllExample {
+    protected readonly id = injectId('checkbox-select-all-');
     protected readonly minusIcon = LucideMinus;
     protected readonly checkIcon = LucideCheck;
     readonly items = signal<Item[]>([

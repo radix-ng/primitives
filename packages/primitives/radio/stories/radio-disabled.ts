@@ -11,54 +11,33 @@ import {
     selector: 'radio-disabled-example',
     template: `
         <div
-            class="flex flex-col gap-2.5"
+            class="flex flex-col items-start gap-1"
             [value]="'comfortable'"
             rdxRadioRoot
             name="density-disabled"
             disabled
             aria-label="View density"
         >
-            <label class="flex items-center gap-3">
-                <span
-                    class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    rdxRadioItem
-                    value="default"
-                >
-                    <span
-                        class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                        rdxRadioIndicator
-                    ></span>
+            <label class="flex items-center gap-2">
+                <span class="demo-choice size-4 rounded-full" rdxRadioItem value="default">
+                    <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                     <input rdxRadioItemInput />
                 </span>
-                <span class="demo-label">Default</span>
+                <span class="text-muted-foreground text-sm">Default</span>
             </label>
-            <label class="flex items-center gap-3">
-                <span
-                    class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    rdxRadioItem
-                    value="comfortable"
-                >
-                    <span
-                        class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                        rdxRadioIndicator
-                    ></span>
+            <label class="flex items-center gap-2">
+                <span class="demo-choice size-4 rounded-full" rdxRadioItem value="comfortable">
+                    <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                     <input rdxRadioItemInput />
                 </span>
-                <span class="demo-label">Comfortable</span>
+                <span class="text-muted-foreground text-sm">Comfortable</span>
             </label>
-            <label class="flex items-center gap-3">
-                <span
-                    class="demo-radio-item demo-focus flex size-6 items-center justify-center disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    rdxRadioItem
-                    value="compact"
-                >
-                    <span
-                        class="after:bg-primary flex size-full items-center justify-center after:block after:size-2.5 after:rounded-full data-[state=unchecked]:hidden"
-                        rdxRadioIndicator
-                    ></span>
+            <label class="flex items-center gap-2">
+                <span class="demo-choice size-4 rounded-full" rdxRadioItem value="compact">
+                    <span class="size-2 rounded-full bg-current data-unchecked:hidden" rdxRadioIndicator></span>
                     <input rdxRadioItemInput />
                 </span>
-                <span class="demo-label">Compact</span>
+                <span class="text-muted-foreground text-sm">Compact</span>
             </label>
         </div>
     `,

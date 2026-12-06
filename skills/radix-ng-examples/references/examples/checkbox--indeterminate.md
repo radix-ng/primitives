@@ -19,6 +19,7 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -33,20 +34,16 @@ import {
         JsonPipe
     ],
     template: `
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
             <div
                 [controlledChecked]="checked()"
                 [indeterminate]="indeterminate()"
                 (onCheckedChange)="checked.set($event.checked); indeterminate.set(false)"
                 rdxCheckboxRoot
             >
-                <button
-                    class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                    id="r1"
-                    rdxCheckboxButton
-                >
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
                     <svg
-                        class="text-primary flex items-center"
+                        class="shrink-0"
                         *rdxCheckboxIndicatorPresence
                         [lucideIcon]="icon()"
                         rdxCheckboxIndicator
@@ -55,7 +52,7 @@ import {
                 </button>
                 <input rdxCheckboxInput />
             </div>
-            <label class="text-foreground flex items-center text-sm font-medium" for="r1">I'm a checkbox</label>
+            <label class="text-foreground text-sm" [attr.for]="id">I'm a checkbox</label>
         </div>
 
         <section class="text-muted-foreground mt-3 text-sm">
@@ -69,6 +66,7 @@ import {
     `
 })
 export class CheckboxIndeterminate {
+    protected readonly id = injectId('checkbox-indeterminate-');
     readonly checked = model<boolean>(false);
     readonly indeterminate = model<boolean>(false);
 

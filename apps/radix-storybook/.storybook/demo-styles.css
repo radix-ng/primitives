@@ -452,7 +452,7 @@
     }
 
     .demo-choice {
-        @apply border-foreground bg-background data-checked:bg-primary data-checked:text-primary-foreground data-indeterminate:bg-primary data-indeterminate:text-primary-foreground focus-visible:outline-ring flex shrink-0 items-center justify-center border p-0 text-transparent focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 aria-disabled:opacity-50 data-disabled:opacity-50;
+        @apply border-foreground bg-background text-primary-foreground data-checked:bg-primary data-indeterminate:bg-primary focus-visible:outline-ring flex shrink-0 items-center justify-center border p-0 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50;
     }
 
     .demo-checkbox-button {

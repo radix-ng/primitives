@@ -15,6 +15,7 @@ import {
     RdxCheckboxIndicatorPresenceDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     host: { class: 'contents' },
@@ -31,23 +32,16 @@ import {
     template: `
         <div class="flex items-center gap-2">
             <div [readOnly]="readOnly()" [disabled]="disabled()" [checked]="true" rdxCheckboxRoot>
-                <button class="demo-choice size-4" id="checkbox-1" rdxCheckboxButton>
-                    <svg
-                        class="flex items-center"
-                        *rdxCheckboxIndicatorPresence
-                        rdxCheckboxIndicator
-                        size="12"
-                        lucideCheck
-                    />
+                <button class="demo-choice size-4" [id]="id" rdxCheckboxButton>
+                    <svg class="shrink-0" *rdxCheckboxIndicatorPresence rdxCheckboxIndicator size="16" lucideCheck />
                 </button>
             </div>
-            <label class="text-foreground flex items-center text-sm" for="checkbox-1">
-                Accept terms and conditions.
-            </label>
+            <label class="text-foreground text-sm" [attr.for]="id">Accept terms and conditions.</label>
         </div>
     `
 })
 export class CheckboxDefaultStory {
+    protected readonly id = injectId('checkbox-default-example-');
     readonly readOnly = input(false);
     readonly disabled = input(false);
 }

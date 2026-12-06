@@ -9,21 +9,18 @@ import {
     RdxCheckboxInputDirective,
     RdxCheckboxRootDirective
 } from '@radix-ng/primitives/checkbox';
+import { injectId } from '@radix-ng/primitives/core';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'checkbox-groups-forms-example',
     template: `
         <section [formGroup]="personality">
-            <div class="flex items-center gap-3 pb-3">
+            <div class="flex items-center gap-2 pb-3">
                 <div rdxCheckboxRoot formControlName="fun">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="r1"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'r1'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -32,18 +29,14 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground flex items-center text-sm font-medium" for="r1">Fun</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'r1'">Fun</label>
             </div>
 
-            <div class="flex items-center gap-3 pb-3">
+            <div class="flex items-center gap-2 pb-3">
                 <div rdxCheckboxRoot formControlName="serious">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="r2"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'r2'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -52,18 +45,14 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground flex items-center text-sm font-medium" for="r2">Serious</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'r2'">Serious</label>
             </div>
 
-            <div class="flex items-center gap-3 pb-3">
+            <div class="flex items-center gap-2 pb-3">
                 <div rdxCheckboxRoot formControlName="smart" form="smart">
-                    <button
-                        class="demo-checkbox-button demo-focus flex size-6 items-center justify-center disabled:opacity-50 aria-disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-                        id="r3"
-                        rdxCheckboxButton
-                    >
+                    <button class="demo-choice size-4" [id]="id + 'r3'" rdxCheckboxButton>
                         <svg
-                            class="text-primary flex items-center"
+                            class="shrink-0"
                             *rdxCheckboxIndicatorPresence
                             rdxCheckboxIndicator
                             size="16"
@@ -72,7 +61,7 @@ import {
                     </button>
                     <input rdxCheckboxInput />
                 </div>
-                <label class="text-foreground flex items-center text-sm font-medium" for="r3">Smart</label>
+                <label class="text-foreground text-sm" [attr.for]="id + 'r3'">Smart</label>
             </div>
         </section>
 
@@ -99,6 +88,7 @@ import {
     ]
 })
 export class CheckboxReactiveFormsExampleComponent {
+    protected readonly id = injectId('checkbox-forms-');
     private readonly formBuilder = inject(FormBuilder);
 
     personality = this.formBuilder.group({

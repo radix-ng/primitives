@@ -40,8 +40,10 @@ const motionCases = [
 const focusCases = [
     { story: 'accordion--keep-mounted', control: '[rdxAccordionTrigger]', wrapper: '[rdxAccordionItem]' },
     { story: 'autocomplete--auto-highlight', control: '[rdxAutocompleteInput]' },
+    { story: 'checkbox--indeterminate', control: '[rdxCheckboxButton]' },
     { story: 'navigation-menu--links', control: '[rdxNavigationMenuLink]' },
     { story: 'otp-field--placeholder', control: '[rdxOtpFieldInput]' },
+    { story: 'radio-group--template-driven-forms', control: '[rdxRadioItem]' },
     { story: 'select--live-layout', control: '[rdxSelectTrigger]' },
     { story: 'stepper--default', control: '[rdxStepperTrigger]' },
     { story: 'tabs--animated', control: '[rdxTabsTab]' },
@@ -70,7 +72,65 @@ test('A wrapping native label selects its radio option', async ({ page }) => {
     await expect(comfortable).toBeChecked();
 });
 
+test('Checkbox docs labels activate their own examples', async ({ page }) => {
+    await page.goto('/iframe.html?id=primitives-checkbox--docs&viewMode=docs');
+    const retained = page.locator('checkbox-keep-mounted-example').getByRole('checkbox');
+    const fun = page.getByRole('checkbox', { name: 'Fun', exact: true });
+
+    await expect(retained).not.toBeChecked();
+    await expect(fun).not.toBeChecked();
+    await page.locator('label').filter({ hasText: /^Fun$/ }).click();
+    await expect(fun).toBeChecked();
+    await expect(retained).not.toBeChecked();
+});
+
+test('Checkbox keep-mounted fades its indicator and keeps the same element', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await story(page, 'checkbox--keep-mounted', 'light');
+    const checkbox = page.getByRole('checkbox');
+    const selector = '[rdxCheckboxIndicator]';
+    const indicator = checkbox.locator(selector);
+
+    await expect(indicator).toHaveCSS('opacity', '0');
+    await checkbox.press('Space');
+    await expect(indicator).toHaveCSS('opacity', '1');
+    await indicator.evaluate((element) => element.setAttribute('data-test-retained', ''));
+
+    const exit = await holdExitAnimations(page, [selector], 'data-ending-style');
+    await checkbox.press('Space');
+    await expect.poll(exit.count).toBeGreaterThan(0);
+    await exit.finish();
+    await expect(indicator).toHaveCSS('opacity', '0');
+    await expect(indicator).toHaveAttribute('data-test-retained', '');
+});
+
 for (const theme of ['light', 'dark']) {
+    test(`Radio and Checkbox show distinct selection states in ${theme}`, async ({ page }) => {
+        await story(page, 'radio-group--disabled', theme);
+        const radios = page.getByRole('radio');
+        const unchecked = radios.nth(0);
+        const checked = radios.nth(1);
+        await expect(unchecked).toBeDisabled();
+        await expect(unchecked).toHaveCSS('opacity', '0.5');
+        await expect(unchecked).toHaveCSS('width', '16px');
+        await expect(unchecked.locator('[rdxRadioIndicator]')).toBeHidden();
+        await expect(checked).toBeChecked();
+        await expect(checked.locator('[rdxRadioIndicator]')).toHaveCSS('width', '8px');
+
+        await story(page, 'checkbox--group', theme);
+        const mixed = page.getByRole('checkbox', { name: 'Select all', exact: true });
+        const apples = page.getByRole('checkbox', { name: 'Apples', exact: true });
+        const bananas = page.getByRole('checkbox', { name: 'Bananas', exact: true });
+        await expect(apples).toBeChecked();
+        await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
+        await expect(mixed).toHaveCSS('width', '16px');
+        await expect(mixed.locator('[rdxCheckboxIndicator]')).toBeVisible();
+        await expect(bananas.locator('[rdxCheckboxIndicator]')).toHaveCount(0);
+        const selectedBackground = await apples.evaluate((element) => getComputedStyle(element).backgroundColor);
+        await expect(mixed).toHaveCSS('background-color', selectedBackground);
+        await expect(bananas).not.toHaveCSS('background-color', selectedBackground);
+    });
+
     test(`Shared demo styles draw one focus indicator in ${theme}`, async ({ page }) => {
         for (const example of focusCases) {
             await test.step(example.story, async () => {
