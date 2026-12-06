@@ -149,6 +149,28 @@ test('Calendar shows two grids side by side and stacks them in a narrow viewport
     expect(bounds.right).toBeLessThanOrEqual(390);
 });
 
+test('Calendar has one date tab stop and moves focus across the visible page boundary', async ({ page }) => {
+    await story(page, 'calendar--number-of-months', 'light');
+    const heading = page.locator('[rdxCalendarHeading]');
+    const tabStop = page.locator('button[rdxCalendarCellTrigger][tabindex="0"]');
+    const lastDay = page.locator('button[data-value="2024-11-30"]:not([data-outside-view])');
+    await expect(tabStop).toHaveCount(1);
+    await expect(heading).toHaveText('October - November 2024');
+    await lastDay.press('ArrowRight');
+    await expect(heading).toHaveText('November - December 2024');
+    await expect(tabStop).toHaveCount(1);
+    await expect(tabStop).toHaveAttribute('data-value', '2024-12-01');
+    await expect(tabStop).toBeFocused();
+    await tabStop.press('ArrowLeft');
+    await expect(lastDay).toBeFocused();
+    await expect(heading).toHaveText('November - December 2024');
+
+    await story(page, 'calendar--disabled-dates', 'light');
+    await page.locator('button[data-value="2024-10-04"]').press('ArrowRight');
+    await expect(tabStop).toHaveAttribute('data-value', '2024-10-07');
+    await expect(tabStop).toBeFocused();
+});
+
 test('Calendar docs show examples before the API and use Select for locale settings', async ({ page }) => {
     await page.goto('/iframe.html?id=primitives-calendar--docs&viewMode=docs');
     const example = page.locator('app-calendar-with-locale');
@@ -190,7 +212,7 @@ test('Calendar docs show examples before the API and use Select for locale setti
 });
 
 for (const theme of ['light', 'dark']) {
-    test(`Calendar uses one focus outline and distinguishes day states in ${theme}`, async ({ page }) => {
+    test(`Calendar uses one focus outline and distinguishes day states in ${theme}`, async ({ page, browserName }) => {
         await story(page, 'calendar--default', theme);
         const root = page.locator('[rdxCalendarRoot]');
         const previous = page.getByRole('button', { name: 'Previous page' });
@@ -198,7 +220,7 @@ for (const theme of ['light', 'dark']) {
         const nextDay = root.locator('[data-value="2024-10-04"]');
 
         await expect(root).toHaveCSS('border-radius', '0px');
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
         await expect(previous).toBeFocused();
         await expect(previous).toHaveCSS('outline-width', '2px');
         await expect(previous).toHaveCSS('box-shadow', 'none');

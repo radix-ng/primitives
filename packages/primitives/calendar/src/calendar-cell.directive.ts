@@ -6,10 +6,10 @@ import { injectCalendarRootContext } from './calendar-context.token';
     selector: 'td[rdxCalendarCell]',
     host: {
         role: 'gridcell',
-        '[attr.aria-selected]': 'rootContext.isDateSelected(date()!) ? true : undefined',
+        '[attr.aria-selected]': 'rootContext.isDateSelected(date()) ? true : undefined',
         '[attr.aria-disabled]':
-            'rootContext.dateDisabled(date()!) || rootContext.dateUnavailable(date()!) ? true : undefined',
-        '[attr.data-disabled]': 'rootContext.dateDisabled(date()!) ? "" : undefined'
+            'rootContext.dateDisabled(date()) || rootContext.dateUnavailable(date()) ? true : undefined',
+        '[attr.data-disabled]': 'rootContext.dateDisabled(date()) ? "" : undefined'
     }
 })
 export class RdxCalendarCellDirective {
@@ -18,5 +18,5 @@ export class RdxCalendarCellDirective {
     /**
      * The date of the cell
      */
-    readonly date = input<DateValue>();
+    readonly date = input.required<DateValue>();
 }

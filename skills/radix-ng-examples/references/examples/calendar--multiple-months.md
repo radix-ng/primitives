@@ -48,7 +48,7 @@ import {
         <div
             class="demo-surface w-[35rem] max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             [numberOfMonths]="2"
             rdxCalendarRoot
             fixedWeeks
@@ -80,7 +80,7 @@ import {
                                 <tr class="grid grid-cols-7">
                                     @for (weekDate of weekDates; track $index) {
                                         <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                            <div
+                                            <button
                                                 class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                                 #cell="rdxCalendarCellTrigger"
                                                 [day]="weekDate"
@@ -88,7 +88,7 @@ import {
                                                 rdxCalendarCellTrigger
                                             >
                                                 {{ cell.dayValue() }}
-                                            </div>
+                                            </button>
                                         </td>
                                     }
                                 </tr>

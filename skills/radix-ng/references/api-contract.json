@@ -1175,18 +1175,20 @@
       "parts": [
         {
           "directive": "RdxCalendarCellTriggerDirective",
-          "selector": "[rdxCalendarCellTrigger]",
+          "selector": "button[rdxCalendarCellTrigger]",
           "exportAs": "rdxCalendarCellTrigger",
           "inputs": [
             {
               "name": "day",
               "type": "DateValue",
-              "description": "The date value provided to the cell trigger"
+              "required": true,
+              "description": "The date of the day represented by this button."
             },
             {
               "name": "month",
               "type": "DateValue",
-              "description": "The month in which the cell is rendered"
+              "required": true,
+              "description": "The month whose grid contains this button."
             }
           ],
           "outputs": []
@@ -1198,6 +1200,7 @@
             {
               "name": "date",
               "type": "DateValue",
+              "required": true,
               "description": "The date of the cell"
             }
           ],
@@ -1253,7 +1256,7 @@
           "inputs": [
             {
               "name": "nextPage",
-              "type": "(placeholder: DateValue) => DateValue",
+              "type": "CalendarPage",
               "description": "The function to be used for the `next page`. Overwrites the nextPage function set on the `CalendarRoot`."
             }
           ],
@@ -1266,7 +1269,7 @@
           "inputs": [
             {
               "name": "prevPage",
-              "type": "(placeholder: DateValue) => DateValue",
+              "type": "CalendarPage",
               "description": "The function to be used for the `prev page`. Overwrites the prevPage function set on the `CalendarRoot`."
             }
           ],
@@ -1279,65 +1282,60 @@
           "inputs": [
             {
               "name": "calendarLabel",
-              "type": "string",
-              "description": "The accessible label for the calendar"
+              "type": "string"
             },
             {
               "name": "defaultPlaceholder",
               "type": "DateValue",
-              "description": "The default placeholder date"
+              "description": "The initial date in the first displayed month when placeholder is uncontrolled."
+            },
+            {
+              "name": "defaultValue",
+              "type": "RdxCalendarValue",
+              "default": "null",
+              "description": "The initial selection for an uncontrolled calendar."
             },
             {
               "name": "dir",
-              "type": "'ltr' | 'rtl' | undefined",
-              "default": "undefined",
-              "description": "The reading direction of the calendar when applicable."
+              "type": "\"ltr\" | \"rtl\"",
+              "default": "undefined"
             },
             {
               "name": "disabled",
               "type": "boolean",
-              "default": "false",
-              "description": "Whether the calendar is disabled"
+              "default": "false"
             },
             {
               "name": "fixedWeeks",
               "type": "boolean",
               "default": "false",
-              "description": "Whether to always display 6 weeks in the calendar"
+              "description": "Always show six weeks in each month."
             },
             {
               "name": "initialFocus",
               "type": "boolean",
-              "default": "false"
+              "default": "false",
+              "description": "Focus the calendar's current date tab stop after the initial render."
             },
             {
               "name": "isDateDisabled",
-              "type": "DateMatcher",
-              "description": "A function that returns whether a date is disabled"
+              "type": "DateMatcher"
             },
             {
               "name": "isDateUnavailable",
-              "type": "DateMatcher",
-              "description": "A function that returns whether a date is unavailable"
+              "type": "DateMatcher"
             },
             {
               "name": "locale",
-              "type": "string",
               "default": "'en'"
             },
             {
               "name": "maxValue",
-              "type": "DateValue",
-              "description": "The maximum date that can be selected"
+              "type": "DateValue"
             },
             {
               "name": "minValue",
-              "type": "DateValue",
-              "description": "The minimum date that can be selected"
-            },
-            {
-              "name": "months",
-              "type": "Month<DateValue>[]"
+              "type": "DateValue"
             },
             {
               "name": "multiple",
@@ -1346,72 +1344,81 @@
             },
             {
               "name": "numberOfMonths",
-              "type": "number",
-              "default": "1",
-              "description": "The number of months to display at once"
+              "default": "1"
             },
             {
               "name": "pagedNavigation",
               "type": "boolean",
               "default": "false",
-              "description": "This property causes the previous and next buttons to navigate by the number of months displayed at once, rather than one month"
+              "description": "Navigate by the number of visible months."
             },
             {
               "name": "placeholder",
               "type": "DateValue",
-              "default": "this.defaultPlaceholder() ?? this.defaultDate().copy()",
-              "description": "The placeholder date, which is used to determine what month to display when no date is selected.\nThis updates as the user navigates the calendar and can be used to programmatically control the calendar view"
+              "default": "undefined",
+              "description": "A date in the first displayed month. Supply it to control page navigation."
             },
             {
               "name": "preventDeselect",
               "type": "boolean",
               "default": "false",
-              "description": "Whether to prevent the user from deselecting a date without selecting another date first"
+              "description": "Keep a selected date selected when it is pressed again."
             },
             {
               "name": "propsNextPage",
-              "type": "(placeholder: DateValue) => DateValue"
+              "type": "CalendarPage"
             },
             {
               "name": "propsPrevPage",
-              "type": "(placeholder: DateValue) => DateValue"
+              "type": "CalendarPage"
             },
             {
               "name": "readonly",
               "type": "boolean",
-              "default": "false",
-              "description": "Whether the calendar is readonly"
+              "default": "false"
             },
             {
               "name": "value",
-              "type": "DateValue | DateValue[] | undefined",
-              "description": "The controlled checked state of the calendar"
+              "type": "RdxCalendarValue",
+              "default": "undefined",
+              "description": "The selected date or dates. Pass null to control an empty selection."
             },
             {
               "name": "weekdayFormat",
               "type": "Intl.DateTimeFormatOptions['weekday']",
-              "default": "'narrow'",
-              "description": "The format to use for the weekday strings provided via the weekdays slot prop"
-            },
-            {
-              "name": "weekDays",
-              "type": "string[]",
-              "description": "The days of the week"
+              "default": "'narrow'"
             },
             {
               "name": "weekStartsOn",
               "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
-              "default": "1",
-              "description": "The day of the week to start the calendar on"
+              "default": "1"
             }
           ],
-          "outputs": [],
+          "outputs": [
+            {
+              "name": "onPlaceholderChange",
+              "type": "RdxCalendarPlaceholderChangeEvent",
+              "description": "Cancelable navigation request, emitted before the displayed page is updated."
+            },
+            {
+              "name": "onValueChange",
+              "type": "RdxCalendarValueChangeEvent",
+              "description": "Cancelable selection request, emitted before the value is updated."
+            },
+            {
+              "name": "placeholderChange",
+              "type": "DateValue",
+              "description": "The accepted navigation request. Supports [(placeholder)]."
+            },
+            {
+              "name": "valueChange",
+              "type": "RdxCalendarValue",
+              "description": "The accepted selection request. Supports [(value)]."
+            }
+          ],
           "twoWay": [
-            "defaultPlaceholder",
-            "months",
             "placeholder",
-            "value",
-            "weekDays"
+            "value"
           ]
         }
       ]

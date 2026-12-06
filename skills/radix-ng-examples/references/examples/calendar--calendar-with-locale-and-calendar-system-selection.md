@@ -7,7 +7,7 @@
 Choose a locale and a calendar system with Select. Changing the locale also updates the available calendar systems.
 
 ```typescript
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, linkedSignal, signal } from '@angular/core';
 import { CalendarIdentifier, createCalendar, getLocalTimeZone, toCalendar, today } from '@internationalized/date';
 import { LucideCheck, LucideChevronDown, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
@@ -21,7 +21,8 @@ import {
     RdxCalendarHeadingDirective,
     RdxCalendarNextDirective,
     RdxCalendarPrevDirective,
-    RdxCalendarRootDirective
+    RdxCalendarRootDirective,
+    RdxCalendarValue
 } from '@radix-ng/primitives/calendar';
 import {
     RdxSelectItem,
@@ -124,7 +125,7 @@ import {
             <div
                 class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
                 #root="rdxCalendarRoot"
-                [value]="value()"
+                [(value)]="value"
                 [locale]="locale()"
                 rdxCalendarRoot
                 fixedWeeks
@@ -155,7 +156,7 @@ import {
                                 <tr class="grid grid-cols-7">
                                     @for (weekDate of weekDates; track $index) {
                                         <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                            <div
+                                            <button
                                                 class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                                 #cell="rdxCalendarCellTrigger"
                                                 [day]="weekDate"
@@ -163,7 +164,7 @@ import {
                                                 rdxCalendarCellTrigger
                                             >
                                                 {{ cell.dayValue() }}
-                                            </div>
+                                            </button>
                                         </td>
                                     }
                                 </tr>
@@ -245,7 +246,9 @@ export class CalendarWithLocale {
 
     readonly locale = signal(this.preferences[0].locale);
     readonly calendar = signal<CalendarIdentifier>('gregory');
-    readonly value = computed(() => toCalendar(today(getLocalTimeZone()), createCalendar(this.calendar())));
+    readonly value = linkedSignal<RdxCalendarValue>(() =>
+        toCalendar(today(getLocalTimeZone()), createCalendar(this.calendar()))
+    );
 
     private readonly locales = this.preferences.map(({ label, locale }) => ({ label, value: locale }));
     private readonly preferredCalendars = computed(() => {

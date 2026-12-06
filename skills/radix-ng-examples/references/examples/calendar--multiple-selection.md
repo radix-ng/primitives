@@ -7,7 +7,7 @@
 Set `multiple` to let the calendar hold an array of selected dates; clicking a selected date deselects it.
 
 ```typescript
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CalendarDate } from '@internationalized/date';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
@@ -47,7 +47,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="value()"
+            [defaultValue]="dates"
             rdxCalendarRoot
             multiple
             fixedWeeks
@@ -76,7 +76,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -84,7 +84,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -96,7 +96,7 @@ import {
     `
 })
 export class CalendarMultiple {
-    readonly value = signal([new CalendarDate(2025, 1, 15), new CalendarDate(2025, 1, 20)]);
+    readonly dates = [new CalendarDate(2025, 1, 15), new CalendarDate(2025, 1, 20)];
 }
 ```
 

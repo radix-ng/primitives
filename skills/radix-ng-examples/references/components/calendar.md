@@ -39,8 +39,10 @@ Import all parts and piece them together.
       @for (weekDates of month.weeks; track $index) {
       <tr rdxCalendarGridRow>
         @for (weekDate of weekDates; track $index) {
-        <td rdxCalendarCell>
-          <div #cell="rdxCalendarCellTrigger" rdxCalendarCellTrigger>{{ cell.dayValue() }}</div>
+        <td [date]="weekDate" rdxCalendarCell>
+          <button #cell="rdxCalendarCellTrigger" [day]="weekDate" [month]="month.value" rdxCalendarCellTrigger>
+            {{ cell.dayValue() }}
+          </button>
         </td>
         }
       </tr>

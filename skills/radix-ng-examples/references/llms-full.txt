@@ -6087,7 +6087,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             rdxCalendarRoot
             fixedWeeks
         >
@@ -6115,7 +6115,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -6123,7 +6123,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -6194,8 +6194,10 @@ Import all parts and piece them together.
       @for (weekDates of month.weeks; track $index) {
       <tr rdxCalendarGridRow>
         @for (weekDate of weekDates; track $index) {
-        <td rdxCalendarCell>
-          <div #cell="rdxCalendarCellTrigger" rdxCalendarCellTrigger>{{ cell.dayValue() }}</div>
+        <td [date]="weekDate" rdxCalendarCell>
+          <button #cell="rdxCalendarCellTrigger" [day]="weekDate" [month]="month.value" rdxCalendarCellTrigger>
+            {{ cell.dayValue() }}
+          </button>
         </td>
         }
       </tr>
@@ -6255,7 +6257,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             rdxCalendarRoot
             fixedWeeks
         >
@@ -6283,7 +6285,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -6291,7 +6293,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -6312,7 +6314,7 @@ export class CalendarDefault {
 Choose a locale and a calendar system with Select. Changing the locale also updates the available calendar systems.
 
 ```typescript
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, linkedSignal, signal } from '@angular/core';
 import { CalendarIdentifier, createCalendar, getLocalTimeZone, toCalendar, today } from '@internationalized/date';
 import { LucideCheck, LucideChevronDown, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
@@ -6326,7 +6328,8 @@ import {
     RdxCalendarHeadingDirective,
     RdxCalendarNextDirective,
     RdxCalendarPrevDirective,
-    RdxCalendarRootDirective
+    RdxCalendarRootDirective,
+    RdxCalendarValue
 } from '@radix-ng/primitives/calendar';
 import {
     RdxSelectItem,
@@ -6429,7 +6432,7 @@ import {
             <div
                 class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
                 #root="rdxCalendarRoot"
-                [value]="value()"
+                [(value)]="value"
                 [locale]="locale()"
                 rdxCalendarRoot
                 fixedWeeks
@@ -6460,7 +6463,7 @@ import {
                                 <tr class="grid grid-cols-7">
                                     @for (weekDate of weekDates; track $index) {
                                         <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                            <div
+                                            <button
                                                 class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                                 #cell="rdxCalendarCellTrigger"
                                                 [day]="weekDate"
@@ -6468,7 +6471,7 @@ import {
                                                 rdxCalendarCellTrigger
                                             >
                                                 {{ cell.dayValue() }}
-                                            </div>
+                                            </button>
                                         </td>
                                     }
                                 </tr>
@@ -6550,7 +6553,9 @@ export class CalendarWithLocale {
 
     readonly locale = signal(this.preferences[0].locale);
     readonly calendar = signal<CalendarIdentifier>('gregory');
-    readonly value = computed(() => toCalendar(today(getLocalTimeZone()), createCalendar(this.calendar())));
+    readonly value = linkedSignal<RdxCalendarValue>(() =>
+        toCalendar(today(getLocalTimeZone()), createCalendar(this.calendar()))
+    );
 
     private readonly locales = this.preferences.map(({ label, locale }) => ({ label, value: locale }));
     private readonly preferredCalendars = computed(() => {
@@ -6584,7 +6589,7 @@ export class CalendarWithLocale {
 Set `multiple` to let the calendar hold an array of selected dates; clicking a selected date deselects it.
 
 ```typescript
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CalendarDate } from '@internationalized/date';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
@@ -6624,7 +6629,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="value()"
+            [defaultValue]="dates"
             rdxCalendarRoot
             multiple
             fixedWeeks
@@ -6653,7 +6658,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -6661,7 +6666,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -6673,13 +6678,13 @@ import {
     `
 })
 export class CalendarMultiple {
-    readonly value = signal([new CalendarDate(2025, 1, 15), new CalendarDate(2025, 1, 20)]);
+    readonly dates = [new CalendarDate(2025, 1, 15), new CalendarDate(2025, 1, 20)];
 }
 ```
 
 ### Week numbers
 
-Render an extra leading column with the ISO week number via `getWeekNumber`.
+Render an extra leading column with the week number via `getWeekNumber`.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -6723,7 +6728,7 @@ import { getWeekNumber } from '@radix-ng/primitives/core';
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             rdxCalendarRoot
             fixedWeeks
         >
@@ -6755,7 +6760,7 @@ import { getWeekNumber } from '@radix-ng/primitives/core';
                                 </th>
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -6763,7 +6768,7 @@ import { getWeekNumber } from '@radix-ng/primitives/core';
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -6826,7 +6831,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             [isDateDisabled]="isDateDisabled"
             rdxCalendarRoot
             fixedWeeks
@@ -6855,7 +6860,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -6863,7 +6868,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -6928,7 +6933,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             [isDateUnavailable]="isDateUnavailable"
             rdxCalendarRoot
             fixedWeeks
@@ -6957,7 +6962,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -6965,7 +6970,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -7030,7 +7035,7 @@ import {
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             [propsNextPage]="nextYear"
             [propsPrevPage]="prevYear"
             rdxCalendarRoot
@@ -7060,7 +7065,7 @@ import {
                             <tr class="grid grid-cols-7">
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -7068,7 +7073,7 @@ import {
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>
@@ -7134,7 +7139,7 @@ import {
         <div
             class="demo-surface w-[35rem] max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             [numberOfMonths]="2"
             rdxCalendarRoot
             fixedWeeks
@@ -7166,7 +7171,7 @@ import {
                                 <tr class="grid grid-cols-7">
                                     @for (weekDate of weekDates; track $index) {
                                         <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                            <div
+                                            <button
                                                 class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                                 #cell="rdxCalendarCellTrigger"
                                                 [day]="weekDate"
@@ -7174,7 +7179,7 @@ import {
                                                 rdxCalendarCellTrigger
                                             >
                                                 {{ cell.dayValue() }}
-                                            </div>
+                                            </button>
                                         </td>
                                     }
                                 </tr>
@@ -7200,6 +7205,19 @@ Install `@internationalized/date`, `@lucide/angular` when an example imports the
 ### Root
 
 `RdxCalendarRootDirective` Contains all the parts of a calendar
+
+Control selection with `[value]` or `[(value)]`. Use `null` for an empty single selection and `[]`
+for an empty multiple selection. Set `[defaultValue]` to seed an uncontrolled calendar.
+`onValueChange` receives the cancelable date request before `valueChange` emits the accepted value.
+
+`[placeholder]` controls the first visible month independently of selection. Use
+`[(placeholder)]` to accept navigation requests automatically, or `[defaultPlaceholder]` to seed
+the uncontrolled page. Without either input, the first page starts at the selected date, or today.
+An uncontrolled page follows a new selection outside the visible months. `onPlaceholderChange`
+can cancel a navigation request before `placeholderChange` emits it.
+
+`value()`, `placeholder()`, `months()` and `weekDays()` expose the current state as readonly signals.
+Both defaults are read once. Use `initialFocus` to focus the grid's current tab stop on initial render.
 
 ### Header
 
@@ -7256,7 +7274,9 @@ Install `@internationalized/date`, `@lucide/angular` when an example imports the
 
 ### Cell Trigger
 
-`RdxCalendarCellTriggerDirective` Interactable container for displaying the cell dates. Clicking it selects the date.
+`RdxCalendarCellTriggerDirective` applies to a native `<button>` inside a date cell. Bind the required
+`day` and `month` inputs. Arrow keys move the grid's single tab stop. Unavailable dates stay reachable
+by keyboard and expose `aria-disabled`. Disabled dates use the native `disabled` attribute.
 
 | Data Attribute                | Value                                                                         |
 | ----------------------------- | ----------------------------------------------------------------------------- |
@@ -7271,13 +7291,17 @@ Install `@internationalized/date`, `@lucide/angular` when an example imports the
 
 ## Accessibility
 
+The date grid uses native buttons and keeps a single date in the tab order across the displayed months.
+The [APG date grid example](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/)
+describes the roving focus pattern.
+
 ### Keyboard Interactions
 
-| Key                                                  | Description                                                                                               |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `Tab`                                                | When focus moves onto the calendar, focuses the first navigation button.                                  |
-| `Space` / `Enter`                                    | When focus is on `CalendarNext` or `CalendarPrev`, navigates the calendar. Otherwise, selects the date.   |
-| `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` | When focus is on `CalendarCellTrigger`, navigates the dates, changing the month/year/decade if necessary. |
+| Key                                                  | Description                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `Tab`                                                | Moves through enabled navigation buttons and the grid's current date tab stop.   |
+| `Space` / `Enter`                                    | Activates the focused navigation button or selects the focused date.             |
+| `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` | Moves by a day horizontally or a week vertically, changing the page when needed. |
 
 ---
 

@@ -12,6 +12,11 @@ export { RdxCalendarHeadingDirective } from './src/calendar-heading.directive';
 export { RdxCalendarNextDirective } from './src/calendar-next.directive';
 export { RdxCalendarPrevDirective } from './src/calendar-prev.directive';
 export { RdxCalendarRootDirective } from './src/calendar-root.directive';
+export type {
+    RdxCalendarPlaceholderChangeEvent,
+    RdxCalendarValue,
+    RdxCalendarValueChangeEvent
+} from './src/calendar-root.directive';
 
 import { RdxCalendarCellTriggerDirective } from './src/calendar-cell-trigger.directive';
 import { RdxCalendarCellDirective } from './src/calendar-cell.directive';

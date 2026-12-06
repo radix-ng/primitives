@@ -1,9 +1,6 @@
 import { Directive } from '@angular/core';
 
 @Directive({
-    selector: 'thead[rdxCalendarGridHead]',
-    host: {
-        '[attr.aria-hidden]': 'true'
-    }
+    selector: 'thead[rdxCalendarGridHead]'
 })
 export class RdxCalendarGridHeadDirective {}

@@ -5,6 +5,8 @@ import { injectCalendarRootContext } from './calendar-context.token';
     selector: 'div[rdxCalendarHeading]',
     exportAs: 'rdxCalendarHeading',
     host: {
+        'aria-live': 'polite',
+        'aria-atomic': 'true',
         '[attr.data-disabled]': 'rootContext.disabled() ? "" : undefined'
     }
 })

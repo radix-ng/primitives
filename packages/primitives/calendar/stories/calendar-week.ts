@@ -39,7 +39,7 @@ import { getWeekNumber } from '@radix-ng/primitives/core';
         <div
             class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
             #root="rdxCalendarRoot"
-            [value]="date"
+            [defaultValue]="date"
             rdxCalendarRoot
             fixedWeeks
         >
@@ -71,7 +71,7 @@ import { getWeekNumber } from '@radix-ng/primitives/core';
                                 </th>
                                 @for (weekDate of weekDates; track $index) {
                                     <td class="text-center" [date]="weekDate" rdxCalendarCell>
-                                        <div
+                                        <button
                                             class="demo-calendar-day mx-auto grid h-8 w-full max-w-8 place-items-center"
                                             #cell="rdxCalendarCellTrigger"
                                             [day]="weekDate"
@@ -79,7 +79,7 @@ import { getWeekNumber } from '@radix-ng/primitives/core';
                                             rdxCalendarCellTrigger
                                         >
                                             {{ cell.dayValue() }}
-                                        </div>
+                                        </button>
                                     </td>
                                 }
                             </tr>

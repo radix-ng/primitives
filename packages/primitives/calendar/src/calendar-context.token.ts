@@ -1,33 +1,42 @@
-import { inject, InjectionToken, InputSignal, ModelSignal, Signal } from '@angular/core';
+import { Signal } from '@angular/core';
 import { DateValue } from '@internationalized/date';
-import { DateMatcher, Formatter } from '@radix-ng/primitives/core';
+import { createContext, DateMatcher } from '@radix-ng/primitives/core';
 
-export interface CalendarRootContextToken {
-    nextPage?: (nextPageFunc?: (date: DateValue) => DateValue) => void;
-    prevPage?: (nextPageFunc?: (date: DateValue) => DateValue) => void;
-    isNextButtonDisabled: (nextPageFunc?: (date: DateValue) => DateValue) => boolean;
-    isPrevButtonDisabled: (prevPageFunc?: (date: DateValue) => DateValue) => boolean;
+export type CalendarPage = (placeholder: DateValue) => DateValue;
+
+export interface CalendarCellRegistration {
+    element: HTMLElement;
+    date: Signal<DateValue>;
+    outsideView: Signal<boolean>;
+}
+
+export interface CalendarRootContext {
     headingValue: Signal<string>;
+    fullCalendarLabel: Signal<string>;
     dir: Signal<'ltr' | 'rtl'>;
     readonly: Signal<boolean>;
-    numberOfMonths: InputSignal<number>;
-    placeholder: ModelSignal<DateValue>;
-    pagedNavigation: Signal<boolean>;
     disabled: Signal<boolean>;
-    /** Resolved matcher: whether the given date is currently selected. */
+    multiple: Signal<boolean>;
+    focusedDate: Signal<DateValue | null>;
     isDateSelected: DateMatcher;
-    /** Resolved matcher: disabled = root `disabled` OR `isDateDisabled` input OR outside min/max. */
     dateDisabled: DateMatcher;
-    /** Resolved matcher: unavailable = `isDateUnavailable` input. */
     dateUnavailable: DateMatcher;
-    formatter: Formatter;
-    onDateChange: (date: DateValue) => void;
-    currentElement: HTMLElement;
-    startingWeekNumber: Signal<number[]>;
+    isOutsideVisibleView: DateMatcher;
+    formatDay: (date: DateValue) => string;
+    formatDate: (date: DateValue) => string;
+    selectDate(date: DateValue, event: MouseEvent): void;
+    moveFocus(date: DateValue, step: number, event: KeyboardEvent): void;
+    setActiveDay(date: DateValue): void;
+    registerCell(cell: CalendarCellRegistration): () => void;
+    getPage(direction: -1 | 1, override?: CalendarPage): DateValue | undefined;
+    requestPage(
+        placeholder: DateValue,
+        event: Event,
+        reason: 'previous-page' | 'next-page' | 'keyboard-navigation'
+    ): boolean;
 }
 
-export const CALENDAR_ROOT_CONTEXT = new InjectionToken<CalendarRootContextToken>('CalendarRootContext');
-
-export function injectCalendarRootContext(): CalendarRootContextToken {
-    return inject(CALENDAR_ROOT_CONTEXT);
-}
+export const [injectCalendarRootContext, provideCalendarRootContext] = createContext<CalendarRootContext>(
+    'CalendarRootContext',
+    'components/calendar'
+);
