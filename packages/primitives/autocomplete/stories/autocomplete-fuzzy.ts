@@ -21,11 +21,10 @@ interface DocItem {
 }
 
 /** Fuzzy, multi-field ranking with `match-sorter`. The filter receives the item value (object). */
-const fuzzyFilter: AutocompleteFilter = (value, query) => {
+const fuzzyFilter: AutocompleteFilter<DocItem> = (item, query) => {
     if (!query) {
         return true;
     }
-    const item = value as DocItem;
     return (
         matchSorter([item], query, {
             keys: [
@@ -54,7 +53,7 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div #ac="rdxAutocompleteRoot" [(value)]="value" [filter]="fuzzy" rdxAutocompleteRoot>
+        <div #ac="rdxAutocompleteRoot" [(value)]="value" [items]="items" [filter]="fuzzy" rdxAutocompleteRoot>
             <label class="demo-label flex flex-col items-start gap-1">
                 Fuzzy search documentation
                 <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>

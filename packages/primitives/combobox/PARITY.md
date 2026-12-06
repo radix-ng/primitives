@@ -119,6 +119,9 @@ This confirms the registry-backed behavior described in [ADR 0086](../../../docs
 
 ## Evidence inventory and next checks
 
+- The [strict Angular template fixtures](../../../tools/typecheck/combobox-autocomplete) cover
+  item inference from flat and grouped collections, filtered results, selection modes, highlight
+  and value events, and Signal Forms model bindings.
 - [Local unit files](__tests__): **26 files discovered**; not a passing-test count.
 - [Combobox browser tests](../../../apps/visual-regression/tests/combobox.behavior.spec.ts) passed 30/30 in the 2026-11-18 desktop run, including tracked reorder.
 - [Four paired scenarios](../../../apps/parity-testing/primitives/combobox/tests/combobox.parity.spec.ts) cover defaults, selection, grouped and external filtering, and native submission.

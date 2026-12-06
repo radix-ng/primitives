@@ -1,6 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { _importsAutocomplete, type AutocompleteValueChangeDetails } from '@radix-ng/primitives/autocomplete';
-import type { ComboboxItemHighlightedDetails, RdxComboboxOpenChange } from '@radix-ng/primitives/combobox';
+import {
+    _importsAutocomplete,
+    type AutocompleteItemHighlightedDetails,
+    type AutocompleteValueChangeDetails
+} from '@radix-ng/primitives/autocomplete';
+import type { RdxComboboxOpenChange } from '@radix-ng/primitives/combobox';
 import { classes, config, installProbe } from './contract';
 import { installKeyProbe, isGrid, navigationItems } from './navigation';
 @Component({
@@ -95,7 +99,7 @@ export class AngularNavigation {
         event.preventDefault();
         this.trace.probe.submits++;
     }
-    highlight({ value, index, reason }: ComboboxItemHighlightedDetails) {
+    highlight({ value, index, reason }: AutocompleteItemHighlightedDetails<string>) {
         this.trace.probe.highlights.push({ value, index, reason });
     }
     change({ value, reason, eventDetails: d }: AutocompleteValueChangeDetails) {

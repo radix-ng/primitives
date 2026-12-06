@@ -187,8 +187,7 @@ export class ComboboxAsync {
         return 'Try a different search term.';
     });
 
-    protected readonly labelOf = (user: unknown) =>
-        user && typeof user === 'object' && 'name' in user ? String(user.name) : '';
+    protected readonly labelOf = (user: DirectoryUser) => user.name;
 
     // Selecting a value writes its label back into the input, which re-emits `onInputValueChange`;
     // skip that single echo so it doesn't kick off a search for the just-selected name.

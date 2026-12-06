@@ -53,8 +53,31 @@ import {
     useComboboxEngine
 } from './combobox-engine';
 
-/** The value a combobox can hold: a single value, an array (multiple mode), or nothing. */
-export type ComboboxValue = AcceptableValue | AcceptableValue[];
+export type RdxComboboxSelectionMode = 'single' | 'multiple' | 'none';
+
+// Angular's template type constructor supplies `any` for an unbound optional input.
+type ShorthandComboboxValue<Item, Multiple extends BooleanInput> = unknown extends Multiple
+    ? Item
+    : Multiple extends false | null | undefined | 'false'
+      ? Item
+      : string extends Multiple
+        ? Item | Item[]
+        : Item[];
+
+/** A single item or array of items according to the selection mode, with `null` for no selection. */
+export type ComboboxValue<
+    Item extends AcceptableValue = AcceptableValue,
+    Multiple extends BooleanInput = boolean,
+    Mode extends RdxComboboxSelectionMode | undefined = undefined
+> =
+    | (unknown extends Mode
+          ? ShorthandComboboxValue<Item, Multiple>
+          : Mode extends 'multiple'
+            ? Item[]
+            : Mode extends 'single' | 'none'
+              ? Item
+              : ShorthandComboboxValue<Item, Multiple>)
+    | null;
 
 export type { RdxComboboxCollection, RdxComboboxGroupData } from './combobox-engine';
 
@@ -93,8 +116,14 @@ export type RdxComboboxValueChangeReason = 'item-press' | 'clear-press' | 'chip-
 export type RdxComboboxValueChangeEventDetails = RdxCancelableChangeEventDetails<RdxComboboxValueChangeReason>;
 
 /** Payload of {@link RdxComboboxRoot.onValueChange} — cancelable via `eventDetails.cancel()`. */
-export interface RdxComboboxValueChange {
-    value: ComboboxValue | null;
+export type RdxComboboxValueChange<
+    Item extends AcceptableValue = AcceptableValue,
+    Multiple extends BooleanInput = boolean,
+    Mode extends RdxComboboxSelectionMode | undefined = undefined
+> = ComboboxValueChangeDetails<ComboboxValue<Item, Multiple, Mode>>;
+
+interface ComboboxValueChangeDetails<Value> {
+    value: Value;
     reason: RdxComboboxValueChangeReason;
     eventDetails: RdxComboboxValueChangeEventDetails;
 }
@@ -117,7 +146,7 @@ export type {
 
 // The engine stays private to the root (it owns mutable internals); the context factory — a free
 // function, so it can't reach a `private` field — reads it through this registry instead.
-const engineRegistry = new WeakMap<RdxComboboxRoot, ComboboxEngine>();
+const engineRegistry = new WeakMap<object, ComboboxEngine>();
 
 const context = () => {
     const root = inject(RdxComboboxRoot);
@@ -256,9 +285,13 @@ function coerceAutoHighlight(value: BooleanInput | 'always' | 'input-change'): b
         '[attr.data-disabled]': 'disabledState() ? "" : undefined'
     }
 })
-export class RdxComboboxRoot
+export class RdxComboboxRoot<
+    Item extends AcceptableValue = AcceptableValue,
+    Multiple extends BooleanInput = false,
+    Mode extends RdxComboboxSelectionMode | undefined = undefined
+>
     extends RdxFormUiControlBase
-    implements ControlValueAccessor, RdxFormValueControl<ComboboxValue | null>, OnChanges
+    implements ControlValueAccessor, RdxFormValueControl<ComboboxValue<Item, Multiple, Mode>>, OnChanges
 {
     private readonly injector = inject(Injector);
     private readonly popper = inject(RdxPopper);
@@ -267,7 +300,7 @@ export class RdxComboboxRoot
     private readonly hasExplicitQuery = computed(() => this.inputValueInput() !== undefined);
     private hasDefaultQuery = false;
     private hasCvaValue = false;
-    private localSelection: ComboboxValue | null | undefined;
+    private localSelection: ComboboxValue<Item, Multiple, Mode> | undefined;
 
     /** Per-popup floating root context (ADR 0015) — `open` / `triggers` / reference for the dismissal engine. */
     readonly floatingContext: RdxFloatingRootContext = createFloatingRootContext({
@@ -276,10 +309,10 @@ export class RdxComboboxRoot
     });
 
     /** Selected value(s). A single value in single mode, an array in `multiple` mode. */
-    readonly value = model<ComboboxValue | null>(null);
+    readonly value = model<ComboboxValue<NoInfer<Item>, Multiple, Mode>>(null);
 
     /** Initial value when uncontrolled. */
-    readonly defaultValue = input<ComboboxValue | null>();
+    readonly defaultValue = input<ComboboxValue<NoInfer<Item>, Multiple, Mode>>();
 
     /** Controlled input text. When supplied, the parent owns the query and displayed text. */
     readonly inputValueInput = input<string>(undefined, { alias: 'inputValue' });
@@ -309,16 +342,16 @@ export class RdxComboboxRoot
     readonly defaultOpen = input(false, { transform: booleanAttribute });
 
     /** Whether multiple values can be selected. Shorthand for `selectionMode="multiple"`. */
-    readonly multipleInput = input(false, { alias: 'multiple', transform: booleanAttribute });
+    readonly multipleInput = input<boolean, Multiple>(false, { alias: 'multiple', transform: booleanAttribute });
 
     /**
      * Selection behavior. `'single'` / `'multiple'` commit a value; `'none'` filters without
      * selecting (a pure search/command UI). Defaults from the `multiple` shorthand.
      */
-    readonly selectionMode = input<'single' | 'multiple' | 'none'>();
+    readonly selectionMode = input<Mode>();
 
     /** Resolved selection mode. */
-    readonly mode = computed<'single' | 'multiple' | 'none'>(
+    readonly mode = computed<RdxComboboxSelectionMode>(
         () => this.selectionMode() ?? (this.multipleInput() ? 'multiple' : 'single')
     );
 
@@ -402,7 +435,7 @@ export class RdxComboboxRoot
      * - a function: custom matching;
      * - `null`: built-in filtering disabled (the consumer controls which items exist).
      */
-    readonly filter = input<ComboboxFilter | null | undefined>(undefined);
+    readonly filter = input<ComboboxFilter<Item> | null | undefined>(undefined);
 
     /** Locale for the default `contains` filter's string comparison. Defaults to the runtime locale. */
     readonly locale = input<Intl.LocalesArgument>();
@@ -414,10 +447,10 @@ export class RdxComboboxRoot
      * The full collection of values or groups with an `items` array. Use the filtered collection
      * when rendering data-driven groups, or the flat filtered values for indexed virtualization.
      */
-    readonly items = input<RdxComboboxCollection>();
+    readonly items = input<RdxComboboxCollection<Item>>();
 
     /** Caller-filtered values or groups, including an empty result. */
-    readonly filteredItemsInput = input<RdxComboboxCollection>(undefined, { alias: 'filteredItems' });
+    readonly filteredItemsInput = input<RdxComboboxCollection<Item>>(undefined, { alias: 'filteredItems' });
 
     /**
      * Whether the list is externally virtualized — only a window of items is rendered, so navigation
@@ -435,16 +468,16 @@ export class RdxComboboxRoot
     readonly grid = input(false, { transform: booleanAttribute });
 
     /** How item values are compared for equality (a comparator function or an object key). Base UI prop name. */
-    readonly isItemEqualToValue = input<ItemValueComparator<AcceptableValue>>();
+    readonly isItemEqualToValue = input<ItemValueComparator<Item>>();
 
     /** Converts a value to its display label. Defaults to the matching item's text. */
-    readonly itemToStringLabel = input<(value: AcceptableValue) => string>();
+    readonly itemToStringLabel = input<(value: Item) => string>();
 
     /** Converts an item value to the string submitted by a native form. */
-    readonly itemToStringValue = input<(value: AcceptableValue) => string>();
+    readonly itemToStringValue = input<(value: Item) => string>();
 
     /** Emits before the selection changes; call `eventDetails.cancel()` to veto it. */
-    readonly onValueChange = output<RdxComboboxValueChange>();
+    readonly onValueChange = output<RdxComboboxValueChange<Item, Multiple, Mode>>();
 
     /** Emits before the input text changes; call `eventDetails.cancel()` to veto it. */
     readonly onInputValueChange = output<RdxComboboxInputValueChange>();
@@ -456,7 +489,7 @@ export class RdxComboboxRoot
      * Emits as the highlight moves, with the item's value, its index in {@link filteredItems}, and the
      * reason. In virtualized mode, use `index` to call the virtualizer's `scrollToIndex`.
      */
-    readonly onItemHighlighted = output<ComboboxItemHighlightedDetails>();
+    readonly onItemHighlighted = output<ComboboxItemHighlightedDetails<Item>>();
 
     /** Emits after the open/close transition (including any exit animation) finishes. */
     readonly onOpenChangeComplete = output<boolean>();
@@ -466,9 +499,7 @@ export class RdxComboboxRoot
         () => this.disabled() || this.cvaDisabled() || Boolean(this.field?.disabledState())
     );
 
-    private readonly nativeFormValue = computed<ComboboxValue | null>(() =>
-        this.mode() === 'none' ? this.inputValue() : this.value()
-    );
+    private readonly nativeFormValue = computed(() => (this.mode() === 'none' ? this.inputValue() : this.value()));
 
     private readonly nativeFormControl = useNativeFormControl({
         name: this.name,
@@ -506,7 +537,7 @@ export class RdxComboboxRoot
                 this.formUi.resetInteractionState?.();
                 return;
             }
-            if (!this.resetNgControl(undefined)) this.writeValue(value);
+            if (!this.resetNgControl(undefined)) this.writeValue(value as ComboboxValue<Item, Multiple, Mode>);
             this.formUi.resetInteractionState?.();
         }
     });
@@ -544,7 +575,7 @@ export class RdxComboboxRoot
     private readonly filteringEnabled = signal(true);
 
     /** The shared engine: item registry, filtering, highlight navigation, and the open-close transition. */
-    private readonly engine: ComboboxEngine = useComboboxEngine({
+    private readonly engine: ComboboxEngine<Item> = useComboboxEngine<Item>({
         injector: this.injector,
         listIdPrefix: 'rdx-combobox-list-',
         open: this.open,
@@ -602,7 +633,7 @@ export class RdxComboboxRoot
     /** @internal Portal mount intent follows logical open and an accepted manual exit hold. */
     readonly present = this.engine.lifecycle.present;
 
-    private onChange?: (value: ComboboxValue | null) => void;
+    private onChange?: (value: ComboboxValue<Item, Multiple, Mode>) => void;
     private onTouched?: () => void;
 
     /** @ignore */
@@ -614,8 +645,8 @@ export class RdxComboboxRoot
     constructor() {
         super();
 
-        // Expose the (private) engine to the context factory, which is a free function.
-        engineRegistry.set(this, this.engine);
+        // Part directives cross the DI boundary without the template's item type.
+        engineRegistry.set(this, this.engine as unknown as ComboboxEngine);
 
         // Keep the dismissal reference in sync with the input (the anchor) so a press / focus on it counts
         // as "inside" and never dismisses (ADR 0015).
@@ -685,14 +716,17 @@ export class RdxComboboxRoot
         }
     }
 
-    private initialValue(): ComboboxValue | null {
+    private initialValue(): ComboboxValue<Item, Multiple, Mode> {
         return this.hasExplicitValue || this.hasCvaValue || this.value() !== null
             ? this.value()
             : (this.defaultValue() ?? null);
     }
 
-    private serializeFormValue(value: ComboboxValue | null): readonly string[] {
-        return serializeNativeFormValue(value, this.itemToStringValue());
+    private serializeFormValue(value: ComboboxValue<Item> | string): readonly string[] {
+        if (this.mode() === 'none') return serializeNativeFormValue(value);
+        return serializeNativeFormValue(value as ComboboxValue<Item>, this.itemToStringValue(), {
+            multiple: this.multiple()
+        });
     }
 
     private formFocusTarget(): HTMLElement | null {
@@ -704,7 +738,7 @@ export class RdxComboboxRoot
     private syncSelectionLabel(): void {
         if (this.mode() !== 'single' || this.engine.inputLayout() === 'inside') return;
         const value = this.value();
-        this.setLabel(value === null ? '' : this.labelFor(value as AcceptableValue), false);
+        this.setLabel(value === null ? '' : this.labelFor(value as Item), false);
     }
 
     /** Opens the popup for browsing (resets the query to "pristine" and selects the input text). */
@@ -750,7 +784,7 @@ export class RdxComboboxRoot
         }
     }
 
-    isSelected(value: AcceptableValue): boolean {
+    isSelected(value: Item): boolean {
         if (this.mode() === 'none') {
             return false;
         }
@@ -758,7 +792,7 @@ export class RdxComboboxRoot
         if (this.multiple()) {
             return Array.isArray(current) && current.some((v) => itemsEqual(v, value, this.isItemEqualToValue()));
         }
-        return !isNullish(current) && itemsEqual(current as AcceptableValue, value, this.isItemEqualToValue());
+        return !isNullish(current) && itemsEqual(current as Item, value, this.isItemEqualToValue());
     }
 
     /** @internal Request an input-driven opening when the user types. */
@@ -895,10 +929,10 @@ export class RdxComboboxRoot
             return;
         }
         const current = this.value();
-        this.setLabel(isNullish(current) ? '' : this.labelFor(current as AcceptableValue), emit);
+        this.setLabel(isNullish(current) ? '' : this.labelFor(current as Item), emit);
     }
 
-    labelFor(value: AcceptableValue): string {
+    labelFor(value: Item): string {
         const custom = this.itemToStringLabel();
         if (custom) {
             return custom(value);
@@ -907,7 +941,7 @@ export class RdxComboboxRoot
         return item ? item.textValue() : defaultItemToStringLabel(value);
     }
 
-    handleSelect(item: ComboboxItemRef, event: Event = new Event('combobox.item-press')): void {
+    handleSelect(item: ComboboxItemRef<Item>, event: Event = new Event('combobox.item-press')): void {
         if (this.disabledState() || this.readOnly() || item.disabled()) {
             return;
         }
@@ -927,11 +961,7 @@ export class RdxComboboxRoot
     }
 
     /** Commits a selection from a resolved value/label, independent of whether a DOM item exists. */
-    private handleSelectValue(
-        value: AcceptableValue,
-        textValue: string,
-        event: Event = new Event('combobox.item-press')
-    ): void {
+    private handleSelectValue(value: Item, textValue: string, event: Event = new Event('combobox.item-press')): void {
         // Capture focus *before* emitting `onValueChange` so focus restoration can be skipped when the
         // consumer moves focus in that callback (e.g. focusing an external field after an emoji press).
         const activeBefore = typeof document !== 'undefined' ? document.activeElement : null;
@@ -944,7 +974,11 @@ export class RdxComboboxRoot
                 event,
                 this.resolveOpenChangeTrigger(event)
             );
-            this.onValueChange.emit({ value, reason: 'item-press', eventDetails });
+            this.onValueChange.emit({
+                value: value as ComboboxValue<Item, Multiple, Mode>,
+                reason: 'item-press',
+                eventDetails
+            });
             if (eventDetails.isCanceled()) {
                 return;
             }
@@ -958,7 +992,7 @@ export class RdxComboboxRoot
         }
 
         if (this.multiple()) {
-            const current = Array.isArray(this.value()) ? [...(this.value() as AcceptableValue[])] : [];
+            const current = Array.isArray(this.value()) ? [...(this.value() as Item[])] : [];
             const index = current.findIndex((v) => itemsEqual(v, value, this.isItemEqualToValue()));
             if (index === -1) {
                 current.push(value);
@@ -1021,13 +1055,11 @@ export class RdxComboboxRoot
         this.engine.focusInput();
     }
 
-    removeValue(value: AcceptableValue): void {
+    removeValue(value: Item): void {
         if (!this.multiple() || !Array.isArray(this.value())) {
             return;
         }
-        const next = (this.value() as AcceptableValue[]).filter(
-            (v) => !itemsEqual(v, value, this.isItemEqualToValue())
-        );
+        const next = (this.value() as Item[]).filter((v) => !itemsEqual(v, value, this.isItemEqualToValue()));
         this.commitValue(next, 'chip-remove-press');
     }
 
@@ -1035,7 +1067,7 @@ export class RdxComboboxRoot
         if (!this.multiple() || !Array.isArray(this.value())) {
             return;
         }
-        const current = this.value() as AcceptableValue[];
+        const current = this.value() as Item[];
         if (current.length > 0) {
             this.commitValue(current.slice(0, -1), 'chip-remove-press');
         }
@@ -1073,7 +1105,7 @@ export class RdxComboboxRoot
      * writes go through {@link writeValue}, which is intentionally not guarded. (ADR 0014, Finding 1.)
      */
     private commitValue(
-        value: ComboboxValue | null,
+        value: ComboboxValue<Item>,
         reason: RdxComboboxValueChangeReason = 'none',
         event: Event = new Event('combobox.value-change')
     ): boolean {
@@ -1085,14 +1117,16 @@ export class RdxComboboxRoot
             event,
             this.resolveOpenChangeTrigger(event)
         );
-        this.onValueChange.emit({ value, reason, eventDetails });
+        // The runtime mode determines the selection shape used by callers of this method.
+        const selection = value as ComboboxValue<Item, Multiple, Mode>;
+        this.onValueChange.emit({ value: selection, reason, eventDetails });
         if (eventDetails.isCanceled()) {
             return false;
         }
-        if (value !== this.value()) this.localSelection = value;
-        this.value.set(value);
+        if (selection !== this.value()) this.localSelection = selection;
+        this.value.set(selection);
         this.formUi.markDirty();
-        this.onChange?.(value);
+        this.onChange?.(selection);
         return true;
     }
 
@@ -1126,7 +1160,7 @@ export class RdxComboboxRoot
     }
 
     // ControlValueAccessor
-    writeValue(value: ComboboxValue | null): void {
+    writeValue(value: ComboboxValue<Item, Multiple, Mode>): void {
         this.hasCvaValue = true;
         untracked(() => {
             this.value.set(value);
@@ -1137,7 +1171,7 @@ export class RdxComboboxRoot
         });
     }
 
-    registerOnChange(fn: (value: ComboboxValue | null) => void): void {
+    registerOnChange(fn: (value: ComboboxValue<Item, Multiple, Mode>) => void): void {
         this.onChange = fn;
     }
 

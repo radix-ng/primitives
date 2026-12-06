@@ -404,7 +404,7 @@
         },
         {
           "name": "defaultValue",
-          "type": "ComboboxValue | null",
+          "type": "ComboboxValue<NoInfer<Item>, Multiple, Mode>",
           "description": "Initial value when uncontrolled."
         },
         {
@@ -425,13 +425,13 @@
         },
         {
           "name": "filter",
-          "type": "ComboboxFilter | null | undefined",
+          "type": "ComboboxFilter<Item> | null | undefined",
           "default": "undefined",
           "description": "Filter applied to items against the input query.\n- `undefined` (default): locale-aware \"contains\" via {@link useFilter};\n- a function: custom matching;\n- `null`: built-in filtering disabled (the consumer controls which items exist)."
         },
         {
           "name": "filteredItems",
-          "type": "RdxComboboxCollection",
+          "type": "RdxComboboxCollection<Item>",
           "default": "undefined",
           "description": "Caller-filtered values or groups, including an empty result."
         },
@@ -458,22 +458,22 @@
         },
         {
           "name": "isItemEqualToValue",
-          "type": "ItemValueComparator<AcceptableValue>",
+          "type": "ItemValueComparator<Item>",
           "description": "How item values are compared for equality (a comparator function or an object key). Base UI prop name."
         },
         {
           "name": "items",
-          "type": "RdxComboboxCollection",
+          "type": "RdxComboboxCollection<Item>",
           "description": "The full collection of values or groups with an `items` array. Use the filtered collection\nwhen rendering data-driven groups, or the flat filtered values for indexed virtualization."
         },
         {
           "name": "itemToStringLabel",
-          "type": "(value: AcceptableValue) => string",
+          "type": "(value: Item) => string",
           "description": "Converts a value to its display label. Defaults to the matching item's text."
         },
         {
           "name": "itemToStringValue",
-          "type": "(value: AcceptableValue) => string",
+          "type": "(value: Item) => string",
           "description": "Converts an item value to the string submitted by a native form."
         },
         {
@@ -503,6 +503,7 @@
         },
         {
           "name": "multiple",
+          "type": "boolean",
           "default": "false",
           "description": "Whether multiple values can be selected. Shorthand for `selectionMode=\"multiple\"`."
         },
@@ -534,7 +535,7 @@
         },
         {
           "name": "selectionMode",
-          "type": "\"single\" | \"multiple\" | \"none\"",
+          "type": "Mode",
           "description": "Selection behavior. `'single'` / `'multiple'` commit a value; `'none'` filters without\nselecting (a pure search/command UI). Defaults from the `multiple` shorthand."
         },
         {
@@ -544,7 +545,7 @@
         },
         {
           "name": "value",
-          "type": "ComboboxValue | null",
+          "type": "ComboboxValue<NoInfer<Item>, Multiple, Mode>",
           "default": "null",
           "description": "Selected value(s). A single value in single mode, an array in `multiple` mode."
         },
@@ -597,7 +598,7 @@
         },
         {
           "name": "onItemHighlighted",
-          "type": "ComboboxItemHighlightedDetails",
+          "type": "ComboboxItemHighlightedDetails<Item>",
           "description": "Emits as the highlight moves, with the item's value, its index in {@link filteredItems}, and the\nreason. In virtualized mode, use `index` to call the virtualizer's `scrollToIndex`."
         },
         {
@@ -612,7 +613,7 @@
         },
         {
           "name": "onValueChange",
-          "type": "RdxComboboxValueChange",
+          "type": "RdxComboboxValueChange<Item, Multiple, Mode>",
           "description": "Emits before the selection changes; call `eventDetails.cancel()` to veto it."
         },
         {

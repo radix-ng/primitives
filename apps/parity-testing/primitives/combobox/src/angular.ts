@@ -84,14 +84,14 @@ import { AngularPickerLifecycle } from './popup-lifecycle.angular';
     `
 })
 class AngularComboboxParts {
-    readonly root = input.required<RdxComboboxRoot>();
+    readonly root = input.required<Pick<RdxComboboxRoot<string>, 'filteredCollection' | 'filteredItems'>>();
     protected readonly grouped = grouped;
     protected readonly groupedAnchor = groupedAnchor;
     protected readonly popupClass = popupClass;
     protected readonly itemClass = itemClass;
 
-    protected resultGroups(collection: RdxComboboxCollection) {
-        return collection as readonly RdxComboboxGroupData[];
+    protected resultGroups(collection: RdxComboboxCollection<string>) {
+        return collection as readonly RdxComboboxGroupData<string>[];
     }
 }
 
@@ -154,7 +154,7 @@ class AngularCombobox {
     protected readonly defaultValue = signal<string | undefined>(owned ? 'Pear' : undefined);
     protected readonly defaultOpen = signal(owned);
     protected readonly defaultQuery = signal<string | undefined>(undefined);
-    protected readonly externalItems = signal<RdxComboboxCollection | undefined>(undefined);
+    protected readonly externalItems = signal<RdxComboboxCollection<string> | undefined>(undefined);
     protected readonly required = native;
     protected readonly serverResults = serverResults;
     private readonly probe = installProbe();
@@ -166,8 +166,8 @@ class AngularCombobox {
         this.defaultQuery.set('Ap');
     }
 
-    protected recordSelection(change: RdxComboboxValueChange): void {
-        this.probe.selections.push({ value: change.value as string | null, reason: change.reason });
+    protected recordSelection(change: RdxComboboxValueChange<string, false>): void {
+        this.probe.selections.push({ value: change.value, reason: change.reason });
         if (owned && change.value === 'Apple') change.eventDetails.cancel();
     }
 

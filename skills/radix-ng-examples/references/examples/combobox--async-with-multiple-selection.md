@@ -65,10 +65,11 @@ interface DirectoryUser {
     ],
     template: `
         <div
-            [(value)]="value"
+            [value]="value()"
             [items]="items()"
             [itemToStringLabel]="labelOf"
             [filter]="null"
+            (valueChange)="value.set($event ?? [])"
             (onValueChange)="onValueChange($event.value)"
             (onInputValueChange)="search($event.value)"
             (onOpenChangeComplete)="onOpenChangeComplete($event)"
@@ -218,8 +219,7 @@ export class ComboboxAsyncMultiple {
         return 'Try a different search term.';
     });
 
-    protected readonly labelOf = (user: unknown) =>
-        user && typeof user === 'object' && 'name' in user ? String(user.name) : '';
+    protected readonly labelOf = (user: DirectoryUser) => user.name;
 
     // A pick writes '' back into the input, re-emitting `onInputValueChange` synchronously. Skip that
     // echo (Base UI's `reason === 'item-press'`) so the current results stay visible for more picks.
@@ -228,10 +228,10 @@ export class ComboboxAsyncMultiple {
     private requestToken = 0;
     private handle: ReturnType<typeof setTimeout> | undefined;
 
-    onValueChange(next: ComboboxValue): void {
+    onValueChange(next: ComboboxValue<DirectoryUser, true>): void {
         this.searchValue.set('');
         this.error.set(null);
-        if (!Array.isArray(next) || next.length === 0) {
+        if (!next?.length) {
             this.searchResults.set([]);
             this.blockStartStatus.set(false);
         } else {
@@ -380,6 +380,11 @@ const ALL_USERS: DirectoryUser[] = [
     }
 ];
 ```
+
+When migrating a typed `[(value)]` binding, use `signal<Country | null>(null)` for a single
+selection and `signal<Country[] | null>([])` with `multiple`. To keep an array-only state, bind
+`[value]="countries()"` and `(valueChange)="countries.set($event ?? [])"`. The multiple
+example uses this pattern for directory users.
 
 [Example setup](../guides/styling.md#copy-an-example-into-your-app)
 

@@ -12,19 +12,26 @@ import {
 } from '@radix-ng/primitives/core';
 import { getInteractionTypeFromEvent, RdxInteractionType } from '@radix-ng/primitives/floating-focus-manager';
 
-export interface RdxComboboxGroupData {
-    readonly items: readonly AcceptableValue[];
+export interface RdxComboboxGroupData<Item extends AcceptableValue = AcceptableValue> {
+    readonly items: readonly Item[];
     readonly [key: string]: unknown;
 }
 
-export type RdxComboboxCollection = readonly AcceptableValue[] | readonly RdxComboboxGroupData[];
+// Check the group shape before inferring an array of individual items.
+export type RdxComboboxCollection<Item extends AcceptableValue = AcceptableValue> =
+    | readonly RdxComboboxGroupData<Item>[]
+    | readonly Item[];
 
-function isGrouped(items: RdxComboboxCollection): items is readonly RdxComboboxGroupData[] {
+function isGrouped<Item extends AcceptableValue>(
+    items: RdxComboboxCollection<Item>
+): items is readonly RdxComboboxGroupData<Item>[] {
     const first = items[0];
     return first != null && typeof first === 'object' && Array.isArray(first['items']);
 }
 
-function flattenCollection(items: RdxComboboxCollection | undefined): readonly AcceptableValue[] | undefined {
+function flattenCollection<Item extends AcceptableValue>(
+    items: RdxComboboxCollection<Item> | undefined
+): readonly Item[] | undefined {
     if (!items) return undefined;
     return isGrouped(items) ? items.flatMap((group) => group.items) : items;
 }
@@ -34,13 +41,13 @@ function flattenCollection(items: RdxComboboxCollection | undefined): readonly A
  * selection. Implemented by `RdxComboboxItem` (and `RdxAutocompleteItem`); the engine depends only on
  * this structural shape to avoid a circular import.
  */
-export interface ComboboxItemRef {
+export interface ComboboxItemRef<Item extends AcceptableValue = AcceptableValue> {
     /** The option's element id, exposed via `aria-activedescendant` when highlighted. */
     readonly id: string;
     /** The option's host element, used for DOM-order sorting. */
     readonly element: HTMLElement;
     /** The option's value. */
-    readonly value: Signal<AcceptableValue>;
+    readonly value: Signal<Item>;
     /** The text matched against the query and written to the input on selection. */
     readonly textValue: Signal<string>;
     /** Whether the option is disabled. */
@@ -53,10 +60,10 @@ export interface ComboboxItemRef {
  * Value-first lets one filter match strings and objects alike (fuzzy / multi-key); the resolver gives
  * the text when needed. The shared engine contract; autocomplete's filter is the same shape.
  */
-export type ComboboxFilter = (
-    itemValue: AcceptableValue,
+export type ComboboxFilter<Item extends AcceptableValue = AcceptableValue> = (
+    itemValue: Item,
     query: string,
-    itemToString?: (itemValue: AcceptableValue) => string
+    itemToString?: (itemValue: Item) => string
 ) => boolean;
 
 /** Why the highlight moved: keyboard navigation, pointer hover, or a programmatic change. */
@@ -69,9 +76,9 @@ export type ComboboxHighlightReason = 'keyboard' | 'pointer' | 'none';
 export type ComboboxInputLayout = 'unknown' | 'inside' | 'outside';
 
 /** Payload of the highlight-changed emit. */
-export interface ComboboxItemHighlightedDetails {
+export interface ComboboxItemHighlightedDetails<Item extends AcceptableValue = AcceptableValue> {
     /** The highlighted item's value, or `null` when the highlight is cleared. */
-    value: AcceptableValue | null;
+    value: Item | null;
     /**
      * The highlighted item's index in the visible/filtered list (`-1` when cleared). In virtualized
      * mode this is the index into {@link ComboboxEngine.filteredItems}.
@@ -82,7 +89,7 @@ export interface ComboboxItemHighlightedDetails {
 }
 
 /** The reactive inputs and callbacks a root hands the engine. */
-export interface ComboboxEngineConfig {
+export interface ComboboxEngineConfig<Item extends AcceptableValue = AcceptableValue> {
     /** Injection context for the engine's effects/hooks. */
     injector: Injector;
     /** Prefix for the generated list id (e.g. `'rdx-combobox-list-'`). */
@@ -110,12 +117,12 @@ export interface ComboboxEngineConfig {
     /** Whether the list is externally virtualized (navigation runs over {@link items} by index). */
     virtualized: Signal<boolean>;
     /** Full set of item values for virtualized mode; `undefined` for DOM-driven lists. */
-    items: Signal<RdxComboboxCollection | undefined>;
+    items: Signal<RdxComboboxCollection<Item> | undefined>;
     /** Caller-owned results bypass built-in filtering and limiting, including an empty result. */
-    externalItems?: Signal<RdxComboboxCollection | undefined>;
-    isItemEqual?: (a: AcceptableValue, b: AcceptableValue) => boolean;
+    externalItems?: Signal<RdxComboboxCollection<Item> | undefined>;
+    isItemEqual?: (a: Item, b: Item) => boolean;
     /** Filter: `undefined` → default contains; a function → custom; `null` → built-in filtering off. */
-    filter: Signal<ComboboxFilter | null | undefined>;
+    filter: Signal<ComboboxFilter<Item> | null | undefined>;
     /** Locale for the default `contains` collator; `undefined` → the runtime's default locale. */
     locale: Signal<Intl.LocalesArgument>;
     /** Maximum number of matching items to show (`-1` = no limit). */
@@ -129,9 +136,9 @@ export interface ComboboxEngineConfig {
      * filter. DOM-aware (finds a mounted item by value and returns its text) so it works for both
      * DOM-driven and virtualized lists.
      */
-    itemToString: (value: AcceptableValue) => string;
+    itemToString: (value: Item) => string;
     /** Emits when the highlight moves (the root wires this to its `onItemHighlighted` output). */
-    onItemHighlighted: (details: ComboboxItemHighlightedDetails, queryChanged: boolean) => void;
+    onItemHighlighted: (details: ComboboxItemHighlightedDetails<Item>, queryChanged: boolean) => void;
     /** Called after the open/close transition (including any exit animation) finishes. */
     onOpenChangeComplete: (open: boolean) => void;
 }
@@ -146,7 +153,7 @@ export interface ComboboxEngineConfig {
  *
  * @internal Not part of the public API — exported only for the autocomplete entry; may change without notice.
  */
-export function useComboboxEngine(config: ComboboxEngineConfig) {
+export function useComboboxEngine<Item extends AcceptableValue>(config: ComboboxEngineConfig<Item>) {
     const { injector } = config;
     // Locale-aware default filter. A `computed` so changing `locale` rebuilds the collator and
     // re-filters the list — mirrors Base UI, where `useFilter({ locale })` re-memoizes on change.
@@ -174,13 +181,13 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     // the cursor happens to rest on when arrow-key navigation scrolls the list under a still pointer.
     let keyboardActive = false;
 
-    const itemRegistry = useElementRegistry<ComboboxItemRef>({ injector });
+    const itemRegistry = useElementRegistry<ComboboxItemRef<Item>>({ injector });
     const orderedItems = itemRegistry.items;
 
     const externalItems = computed(() => flattenCollection(config.externalItems?.()));
     const sourceItems = computed(() => externalItems() ?? flattenCollection(config.items()));
 
-    const visibleItems = computed<readonly ComboboxItemRef[]>(
+    const visibleItems = computed<readonly ComboboxItemRef<Item>[]>(
         () => {
             const items = orderedItems();
             const external = externalItems();
@@ -210,7 +217,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
                 return limit >= 0 ? items.slice(0, limit) : items;
             }
 
-            const matching: ComboboxItemRef[] = [];
+            const matching: ComboboxItemRef<Item>[] = [];
             const contains = filter ? null : defaultFilter().contains;
 
             for (const item of items) {
@@ -237,9 +244,9 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     );
 
     const visibleSet = computed(() => new Set(visibleItems()));
-    const isVisible = (item: ComboboxItemRef): boolean => visibleSet().has(item);
+    const isVisible = (item: ComboboxItemRef<Item>): boolean => visibleSet().has(item);
 
-    const filteredItems = computed<readonly AcceptableValue[]>(() => {
+    const filteredItems = computed<readonly Item[]>(() => {
         const external = externalItems();
         if (external !== undefined) return external;
         const data = sourceItems();
@@ -247,7 +254,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
             return visibleItems().map((item) => item.value());
         }
         const limit = config.limit();
-        const cap = (arr: readonly AcceptableValue[]) => (limit >= 0 ? arr.slice(0, limit) : arr);
+        const cap = (arr: readonly Item[]) => (limit >= 0 ? arr.slice(0, limit) : arr);
 
         if (!config.filteringEnabled()) {
             return cap(data);
@@ -270,7 +277,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         );
     });
 
-    const filteredCollection = computed<RdxComboboxCollection>(() => {
+    const filteredCollection = computed<RdxComboboxCollection<Item>>(() => {
         const supplied = config.externalItems?.();
         if (supplied !== undefined) return supplied;
 
@@ -292,10 +299,10 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
 
     const visibleCount = computed(() => (config.virtualized() ? filteredItems().length : visibleItems().length));
 
-    const isNavigable = (item: ComboboxItemRef): boolean =>
+    const isNavigable = (item: ComboboxItemRef<Item>): boolean =>
         isVisible(item) && (config.disabledItemsFocusable === true || !item.disabled());
 
-    const highlight = useListHighlight<ComboboxItemRef>({
+    const highlight = useListHighlight<ComboboxItemRef<Item>>({
         items: orderedItems,
         isNavigable,
         getId: (item) => item.id,
@@ -334,7 +341,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
 
     // Publish actual transitions and explicit navigation attempts. Collection updates carry no stale
     // interaction reason. Query metadata keeps a controlled value authoritative over its auto-highlight.
-    let previous: { item: ComboboxItemRef | null; index: number; value: AcceptableValue | null } | undefined;
+    let previous: { item: ComboboxItemRef<Item> | null; index: number; value: Item | null } | undefined;
     let previousAction = untracked(highlightAction);
     let previousQuery = untracked(config.query);
     effect(
@@ -487,8 +494,8 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
     // --- grid navigation (DOM-ref mode only) ---
 
     /** Visible items grouped into rows by their enclosing row element (DOM order). */
-    const gridRows = (): ComboboxItemRef[][] => {
-        const rows = new Map<Element | null, ComboboxItemRef[]>();
+    const gridRows = (): ComboboxItemRef<Item>[][] => {
+        const rows = new Map<Element | null, ComboboxItemRef<Item>[]>();
         for (const item of visibleItems()) {
             const key = config.rowOf(item.element);
             const bucket = rows.get(key);
@@ -600,10 +607,10 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
         filteredItems,
         filteredCollection,
         isVisible,
-        registerItem(item: ComboboxItemRef): void {
+        registerItem(item: ComboboxItemRef<Item>): void {
             itemRegistry.register(item);
         },
-        unregisterItem(item: ComboboxItemRef): void {
+        unregisterItem(item: ComboboxItemRef<Item>): void {
             itemRegistry.unregister(item);
         },
 
@@ -684,7 +691,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
             recordHighlight(reason);
             highlightedIndex.set(index);
         },
-        setHighlight(item: ComboboxItemRef, reason: ComboboxHighlightReason): void {
+        setHighlight(item: ComboboxItemRef<Item>, reason: ComboboxHighlightReason): void {
             recordHighlight(reason);
             highlight.set(item);
         },
@@ -722,7 +729,7 @@ export function useComboboxEngine(config: ComboboxEngineConfig) {
 }
 
 /** The shape returned by {@link useComboboxEngine}. */
-export type ComboboxEngine = ReturnType<typeof useComboboxEngine>;
+export type ComboboxEngine<Item extends AcceptableValue = AcceptableValue> = ReturnType<typeof useComboboxEngine<Item>>;
 
 /** Referential item-sequence equality used to keep unchanged filtering results stable across queries. */
 function sameItemOrder(previous: readonly ComboboxItemRef[], next: readonly ComboboxItemRef[]): boolean {

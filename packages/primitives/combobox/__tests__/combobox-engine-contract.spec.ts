@@ -34,7 +34,7 @@ describe('Combobox engine contract (ADR 0014)', () => {
     let fixture: ComponentFixture<HostComponent>;
     let host: HostComponent;
 
-    function root(): RdxComboboxRoot {
+    function root() {
         return fixture.debugElement.query(By.directive(RdxComboboxRoot)).injector.get(RdxComboboxRoot);
     }
     function inputEl(): HTMLInputElement {

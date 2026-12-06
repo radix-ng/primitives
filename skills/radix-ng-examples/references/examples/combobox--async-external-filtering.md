@@ -198,8 +198,7 @@ export class ComboboxAsync {
         return 'Try a different search term.';
     });
 
-    protected readonly labelOf = (user: unknown) =>
-        user && typeof user === 'object' && 'name' in user ? String(user.name) : '';
+    protected readonly labelOf = (user: DirectoryUser) => user.name;
 
     // Selecting a value writes its label back into the input, which re-emits `onInputValueChange`;
     // skip that single echo so it doesn't kick off a search for the just-selected name.
@@ -359,6 +358,13 @@ const ALL_USERS: DirectoryUser[] = [
     }
 ];
 ```
+
+`[items]` and `[filteredItems]` infer the item type for both flat lists and groups. With
+`Country[]` or `RdxComboboxGroupData<Country>[]`, write callbacks such as
+`label = (country: Country) => country.name` and `serialize = (country: Country) => country.code`.
+Bind them to `[itemToStringLabel]` and `[itemToStringValue]`. The comparator, filter and
+`onItemHighlighted` use the same item type. `filteredItems()` returns the flat filtered values,
+and `filteredCollection()` preserves groups.
 
 [Example setup](../guides/styling.md#copy-an-example-into-your-app)
 

@@ -64,13 +64,13 @@ export class AngularAutocompleteCollections {
     protected readonly classes = classes;
     protected readonly groups = groups;
     protected readonly serverResults = serverResults;
-    protected readonly external = signal<RdxAutocompleteCollection | undefined>(undefined);
+    protected readonly external = signal<RdxAutocompleteCollection<string> | undefined>(undefined);
 
     constructor() {
         installProbe();
     }
 
-    protected resultGroups(collection: RdxAutocompleteCollection): readonly RdxAutocompleteGroupData[] {
-        return collection as readonly RdxAutocompleteGroupData[];
+    protected resultGroups(collection: RdxAutocompleteCollection<string>): readonly RdxAutocompleteGroupData<string>[] {
+        return collection as readonly RdxAutocompleteGroupData<string>[];
     }
 }

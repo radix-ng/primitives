@@ -49,6 +49,7 @@ class ReactiveHost {
         <form id="native-form">
             <div
                 [(value)]="value"
+                [items]="fruits"
                 [disabled]="disabled()"
                 [itemToStringValue]="serializeFruit"
                 multiple
@@ -61,6 +62,7 @@ class ReactiveHost {
         <form id="external-form"></form>
         <div
             [(value)]="externalValue"
+            [items]="fruits"
             [itemToStringValue]="serializeFruit"
             form="external-form"
             name="external"
@@ -76,7 +78,8 @@ class ReactiveHost {
     `
 })
 class ComboboxNativeFormHost {
-    readonly value = signal<Fruit[]>(FRUITS);
+    readonly fruits = FRUITS;
+    readonly value = signal<Fruit[] | null>(FRUITS);
     readonly disabled = signal(false);
     readonly externalValue = signal<Fruit | null>(FRUITS[1]);
     readonly query = signal('angular');
@@ -88,7 +91,15 @@ class ComboboxNativeFormHost {
     imports: [_importsCombobox],
     template: `
         <form id="popup-form">
-            <div [(inputValue)]="query" [(open)]="open" name="query" selectionMode="none" rdxComboboxRoot>
+            <div
+                [(inputValue)]="query"
+                [(open)]="open"
+                [items]="fruits"
+                [itemToStringValue]="serializeFruit"
+                name="query"
+                selectionMode="none"
+                rdxComboboxRoot
+            >
                 <button rdxComboboxTrigger>Search</button>
                 <div *rdxComboboxPortal rdxComboboxPositioner>
                     <div rdxComboboxPopup>
@@ -102,6 +113,8 @@ class ComboboxNativeFormHost {
 class ComboboxPopupNativeFormHost {
     readonly query = signal('angular');
     readonly open = signal(true);
+    readonly fruits = FRUITS;
+    readonly serializeFruit = (fruit: Fruit) => fruit.value;
 }
 
 @Component({

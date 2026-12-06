@@ -391,13 +391,13 @@
         },
         {
           "name": "filter",
-          "type": "AutocompleteFilter | null | undefined",
+          "type": "AutocompleteFilter<Item> | null | undefined",
           "default": "undefined",
           "description": "Filter applied to items against the input query (only when {@link mode} is `'list'` / `'both'`).\n`undefined` → locale-aware contains; a function → custom `(value, query, itemToString)`; `null` →\nbuilt-in filtering disabled."
         },
         {
           "name": "filteredItems",
-          "type": "RdxAutocompleteCollection",
+          "type": "RdxAutocompleteCollection<Item>",
           "default": "undefined",
           "description": "Caller-filtered values or groups. A supplied collection bypasses built-in filtering and limits."
         },
@@ -418,17 +418,17 @@
         },
         {
           "name": "isItemEqualToValue",
-          "type": "ItemValueComparator<AcceptableValue>",
+          "type": "ItemValueComparator<Item>",
           "description": "How item values are compared for equality (a comparator function or an object key). Base UI prop name."
         },
         {
           "name": "items",
-          "type": "RdxAutocompleteCollection",
+          "type": "RdxAutocompleteCollection<Item>",
           "description": "The full set of values or groups with an items array."
         },
         {
           "name": "itemToStringValue",
-          "type": "(value: AcceptableValue) => string",
+          "type": "(value: Item) => string",
           "description": "Converts an item value to its string label (filter text + input text on selection)."
         },
         {
@@ -538,7 +538,7 @@
       "outputs": [
         {
           "name": "onItemHighlighted",
-          "type": "ComboboxItemHighlightedDetails",
+          "type": "ComboboxItemHighlightedDetails<Item>",
           "description": "Emits as the highlight moves, with the item's value, its index in {@link filteredItems}, and the reason."
         },
         {

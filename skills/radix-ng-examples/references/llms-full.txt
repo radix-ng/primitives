@@ -3164,6 +3164,7 @@ bypass the built-in filter and limit, including when the supplied collection is 
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
     type RdxAutocompleteCollection,
+    type RdxAutocompleteGroupData,
     RdxAutocompleteEmpty,
     RdxAutocompleteGroup,
     RdxAutocompleteGroupLabel,
@@ -3177,7 +3178,7 @@ import {
     RdxAutocompleteRoot
 } from '@radix-ng/primitives/autocomplete';
 
-interface Group {
+interface Group extends RdxAutocompleteGroupData<string> {
     readonly label: string;
     readonly items: readonly string[];
 }
@@ -3250,8 +3251,10 @@ interface Group {
 export class AutocompleteGrouped {
     readonly value = signal('');
 
-    protected resultGroups(collection: RdxAutocompleteCollection): readonly Group[] {
-        return collection as readonly Group[];
+    protected resultGroups(collection: RdxAutocompleteCollection<string>): readonly Group[] {
+        return collection.filter(
+            (entry): entry is Group => typeof entry !== 'string' && typeof entry['label'] === 'string'
+        );
     }
     readonly groups: readonly Group[] = [
         { label: 'Type', items: ['feature', 'fix', 'bug', 'docs', 'internal', 'mobile'] },
@@ -3441,9 +3444,11 @@ export class AutocompleteLimit {
 
 ### Fuzzy matching
 
-A custom `filter` receives the item's text, the query, **and the item value** — so it can rank across
-multiple fields. This example uses `match-sorter` over `title` / `description` / `category` and
-highlights the matched text.
+A custom `filter` receives the item, query and optional text resolver. This example binds
+`DocItem[]` to `[items]` and uses `AutocompleteFilter<DocItem>` with `match-sorter` over its
+title, description and category. Use the same item type for `[filteredItems]` and callbacks such
+as `itemToStringValue = (item: DocItem) => item.title`. Bind `[value]="item"` on each option when
+using objects.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -3469,11 +3474,10 @@ interface DocItem {
 }
 
 /** Fuzzy, multi-field ranking with `match-sorter`. The filter receives the item value (object). */
-const fuzzyFilter: AutocompleteFilter = (value, query) => {
+const fuzzyFilter: AutocompleteFilter<DocItem> = (item, query) => {
     if (!query) {
         return true;
     }
-    const item = value as DocItem;
     return (
         matchSorter([item], query, {
             keys: [
@@ -3502,7 +3506,7 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div #ac="rdxAutocompleteRoot" [(value)]="value" [filter]="fuzzy" rdxAutocompleteRoot>
+        <div #ac="rdxAutocompleteRoot" [(value)]="value" [items]="items" [filter]="fuzzy" rdxAutocompleteRoot>
             <label class="demo-label flex flex-col items-start gap-1">
                 Fuzzy search documentation
                 <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
@@ -3663,6 +3667,10 @@ export class AutocompleteFuzzy {
     }
 }
 ```
+
+When migrating an object suggestion, keep `value = signal('')` or a string form control. Read
+the object from `AutocompleteItemHighlightedDetails<DocItem>.value`, which is `null` when the
+highlight clears. `onValueChange` carries the edited or selected text.
 
 ### Localization
 
@@ -5106,6 +5114,10 @@ Install `match-sorter`, `@tanstack/angular-virtual` when an example imports them
 ### RdxAutocompleteRoot
 
 The root. Owns the value (the input string), open state, filtering, inline completion, and navigation.
+
+`RdxAutocompleteRoot<Item>` uses `Item` for flat and grouped collections, filtering, comparison,
+conversion to text and highlight events. It uses `string` for its value, defaults and Angular
+Forms integration.
 
 `defaultValue` and `defaultOpen` initialize an uncontrolled Root once. Explicit values, including
 `value=""` and `[open]="false"`, take precedence. A value supplied by Angular Forms also takes
@@ -9577,8 +9589,7 @@ export class ComboboxAsync {
         return 'Try a different search term.';
     });
 
-    protected readonly labelOf = (user: unknown) =>
-        user && typeof user === 'object' && 'name' in user ? String(user.name) : '';
+    protected readonly labelOf = (user: DirectoryUser) => user.name;
 
     // Selecting a value writes its label back into the input, which re-emits `onInputValueChange`;
     // skip that single echo so it doesn't kick off a search for the just-selected name.
@@ -9739,6 +9750,13 @@ const ALL_USERS: DirectoryUser[] = [
 ];
 ```
 
+`[items]` and `[filteredItems]` infer the item type for both flat lists and groups. With
+`Country[]` or `RdxComboboxGroupData<Country>[]`, write callbacks such as
+`label = (country: Country) => country.name` and `serialize = (country: Country) => country.code`.
+Bind them to `[itemToStringLabel]` and `[itemToStringValue]`. The comparator, filter and
+`onItemHighlighted` use the same item type. `filteredItems()` returns the flat filtered values,
+and `filteredCollection()` preserves groups.
+
 ### Async with multiple selection
 
 External filtering combined with `multiple` — nothing loads until the user types, picks become
@@ -9802,10 +9820,11 @@ interface DirectoryUser {
     ],
     template: `
         <div
-            [(value)]="value"
+            [value]="value()"
             [items]="items()"
             [itemToStringLabel]="labelOf"
             [filter]="null"
+            (valueChange)="value.set($event ?? [])"
             (onValueChange)="onValueChange($event.value)"
             (onInputValueChange)="search($event.value)"
             (onOpenChangeComplete)="onOpenChangeComplete($event)"
@@ -9955,8 +9974,7 @@ export class ComboboxAsyncMultiple {
         return 'Try a different search term.';
     });
 
-    protected readonly labelOf = (user: unknown) =>
-        user && typeof user === 'object' && 'name' in user ? String(user.name) : '';
+    protected readonly labelOf = (user: DirectoryUser) => user.name;
 
     // A pick writes '' back into the input, re-emitting `onInputValueChange` synchronously. Skip that
     // echo (Base UI's `reason === 'item-press'`) so the current results stay visible for more picks.
@@ -9965,10 +9983,10 @@ export class ComboboxAsyncMultiple {
     private requestToken = 0;
     private handle: ReturnType<typeof setTimeout> | undefined;
 
-    onValueChange(next: ComboboxValue): void {
+    onValueChange(next: ComboboxValue<DirectoryUser, true>): void {
         this.searchValue.set('');
         this.error.set(null);
-        if (!Array.isArray(next) || next.length === 0) {
+        if (!next?.length) {
             this.searchResults.set([]);
             this.blockStartStatus.set(false);
         } else {
@@ -10117,6 +10135,11 @@ const ALL_USERS: DirectoryUser[] = [
     }
 ];
 ```
+
+When migrating a typed `[(value)]` binding, use `signal<Country | null>(null)` for a single
+selection and `signal<Country[] | null>([])` with `multiple`. To keep an array-only state, bind
+`[value]="countries()"` and `(valueChange)="countries.set($event ?? [])"`. The multiple
+example uses this pattern for directory users.
 
 ### Creatable
 
@@ -11488,7 +11511,7 @@ export class ComboboxVirtualizedExample {
      * programmatic highlights (`reason: 'none'`) scroll the (possibly unmounted) row into view with
      * minimal movement so its element mounts before `aria-activedescendant` points at it.
      */
-    onHighlight(details: ComboboxItemHighlightedDetails): void {
+    onHighlight(details: ComboboxItemHighlightedDetails<string>): void {
         if (details.index < 0 || details.reason === 'pointer') {
             return;
         }
@@ -11555,6 +11578,14 @@ implements `ControlValueAccessor`.
 `onValueChange` emits `{ value, reason, eventDetails }` and `onInputValueChange` emits
 `{ value, eventDetails }`; both are cancelable via `eventDetails.cancel()`. The root host exposes
 `data-disabled`.
+
+The selection type follows `multiple` and `selectionMode`. A boolean expression that can
+switch modes accepts either selection shape. `selectionMode="none"` emits the activated item
+through `onValueChange` without storing a selection. Use `RdxComboboxRoot<Country, true>` for
+a TypeScript reference to a multiple Root, or `RdxComboboxRoot<Country, false, 'multiple'>` for
+a Root configured by `selectionMode`. Classic Angular Forms use the CVA runtime contract.
+Signal Forms check the model against the inferred selection type. Render each item's actual value
+as `[value]="item"` since Angular checks a child directive's bindings independently of its Root.
 
 For externally animated exits, call `eventDetails.preventUnmountOnClose()` during a close request
 and call `root.unmount()` on the exported Root directive when the animation finishes.

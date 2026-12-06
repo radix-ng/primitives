@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
     type RdxAutocompleteCollection,
+    type RdxAutocompleteGroupData,
     RdxAutocompleteEmpty,
     RdxAutocompleteGroup,
     RdxAutocompleteGroupLabel,
@@ -14,7 +15,7 @@ import {
     RdxAutocompleteRoot
 } from '@radix-ng/primitives/autocomplete';
 
-interface Group {
+interface Group extends RdxAutocompleteGroupData<string> {
     readonly label: string;
     readonly items: readonly string[];
 }
@@ -87,8 +88,10 @@ interface Group {
 export class AutocompleteGrouped {
     readonly value = signal('');
 
-    protected resultGroups(collection: RdxAutocompleteCollection): readonly Group[] {
-        return collection as readonly Group[];
+    protected resultGroups(collection: RdxAutocompleteCollection<string>): readonly Group[] {
+        return collection.filter(
+            (entry): entry is Group => typeof entry !== 'string' && typeof entry['label'] === 'string'
+        );
     }
     readonly groups: readonly Group[] = [
         { label: 'Type', items: ['feature', 'fix', 'bug', 'docs', 'internal', 'mobile'] },

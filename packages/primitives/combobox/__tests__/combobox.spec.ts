@@ -49,7 +49,7 @@ class HostComponent {
     readonly open = signal(false);
     readonly multiple = signal(false);
     readonly autoHighlight = signal(false);
-    readonly filter = signal<ComboboxFilter | null | undefined>(undefined);
+    readonly filter = signal<ComboboxFilter<string> | null | undefined>(undefined);
     readonly fruits = signal<Fruit[]>([
         { label: 'Apple', value: 'apple' },
         { label: 'Banana', value: 'banana' },
@@ -61,7 +61,7 @@ describe('Combobox', () => {
     let fixture: ComponentFixture<HostComponent>;
     let host: HostComponent;
 
-    function root(): RdxComboboxRoot {
+    function root() {
         return fixture.debugElement.query(By.directive(RdxComboboxRoot)).injector.get(RdxComboboxRoot);
     }
     function inputEl(): HTMLInputElement {

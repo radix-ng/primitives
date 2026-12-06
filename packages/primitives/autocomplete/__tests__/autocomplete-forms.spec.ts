@@ -3,20 +3,37 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { _importsAutocomplete } from '../index';
+import { _importsAutocomplete, RdxAutocompleteCollection } from '../index';
+
+interface Fruit {
+    code: string;
+    name: string;
+}
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [_importsAutocomplete, ReactiveFormsModule],
     template: `
         <form id="reactive-native-form">
-            <div [(open)]="open" [formControl]="control" name="query" rdxAutocompleteRoot>
+            <div
+                [(open)]="open"
+                [formControl]="control"
+                [items]="groups"
+                [filteredItems]="filtered()"
+                [itemToStringValue]="label"
+                [isItemEqualToValue]="compare"
+                name="query"
+                rdxAutocompleteRoot
+            >
                 <input rdxAutocompleteInput aria-label="Fruit" />
                 <div *rdxAutocompletePortal rdxAutocompletePositioner>
                     <div rdxAutocompletePopup>
                         <div rdxAutocompleteList aria-label="Fruits">
-                            @for (fruit of fruits(); track fruit) {
-                                <div rdxAutocompleteItem>{{ fruit }}</div>
+                            @for (fruit of fruits; track fruit.code) {
+                                <div [value]="fruit" rdxAutocompleteItem>
+                                    {{ fruit.name }}
+                                    <span rdxAutocompleteItemIndicator>✓</span>
+                                </div>
                             }
                         </div>
                     </div>
@@ -28,7 +45,15 @@ import { _importsAutocomplete } from '../index';
 class ReactiveHost {
     readonly control = new FormControl('');
     readonly open = signal(false);
-    readonly fruits = signal(['Apple', 'Banana', 'Grape']);
+    readonly fruits: Fruit[] = [
+        { code: 'apple', name: 'Apple' },
+        { code: 'banana', name: 'Banana' },
+        { code: 'grape', name: 'Grape' }
+    ];
+    readonly groups = [{ label: 'Fruit', items: this.fruits }];
+    readonly filtered = signal<RdxAutocompleteCollection<Fruit> | undefined>(undefined);
+    readonly label = (fruit: Fruit) => fruit.name;
+    readonly compare = (left: Fruit, right: Fruit) => left.code.toLowerCase() === right.code.toLowerCase();
 }
 
 @Component({
@@ -172,6 +197,19 @@ describe('Autocomplete forms', () => {
             visibleItems()[2].click();
             await settle();
             expect(host.control.value).toBe('Grape');
+        });
+
+        it('uses grouped external object results while the reactive form stores text', async () => {
+            host.filtered.set([{ label: 'Remote', items: [{ ...host.fruits[2] }] }]);
+            type(inputOf(fixture), 'app');
+            await settle();
+            expect(visibleItems()).toHaveLength(1);
+            visibleItems()[0].click();
+            await settle();
+            expect(host.control.value).toBe('Grape');
+            host.open.set(true);
+            await settle();
+            expect(visibleItems()[0].querySelector('span')?.hidden).toBe(false);
         });
 
         it('reflects a programmatic setValue in the input', async () => {

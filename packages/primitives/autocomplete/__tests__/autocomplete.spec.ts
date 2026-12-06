@@ -44,7 +44,7 @@ class HostComponent {
     readonly open = signal(false);
     readonly autoHighlight = signal(false);
     readonly openOnInputClick = signal(false);
-    readonly filter = signal<AutocompleteFilter | null | undefined>(undefined);
+    readonly filter = signal<AutocompleteFilter<string> | null | undefined>(undefined);
     readonly fruits = signal(['Apple', 'Banana', 'Grape']);
     readonly changes: AutocompleteValueChangeDetails[] = [];
     readonly openChanges: RdxComboboxOpenChange[] = [];

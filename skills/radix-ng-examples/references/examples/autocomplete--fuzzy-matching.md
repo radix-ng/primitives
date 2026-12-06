@@ -4,9 +4,11 @@
 
 > Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
 
-A custom `filter` receives the item's text, the query, **and the item value** — so it can rank across
-multiple fields. This example uses `match-sorter` over `title` / `description` / `category` and
-highlights the matched text.
+A custom `filter` receives the item, query and optional text resolver. This example binds
+`DocItem[]` to `[items]` and uses `AutocompleteFilter<DocItem>` with `match-sorter` over its
+title, description and category. Use the same item type for `[filteredItems]` and callbacks such
+as `itemToStringValue = (item: DocItem) => item.title`. Bind `[value]="item"` on each option when
+using objects.
 
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -32,11 +34,10 @@ interface DocItem {
 }
 
 /** Fuzzy, multi-field ranking with `match-sorter`. The filter receives the item value (object). */
-const fuzzyFilter: AutocompleteFilter = (value, query) => {
+const fuzzyFilter: AutocompleteFilter<DocItem> = (item, query) => {
     if (!query) {
         return true;
     }
-    const item = value as DocItem;
     return (
         matchSorter([item], query, {
             keys: [
@@ -65,7 +66,7 @@ const fuzzyFilter: AutocompleteFilter = (value, query) => {
         RdxAutocompleteEmpty
     ],
     template: `
-        <div #ac="rdxAutocompleteRoot" [(value)]="value" [filter]="fuzzy" rdxAutocompleteRoot>
+        <div #ac="rdxAutocompleteRoot" [(value)]="value" [items]="items" [filter]="fuzzy" rdxAutocompleteRoot>
             <label class="demo-label flex flex-col items-start gap-1">
                 Fuzzy search documentation
                 <span class="flex w-64 max-w-full" rdxAutocompleteInputGroup>
@@ -226,6 +227,10 @@ export class AutocompleteFuzzy {
     }
 }
 ```
+
+When migrating an object suggestion, keep `value = signal('')` or a string form control. Read
+the object from `AutocompleteItemHighlightedDetails<DocItem>.value`, which is `null` when the
+highlight clears. `onValueChange` carries the edited or selected text.
 
 [Example setup](../guides/styling.md#copy-an-example-into-your-app)
 

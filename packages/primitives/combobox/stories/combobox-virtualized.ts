@@ -136,7 +136,7 @@ export class ComboboxVirtualizedExample {
      * programmatic highlights (`reason: 'none'`) scroll the (possibly unmounted) row into view with
      * minimal movement so its element mounts before `aria-activedescendant` points at it.
      */
-    onHighlight(details: ComboboxItemHighlightedDetails): void {
+    onHighlight(details: ComboboxItemHighlightedDetails<string>): void {
         if (details.index < 0 || details.reason === 'pointer') {
             return;
         }

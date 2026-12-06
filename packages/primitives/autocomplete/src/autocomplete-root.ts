@@ -19,6 +19,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
+    ComboboxFilter,
     ComboboxHighlightReason,
     ComboboxInputLayout,
     ComboboxItemHighlightedDetails,
@@ -56,13 +57,13 @@ import { injectDirection } from '@radix-ng/primitives/direction-provider';
 import { RdxPopper } from '@radix-ng/primitives/popper';
 
 /** The shared engine instance shape (the `ComboboxEngine` type is not part of combobox's public API). */
-type ComboboxEngine = ReturnType<typeof useComboboxEngine>;
+type ComboboxEngine<Item extends AcceptableValue = AcceptableValue> = ReturnType<typeof useComboboxEngine<Item>>;
 
 /** A data group with item values and any metadata the template needs. */
-export type RdxAutocompleteGroupData = RdxComboboxGroupData;
+export type RdxAutocompleteGroupData<Item extends AcceptableValue = AcceptableValue> = RdxComboboxGroupData<Item>;
 
 /** A flat list of values, or a list of groups with an items array. */
-export type RdxAutocompleteCollection = RdxComboboxCollection;
+export type RdxAutocompleteCollection<Item extends AcceptableValue = AcceptableValue> = RdxComboboxCollection<Item>;
 
 /**
  * Autocomplete filtering / inline-completion behavior, mirroring Base UI's `mode`:
@@ -78,11 +79,7 @@ export type AutocompleteMode = 'list' | 'both' | 'inline' | 'none';
  * items), the query, and an `itemToString` resolver. Value-first lets one filter match strings and
  * objects alike (fuzzy / multi-key). The same shape as the shared combobox engine's `ComboboxFilter`.
  */
-export type AutocompleteFilter = (
-    itemValue: AcceptableValue,
-    query: string,
-    itemToString?: (itemValue: AcceptableValue) => string
-) => boolean;
+export type AutocompleteFilter<Item extends AcceptableValue = AcceptableValue> = ComboboxFilter<Item>;
 
 /** Why the input value changed, mirroring Base UI's `onValueChange` details. */
 export type AutocompleteChangeReason = 'input-change' | 'item-press' | 'input-clear' | 'none';
@@ -104,7 +101,7 @@ export type {
 } from '@radix-ng/primitives/combobox';
 
 // The engine stays private to the root; the context factory (a free function) reads it through this registry.
-const engineRegistry = new WeakMap<RdxAutocompleteRoot, ComboboxEngine>();
+const engineRegistry = new WeakMap<object, ComboboxEngine>();
 
 /**
  * Builds the {@link RdxComboboxRootContext} the autocomplete parts consume. Autocomplete reuses the
@@ -248,7 +245,7 @@ function coerceAutoHighlight(value: BooleanInput | 'always'): boolean | 'always'
         '[attr.data-disabled]': 'disabledState() ? "" : undefined'
     }
 })
-export class RdxAutocompleteRoot
+export class RdxAutocompleteRoot<Item extends AcceptableValue = AcceptableValue>
     extends RdxFormUiControlBase
     implements ControlValueAccessor, OnChanges, RdxFormValueControl<string>
 {
@@ -351,7 +348,7 @@ export class RdxAutocompleteRoot
      * `undefined` → locale-aware contains; a function → custom `(value, query, itemToString)`; `null` →
      * built-in filtering disabled.
      */
-    readonly filter = input<AutocompleteFilter | null | undefined>(undefined);
+    readonly filter = input<AutocompleteFilter<Item> | null | undefined>(undefined);
 
     /** Locale for the default `contains` filter's string comparison. Defaults to the runtime locale. */
     readonly locale = input<Intl.LocalesArgument>();
@@ -360,19 +357,19 @@ export class RdxAutocompleteRoot
     readonly limit = input(-1, { transform: numberAttribute });
 
     /** The full set of values or groups with an items array. */
-    readonly items = input<RdxAutocompleteCollection>();
+    readonly items = input<RdxAutocompleteCollection<Item>>();
 
     /** Caller-filtered values or groups. A supplied collection bypasses built-in filtering and limits. */
-    readonly filteredItemsInput = input<RdxAutocompleteCollection>(undefined, { alias: 'filteredItems' });
+    readonly filteredItemsInput = input<RdxAutocompleteCollection<Item>>(undefined, { alias: 'filteredItems' });
 
     /** Whether the list is externally virtualized (navigation runs over flat filtered values by index). */
     readonly virtualized = input(false, { transform: booleanAttribute });
 
     /** How item values are compared for equality (a comparator function or an object key). Base UI prop name. */
-    readonly isItemEqualToValue = input<ItemValueComparator<AcceptableValue>>();
+    readonly isItemEqualToValue = input<ItemValueComparator<Item>>();
 
     /** Converts an item value to its string label (filter text + input text on selection). */
-    readonly itemToStringValue = input<(value: AcceptableValue) => string>();
+    readonly itemToStringValue = input<(value: Item) => string>();
 
     /** Emits when the input value changes (typing, selection, or clear), with the reason. */
     readonly onValueChange = output<AutocompleteValueChangeDetails>();
@@ -381,7 +378,7 @@ export class RdxAutocompleteRoot
     readonly onOpenChange = output<RdxComboboxOpenChange>();
 
     /** Emits as the highlight moves, with the item's value, its index in {@link filteredItems}, and the reason. */
-    readonly onItemHighlighted = output<ComboboxItemHighlightedDetails>();
+    readonly onItemHighlighted = output<ComboboxItemHighlightedDetails<Item>>();
 
     /** Emits after the open/close transition (including any exit animation) finishes. */
     readonly onOpenChangeComplete = output<boolean>();
@@ -448,7 +445,7 @@ export class RdxAutocompleteRoot
     readonly inlinePreview = this.inlinePreviewState.asReadonly();
 
     /** The shared engine: item registry, filtering, highlight navigation (grid) and transition. */
-    private readonly engine: ComboboxEngine = useComboboxEngine({
+    private readonly engine: ComboboxEngine<Item> = useComboboxEngine<Item>({
         injector: this.injector,
         listIdPrefix: 'rdx-autocomplete-list-',
         open: this.open,
@@ -553,7 +550,8 @@ export class RdxAutocompleteRoot
     constructor() {
         super();
 
-        engineRegistry.set(this, this.engine);
+        // Part directives cross the DI boundary without the template's item type.
+        engineRegistry.set(this, this.engine as unknown as ComboboxEngine);
 
         // Keep the dismissal reference in sync with the input (the anchor) so a press / focus on it counts
         // as "inside" and never dismisses (ADR 0015).
@@ -626,12 +624,9 @@ export class RdxAutocompleteRoot
     }
 
     /** Whether the item's value/label matches the current input value (combobox context contract). */
-    isSelectedValue(value: AcceptableValue): boolean {
+    isSelectedValue(value: Item): boolean {
         const current = this.value();
-        if (!current) {
-            return false;
-        }
-        return value === current || itemsEqual(value, current, this.isItemEqualToValue());
+        return current !== '' && (value === current || this.labelFor(value) === current);
     }
 
     /** @internal Request an input-driven opening when the user types. */
@@ -703,7 +698,7 @@ export class RdxAutocompleteRoot
         });
     }
 
-    private handleItemHighlighted(details: ComboboxItemHighlightedDetails, queryChanged: boolean): void {
+    private handleItemHighlighted(details: ComboboxItemHighlightedDetails<Item>, queryChanged: boolean): void {
         const valueBefore = this.value();
         this.onItemHighlighted.emit(details);
         if (details.reason === 'pointer' || this.value() !== valueBefore) return;
@@ -730,7 +725,7 @@ export class RdxAutocompleteRoot
         return true;
     }
 
-    labelFor(value: AcceptableValue): string {
+    labelFor(value: Item): string {
         const custom = this.itemToStringValue();
         if (custom) {
             return custom(value);
@@ -743,19 +738,19 @@ export class RdxAutocompleteRoot
         return this.engine.itemId(index);
     }
 
-    isVisible(item: ComboboxItemRef): boolean {
+    isVisible(item: ComboboxItemRef<Item>): boolean {
         return this.engine.isVisible(item);
     }
 
-    registerItem(item: ComboboxItemRef): void {
+    registerItem(item: ComboboxItemRef<Item>): void {
         this.engine.registerItem(item);
     }
 
-    unregisterItem(item: ComboboxItemRef): void {
+    unregisterItem(item: ComboboxItemRef<Item>): void {
         this.engine.unregisterItem(item);
     }
 
-    handleSelect(item: ComboboxItemRef, event: Event = new Event('autocomplete.item-press')): void {
+    handleSelect(item: ComboboxItemRef<Item>, event: Event = new Event('autocomplete.item-press')): void {
         if (this.disabledState() || this.readOnly() || item.disabled()) {
             return;
         }
@@ -847,7 +842,7 @@ export class RdxAutocompleteRoot
     highlightIndex(index: number, reason: ComboboxHighlightReason): void {
         this.engine.highlightIndex(index, reason);
     }
-    setHighlight(item: ComboboxItemRef, reason: ComboboxHighlightReason): void {
+    setHighlight(item: ComboboxItemRef<Item>, reason: ComboboxHighlightReason): void {
         this.engine.setHighlight(item, reason);
     }
     clearHighlightState(reason: ComboboxHighlightReason = 'none'): void {

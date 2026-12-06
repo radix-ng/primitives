@@ -9,7 +9,7 @@
         "typecheck": {
             "executor": "nx:run-commands",
             "options": {
-                "command": "node tools/scripts/typecheck-select.mjs"
+                "command": "node tools/scripts/typecheck-primitives.mjs"
             }
         },
         "build": {

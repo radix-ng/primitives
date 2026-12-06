@@ -123,6 +123,9 @@ render props and event argument lists do not require identically named Angular i
 
 ## Behavior and evidence
 
+The [strict Angular template fixtures](../../../tools/typecheck/combobox-autocomplete) check
+typed suggestions and filtered results independently of the text value and Signal Forms model.
+
 | Area                                                               | Current evidence                                                                                                                                                                  | Status / remaining boundary                                                                                                                             |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | String value, typing, item press, clearing                         | [Core Autocomplete tests](__tests__/autocomplete.spec.ts), [forms](__tests__/autocomplete-forms.spec.ts): U                                                                       | Present subset; does not prove controlled/default ownership or event equivalence. G1, G5.                                                               |

@@ -46,7 +46,7 @@ class VirtualHost {
 describe('Combobox virtualized mode', () => {
     let fixture: ComponentFixture<VirtualHost>;
     let host: VirtualHost;
-    let root: RdxComboboxRoot;
+    let root: InstanceType<typeof RdxComboboxRoot>;
 
     async function settle(): Promise<void> {
         fixture.detectChanges();

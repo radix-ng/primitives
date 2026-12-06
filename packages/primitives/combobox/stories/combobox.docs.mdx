@@ -160,12 +160,24 @@ loading / counts, while the just-selected item is kept available so it survives 
 
 <Canvas of={Stories.Async} />
 
+`[items]` and `[filteredItems]` infer the item type for both flat lists and groups. With
+`Country[]` or `RdxComboboxGroupData<Country>[]`, write callbacks such as
+`label = (country: Country) => country.name` and `serialize = (country: Country) => country.code`.
+Bind them to `[itemToStringLabel]` and `[itemToStringValue]`. The comparator, filter and
+`onItemHighlighted` use the same item type. `filteredItems()` returns the flat filtered values,
+and `filteredCollection()` preserves groups.
+
 ### Async with multiple selection
 
 External filtering combined with `multiple` — nothing loads until the user types, picks become
 chips, and already-selected people stay available as new results stream in.
 
 <Canvas of={Stories.AsyncMultiple} />
+
+When migrating a typed `[(value)]` binding, use `signal<Country | null>(null)` for a single
+selection and `signal<Country[] | null>([])` with `multiple`. To keep an array-only state, bind
+`[value]="countries()"` and `(valueChange)="countries.set($event ?? [])"`. The multiple
+example uses this pattern for directory users.
 
 ### Creatable
 
@@ -327,6 +339,14 @@ implements `ControlValueAccessor`.
 `onValueChange` emits `{ value, reason, eventDetails }` and `onInputValueChange` emits
 `{ value, eventDetails }`; both are cancelable via `eventDetails.cancel()`. The root host exposes
 `data-disabled`.
+
+The selection type follows `multiple` and `selectionMode`. A boolean expression that can
+switch modes accepts either selection shape. `selectionMode="none"` emits the activated item
+through `onValueChange` without storing a selection. Use `RdxComboboxRoot<Country, true>` for
+a TypeScript reference to a multiple Root, or `RdxComboboxRoot<Country, false, 'multiple'>` for
+a Root configured by `selectionMode`. Classic Angular Forms use the CVA runtime contract.
+Signal Forms check the model against the inferred selection type. Render each item's actual value
+as `[value]="item"` since Angular checks a child directive's bindings independently of its Root.
 
 For externally animated exits, call `eventDetails.preventUnmountOnClose()` during a close request
 and call `root.unmount()` on the exported Root directive when the animation finishes.

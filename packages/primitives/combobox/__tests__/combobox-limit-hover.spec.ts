@@ -33,7 +33,7 @@ describe('Combobox limit', () => {
     let fixture: ComponentFixture<Host>;
     let host: Host;
 
-    function root(): RdxComboboxRoot {
+    function root() {
         return fixture.debugElement.query(By.directive(RdxComboboxRoot)).injector.get(RdxComboboxRoot);
     }
     function items(): HTMLElement[] {
