@@ -41,7 +41,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="components">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Components
@@ -58,7 +58,7 @@ import {
                                 @for (item of components; track item.title) {
                                     <li>
                                         <a
-                                            class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                            class="demo-navigation-menu-card-link block p-3 no-underline"
                                             rdxNavigationMenuLink
                                             href="#"
                                         >

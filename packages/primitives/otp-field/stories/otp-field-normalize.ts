@@ -18,32 +18,32 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="A"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="B"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="C"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="D"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="E"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="F"
                     rdxOtpFieldInput
                 />

@@ -26,7 +26,7 @@ import {
             <div class="demo-accordion-root overflow-hidden" rdxAccordionRoot multiple>
                 @for (retained of [false, true]; track retained) {
                     <div
-                        class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                        class="border-border overflow-hidden border-b last:border-b-0"
                         [value]="retained"
                         rdxAccordionItem
                     >

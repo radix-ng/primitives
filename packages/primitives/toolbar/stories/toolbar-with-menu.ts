@@ -44,7 +44,7 @@ import { RdxToolbarButton, RdxToolbarRoot, RdxToolbarSeparator } from '@radix-ng
 
             <ng-container #menu="rdxMenuRoot" rdxMenuRoot>
                 <button
-                    class="demo-toolbar-button focus-visible:ring-ring data-[popup-open]:bg-muted inline-flex h-8 items-center justify-center gap-1 px-2.5 focus-visible:ring-2"
+                    class="demo-toolbar-button data-[popup-open]:bg-muted inline-flex h-8 items-center justify-center gap-1 px-2.5"
                     rdxToolbarButton
                     rdxMenuTrigger
                 >

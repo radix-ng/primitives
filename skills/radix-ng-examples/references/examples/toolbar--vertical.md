@@ -47,7 +47,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
         >
             <div class="flex flex-col gap-1" [value]="alignment" rdxToggleGroup aria-label="Text alignment">
                 <button
-                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center focus-visible:ring-2"
+                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground inline-flex h-8 w-8 items-center justify-center"
                     rdxToggle
                     value="left"
                     aria-label="Align left"
@@ -55,7 +55,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
                     <svg lucideTextAlignStart size="16"></svg>
                 </button>
                 <button
-                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center focus-visible:ring-2"
+                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground inline-flex h-8 w-8 items-center justify-center"
                     rdxToggle
                     value="center"
                     aria-label="Align center"
@@ -63,7 +63,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
                     <svg lucideTextAlignCenter size="16"></svg>
                 </button>
                 <button
-                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center focus-visible:ring-2"
+                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground inline-flex h-8 w-8 items-center justify-center"
                     rdxToggle
                     value="right"
                     aria-label="Align right"
@@ -73,7 +73,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
             </div>
             <div class="bg-border mx-1 my-1 h-px" rdxToolbarSeparator orientation="horizontal"></div>
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
             >
                 Share

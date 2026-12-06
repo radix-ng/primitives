@@ -80,7 +80,7 @@ export const Default: Story = {
                         }
                         <button
                             rdxStepperTrigger
-                            class="flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)]"
+                            class="flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
                         >
                             <div
                                 rdxStepperIndicator
@@ -125,7 +125,7 @@ export const Vertical: Story = {
                         }
                         <button
                             rdxStepperTrigger
-                            class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)]"
+                            class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
                         >
                             <div
                                 rdxStepperIndicator

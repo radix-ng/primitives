@@ -26,14 +26,14 @@ import {
         <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
             <div class="demo-tabs-list flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                     disabled
@@ -41,7 +41,7 @@ import {
                     Password
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="team"
                 >

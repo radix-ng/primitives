@@ -19,9 +19,14 @@ test('combobox follows tracked DOM moves and updated metadata while retaining na
     });
     await gotoStory(page, 'primitives-combobox--reorder');
     const input = page.locator('[rdxComboboxInput]');
+    const control = page.locator('.demo-combobox-control');
     const options = page.locator('[rdxComboboxItem]');
     const highlighted = page.locator('[rdxComboboxItem][data-highlighted]');
     await input.focus();
+    await expect(control).toHaveCSS('outline-style', 'solid');
+    await expect(control).toHaveCSS('outline-width', '2px');
+    await expect(control).toHaveCSS('outline-offset', '-1px');
+    await expect(control).toHaveCSS('box-shadow', 'none');
     await input.press('ArrowDown');
     await expect(highlighted).toHaveText('Apple');
     const original = await options.elementHandles();

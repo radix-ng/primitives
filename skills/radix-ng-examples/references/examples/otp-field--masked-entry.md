@@ -28,27 +28,27 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
             </div>

@@ -55,7 +55,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="browse">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Browse
@@ -82,7 +82,7 @@ import {
                                 @for (cat of categories; track cat.value) {
                                     <li [value]="cat.value" rdxNavigationMenuItem>
                                         <button
-                                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 w-full items-center justify-start gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 w-full items-center justify-start gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                                             rdxNavigationMenuTrigger
                                         >
                                             {{ cat.label }}
@@ -93,7 +93,7 @@ import {
                                                 @for (link of cat.links; track link.title) {
                                                     <li>
                                                         <a
-                                                            class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                            class="demo-navigation-menu-card-link block p-3 no-underline"
                                                             rdxNavigationMenuLink
                                                             href="#"
                                                         >
@@ -120,7 +120,7 @@ import {
 
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >

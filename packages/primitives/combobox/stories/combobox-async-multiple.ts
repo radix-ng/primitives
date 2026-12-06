@@ -68,7 +68,7 @@ interface DirectoryUser {
             <div class="flex flex-col gap-1">
                 <label class="text-foreground text-sm font-medium" for="async-reviewers">Assign reviewers</label>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 data-[disabled]:opacity-50"
                     rdxComboboxAnchor
                 >
                     @if (value().length) {

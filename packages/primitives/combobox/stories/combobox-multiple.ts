@@ -42,7 +42,7 @@ import {
     template: `
         <div [(value)]="value" multiple rdxComboboxRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 data-[disabled]:opacity-50"
                 rdxComboboxAnchor
             >
                 @if (value().length) {

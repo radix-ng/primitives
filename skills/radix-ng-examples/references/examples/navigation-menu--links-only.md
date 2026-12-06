@@ -24,7 +24,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         active
                         href="#"
@@ -34,7 +34,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -43,7 +43,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -52,7 +52,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >

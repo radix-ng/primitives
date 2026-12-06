@@ -800,11 +800,7 @@ import {
     ],
     template: `
         <div class="demo-accordion-root w-[300px] overflow-hidden" [defaultValue]="['item-1']" rdxAccordionRoot>
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-1'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -824,7 +820,7 @@ import {
             </div>
 
             <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border overflow-hidden border-b last:border-b-0"
                 [value]="'item-2'"
                 disabled
                 rdxAccordionItem
@@ -849,11 +845,7 @@ import {
                 </div>
             </div>
 
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-3'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1025,11 +1017,7 @@ import {
     ],
     template: `
         <div class="demo-accordion-root w-[300px] overflow-hidden" [defaultValue]="['item-1']" rdxAccordionRoot>
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-1'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1048,11 +1036,7 @@ import {
                 </div>
             </div>
 
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-2'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1073,11 +1057,7 @@ import {
                 </div>
             </div>
 
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-3'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1135,7 +1115,7 @@ import {
             rdxAccordionRoot
         >
             <div
-                class="border-border focus-within:ring-ring demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0"
                 [value]="'item-1'"
                 rdxAccordionItem
             >
@@ -1158,7 +1138,7 @@ import {
             </div>
 
             <div
-                class="border-border focus-within:ring-ring demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0"
                 [value]="'item-2'"
                 [disabled]="true"
                 rdxAccordionItem
@@ -1184,7 +1164,7 @@ import {
             </div>
 
             <div
-                class="border-border focus-within:ring-ring demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0"
                 [value]="'item-3'"
                 rdxAccordionItem
             >
@@ -1244,7 +1224,7 @@ import {
         <div class="flex w-[300px] flex-col gap-3">
             <div class="demo-accordion-root overflow-hidden" [defaultValue]="['item-1']" rdxAccordionRoot>
                 <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                    class="border-border overflow-hidden border-b last:border-b-0"
                     [value]="'item-1'"
                     (onOpenChange)="log('Accessibility', $event)"
                     rdxAccordionItem
@@ -1268,7 +1248,7 @@ import {
                 </div>
 
                 <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                    class="border-border overflow-hidden border-b last:border-b-0"
                     [value]="'item-2'"
                     (onOpenChange)="log('Styling', $event)"
                     rdxAccordionItem
@@ -1349,11 +1329,7 @@ import {
                 rdxAccordionRoot
             >
                 @for (item of items; track item) {
-                    <div
-                        class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                        [value]="item"
-                        rdxAccordionItem
-                    >
+                    <div class="border-border overflow-hidden border-b last:border-b-0" [value]="item" rdxAccordionItem>
                         <h3 class="flex" rdxAccordionHeader>
                             <button
                                 class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1422,11 +1398,7 @@ import {
             <button class="demo-button" (click)="tall.set(!tall())" type="button">Change content size</button>
             <div class="demo-accordion-root overflow-hidden" rdxAccordionRoot>
                 @for (item of ['Details', 'Another item']; track item) {
-                    <div
-                        class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                        [value]="item"
-                        rdxAccordionItem
-                    >
+                    <div class="border-border overflow-hidden border-b last:border-b-0" [value]="item" rdxAccordionItem>
                         <h3 class="flex" rdxAccordionHeader>
                             <button
                                 class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1490,7 +1462,7 @@ import {
             <div class="demo-accordion-root overflow-hidden" rdxAccordionRoot multiple>
                 @for (retained of [false, true]; track retained) {
                     <div
-                        class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                        class="border-border overflow-hidden border-b last:border-b-0"
                         [value]="retained"
                         rdxAccordionItem
                     >
@@ -1571,11 +1543,7 @@ import {
             keepMounted
             rdxAccordionRoot
         >
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-1'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -1600,11 +1568,7 @@ import {
                 </div>
             </div>
 
-            <div
-                class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                [value]="'item-2'"
-                rdxAccordionItem
-            >
+            <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
                         class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -3044,7 +3008,7 @@ const TAGS = [
     template: `
         <div [(value)]="value" mode="both" rdxAutocompleteRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -3161,7 +3125,7 @@ const TAGS = [
     template: `
         <div [(value)]="value" autoHighlight rdxAutocompleteRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -3249,7 +3213,7 @@ interface Group {
     template: `
         <div #root="rdxAutocompleteRoot" [(value)]="value" [items]="groups" rdxAutocompleteRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -3376,7 +3340,7 @@ import {
     template: `
         <div #ac="rdxAutocompleteRoot" [(value)]="value" [limit]="8" rdxAutocompleteRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -3765,7 +3729,7 @@ const CITIES = ['Ankara', 'Bursa', 'Isparta', 'Iğdır', 'İstanbul', 'İzmir', 
 
             <div [(value)]="value" [locale]="locale()" rdxAutocompleteRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                     rdxAutocompleteInputGroup
                 >
                     <input
@@ -3970,7 +3934,7 @@ const top100Movies: Movie[] = [
     template: `
         <div [(value)]="value" [filter]="null" (onValueChange)="search($event.value)" rdxAutocompleteRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -4638,7 +4602,7 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
             rdxAutocompleteRoot
         >
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -4749,7 +4713,7 @@ import {
         <div class="flex flex-col gap-3">
             <div [formControl]="fruit" rdxAutocompleteRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                     rdxAutocompleteInputGroup
                 >
                     <input
@@ -4835,7 +4799,7 @@ import {
         <div class="flex flex-col gap-3">
             <div [(ngModel)]="value" rdxAutocompleteRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                     rdxAutocompleteInputGroup
                 >
                     <input
@@ -4924,8 +4888,8 @@ import {
         <form class="flex flex-col gap-3" (ngSubmit)="onSubmit()">
             <div [formControl]="fruit" [invalid]="showError()" rdxAutocompleteRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-                    [class]="showError() ? 'border-destructive focus-within:ring-destructive' : ''"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
+                    [class]="showError() ? 'border-destructive has-[input:focus]:outline-destructive' : ''"
                     rdxAutocompleteInputGroup
                 >
                     <input
@@ -5023,7 +4987,7 @@ import {
     template: `
         <div [(value)]="value" disabled rdxAutocompleteRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 rdxAutocompleteInputGroup
             >
                 <input
@@ -8701,9 +8665,7 @@ import { injectId } from '@radix-ng/primitives/core';
     template: `
         <div class="text-foreground flex flex-col items-start gap-1" [(value)]="value" rdxComboboxRoot>
             <label class="text-sm font-bold" [htmlFor]="inputId">Fruit</label>
-            <div
-                class="border-foreground bg-background focus-within:outline-ring relative flex h-8 w-56 max-w-full items-center border focus-within:outline-2 focus-within:-outline-offset-1"
-            >
+            <div class="demo-combobox-control relative flex h-8 w-56 max-w-full items-center">
                 <input
                     class="h-full w-full ps-2 pe-8 text-sm outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base"
                     [id]="inputId"
@@ -8896,9 +8858,7 @@ import { injectId } from '@radix-ng/primitives/core';
     template: `
         <div class="text-foreground flex flex-col items-start gap-1" [(value)]="value" rdxComboboxRoot>
             <label class="text-sm font-bold" [htmlFor]="inputId">Fruit</label>
-            <div
-                class="border-foreground bg-background focus-within:outline-ring relative flex h-8 w-56 max-w-full items-center border focus-within:outline-2 focus-within:-outline-offset-1"
-            >
+            <div class="demo-combobox-control relative flex h-8 w-56 max-w-full items-center">
                 <input
                     class="h-full w-full ps-2 pe-8 text-sm outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base"
                     [id]="inputId"
@@ -8990,9 +8950,7 @@ import {
     ],
     template: `
         <div [(value)]="value" disabled rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -9087,9 +9045,7 @@ import {
     ],
     template: `
         <div [(value)]="value" rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -9205,9 +9161,7 @@ import {
     ],
     template: `
         <div [(value)]="value" grid rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -9309,7 +9263,7 @@ import {
     template: `
         <div [(value)]="value" multiple rdxComboboxRoot>
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 data-[disabled]:opacity-50"
                 rdxComboboxAnchor
             >
                 @if (value().length) {
@@ -9454,7 +9408,7 @@ interface DirectoryUser {
             <div class="flex flex-col gap-1">
                 <label class="text-foreground text-sm font-medium" for="async-reviewer">Assign reviewer</label>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 >
                     <input
                         class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pr-16 pl-3"
@@ -9815,7 +9769,7 @@ interface DirectoryUser {
             <div class="flex flex-col gap-1">
                 <label class="text-foreground text-sm font-medium" for="async-reviewers">Assign reviewers</label>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 data-[disabled]:opacity-50"
                     rdxComboboxAnchor
                 >
                     @if (value().length) {
@@ -10201,7 +10155,7 @@ const CREATE = '__rdx_create__';
             rdxComboboxRoot
         >
             <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                class="demo-combobox-control relative inline-flex h-9 h-auto min-h-9 w-64 flex-wrap items-center gap-1 py-1 pl-1 data-[disabled]:opacity-50"
                 rdxComboboxAnchor
             >
                 @if (value().length) {
@@ -10513,9 +10467,7 @@ import {
             autoHighlight="always"
             rdxComboboxRoot
         >
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -10611,9 +10563,7 @@ import {
     ],
     template: `
         <div [(value)]="value" modal rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -10739,7 +10689,7 @@ interface ComboboxOpenChangeLogEntry {
                         rdxComboboxRoot
                     >
                         <div
-                            class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                            class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                         >
                             <input
                                 class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
@@ -10944,7 +10894,7 @@ import {
         <form class="flex flex-col gap-3">
             <div [formControl]="fruit" rdxComboboxRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                 >
                     <input
                         class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
@@ -11050,8 +11000,8 @@ import {
         <form class="flex flex-col gap-3" (ngSubmit)="onSubmit()">
             <div [formControl]="fruit" [invalid]="showError()" rdxComboboxRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-                    [class]="showError() ? 'border-destructive focus-within:ring-destructive' : ''"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
+                    [class]="showError() ? 'border-destructive has-[input:focus]:outline-destructive' : ''"
                 >
                     <input
                         class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
@@ -11170,9 +11120,7 @@ import {
     ],
     template: `
         <div [(value)]="value" rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -11259,9 +11207,7 @@ import {
     ],
     template: `
         <div [(value)]="value" rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput
@@ -11410,9 +11356,7 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
             rdxComboboxRoot
         >
             <label class="text-sm font-bold" [htmlFor]="inputId">Item</label>
-            <div
-                class="border-foreground bg-background focus-within:outline-ring relative flex h-8 w-56 max-w-full items-center border focus-within:outline-2 focus-within:-outline-offset-1"
-            >
+            <div class="demo-combobox-control relative flex h-8 w-56 max-w-full items-center">
                 <input
                     class="h-full w-full ps-2 pe-8 text-sm outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base"
                     [id]="inputId"
@@ -25940,7 +25884,7 @@ import {
                 @for (group of groups; track group.value) {
                     <li [value]="group.value" rdxNavigationMenuItem>
                         <button
-                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 w-full items-center justify-between gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 w-full items-center justify-between gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                             rdxNavigationMenuTrigger
                         >
                             {{ group.label }}
@@ -25953,7 +25897,7 @@ import {
                                     @for (link of group.links; track link) {
                                         <li>
                                             <a
-                                                class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                class="demo-navigation-menu-card-link block p-3 no-underline"
                                                 rdxNavigationMenuLink
                                                 href="#"
                                             >
@@ -26043,7 +25987,7 @@ import {
                 @for (group of groups; track group.value) {
                     <li [value]="group.value" rdxNavigationMenuItem>
                         <button
-                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                             rdxNavigationMenuTrigger
                         >
                             {{ group.label }}
@@ -26060,7 +26004,7 @@ import {
                                     @for (link of group.links; track link) {
                                         <li>
                                             <a
-                                                class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                class="demo-navigation-menu-card-link block p-3 no-underline"
                                                 rdxNavigationMenuLink
                                                 href="#"
                                             >
@@ -26124,7 +26068,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         active
                         href="#"
@@ -26134,7 +26078,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -26143,7 +26087,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -26152,7 +26096,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -26222,7 +26166,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="resources">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Resources
@@ -26400,7 +26344,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="components">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Components
@@ -26417,7 +26361,7 @@ import {
                                 @for (item of components; track item.title) {
                                     <li>
                                         <a
-                                            class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                            class="demo-navigation-menu-card-link block p-3 no-underline"
                                             rdxNavigationMenuLink
                                             href="#"
                                         >
@@ -26521,7 +26465,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="overview">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Overview
@@ -26538,7 +26482,7 @@ import {
                                 @for (item of overviewLinks; track item.href) {
                                     <li>
                                         <a
-                                            class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                            class="demo-navigation-menu-card-link block p-3 no-underline"
                                             [href]="item.href"
                                             rdxNavigationMenuLink
                                         >
@@ -26553,7 +26497,7 @@ import {
                                         <ul class="grid gap-2" rdxNavigationMenuList>
                                             <li rdxNavigationMenuItem value="handbook">
                                                 <button
-                                                    class="demo-navigation-menu-card-link demo-focus relative block h-full w-full p-3 pe-8 text-start no-underline"
+                                                    class="demo-navigation-menu-card-link relative block h-full w-full p-3 pe-8 text-start no-underline"
                                                     rdxNavigationMenuTrigger
                                                 >
                                                     <span class="demo-label mb-1">Handbook</span>
@@ -26573,7 +26517,7 @@ import {
                                                             @for (item of handbookLinks; track item.href) {
                                                                 <li>
                                                                     <a
-                                                                        class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                                        class="demo-navigation-menu-card-link block p-3 no-underline"
                                                                         [href]="item.href"
                                                                         rdxNavigationMenuLink
                                                                     >
@@ -26741,7 +26685,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="browse">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Browse
@@ -26768,7 +26712,7 @@ import {
                                 @for (cat of categories; track cat.value) {
                                     <li [value]="cat.value" rdxNavigationMenuItem>
                                         <button
-                                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 w-full items-center justify-start gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 w-full items-center justify-start gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                                             rdxNavigationMenuTrigger
                                         >
                                             {{ cat.label }}
@@ -26779,7 +26723,7 @@ import {
                                                 @for (link of cat.links; track link.title) {
                                                     <li>
                                                         <a
-                                                            class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                            class="demo-navigation-menu-card-link block p-3 no-underline"
                                                             rdxNavigationMenuLink
                                                             href="#"
                                                         >
@@ -26806,7 +26750,7 @@ import {
 
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label demo-focus flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -27831,38 +27775,38 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot, RdxOtpFieldSeparator } from '@radix-
             >
                 <div class="flex gap-2">
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                 </div>
                 <div class="text-muted-foreground px-1" rdxOtpFieldSeparator>—</div>
                 <div class="flex gap-2">
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                 </div>
@@ -27901,27 +27845,27 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                     rdxOtpFieldRoot
                 >
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                 </div>
@@ -27938,27 +27882,27 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                     rdxOtpFieldRoot
                 >
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                 </div>
@@ -28011,32 +27955,32 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="A"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="B"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="C"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="D"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="E"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="F"
                     rdxOtpFieldInput
                 />
@@ -28077,32 +28021,32 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="•"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="•"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="•"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="•"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="•"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     placeholder="•"
                     rdxOtpFieldInput
                 />
@@ -28140,27 +28084,27 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
             </div>
@@ -28272,27 +28216,27 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                     rdxOtpFieldRoot
                 >
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                     <input
-                        class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                        class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                         rdxOtpFieldInput
                     />
                 </div>
@@ -28349,27 +28293,27 @@ import { RdxOtpFieldInput, RdxOtpFieldRoot } from '@radix-ng/primitives/otp-fiel
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
             </div>
@@ -28412,27 +28356,27 @@ type Verification = { code: string };
                 rdxOtpFieldRoot
             >
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
                 <input
-                    class="demo-otp-field-slot placeholder:text-muted-foreground demo-focus size-10 shrink-0"
+                    class="demo-otp-field-slot placeholder:text-muted-foreground size-10 shrink-0"
                     rdxOtpFieldInput
                 />
             </div>
@@ -32702,7 +32646,7 @@ import {
     template: `
         <div [(value)]="value" multiple rdxSelectRoot>
             <button
-                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 min-w-52 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 min-w-52 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                 aria-label="Pick fruits"
                 rdxSelectTrigger
             >
@@ -32819,7 +32763,7 @@ import {
     template: `
         <ng-container [dir]="dir()" defaultValue="Apple" rdxSelectRoot>
             <button
-                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-64 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-64 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                 aria-label="Fruit"
                 rdxSelectTrigger
             >
@@ -32934,7 +32878,7 @@ interface SelectEventLogEntry {
                         rdxSelectRoot
                     >
                         <button
-                            class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                            class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                             aria-label="Select a framework"
                             rdxSelectTrigger
                         >
@@ -33179,7 +33123,7 @@ import {
             <div class="flex w-64 flex-col gap-2">
                 <div class="text-foreground text-sm font-medium" rdxSelectLabel>Fruit</div>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue>{{ display.slotText() }}</span>
@@ -33408,7 +33352,7 @@ import {
             <ng-container [(value)]="value" [items]="cities" rdxSelectRoot>
                 <div class="text-sm font-medium" rdxSelectLabel>Destination</div>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue>{{ display.slotText() }}</span>
@@ -33532,7 +33476,7 @@ import {
             <ng-container [(value)]="value" [items]="fruits()" defaultValue="apple" rdxSelectRoot>
                 <div class="text-sm font-medium" rdxSelectLabel>Live options</div>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue placeholder="Choose a fruit">
@@ -33686,7 +33630,7 @@ import {
             <ng-container [(value)]="value" [defaultValue]="initial()" rdxSelectRoot>
                 <div class="text-sm font-medium" rdxSelectLabel>Viewport edge</div>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue>{{ display.slotText() }}</span>
@@ -33861,7 +33805,7 @@ import {
             <ng-container [(value)]="value" [defaultValue]="initial()" rdxSelectRoot>
                 <div class="text-sm font-medium" rdxSelectLabel>Viewport edge</div>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue>{{ display.slotText() }}</span>
@@ -34032,7 +33976,7 @@ import {
                 <ng-container [(value)]="value" [modal]="false" rdxSelectRoot>
                     <div class="text-sm font-medium" rdxSelectLabel>Destination</div>
                     <button
-                        class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                        class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                         rdxSelectTrigger
                     >
                         <span #display="rdxSelectedValue" rdxSelectValue>{{ display.slotText() }}</span>
@@ -34311,7 +34255,7 @@ import {
             >
                 <div class="text-sm font-medium" rdxSelectLabel>Fruit</div>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue>{{ display.slotText() }}</span>
@@ -34533,7 +34477,7 @@ interface ShippingMethod {
 
             <ng-container #root="rdxSelectRoot" [value]="shippingMethods[0]" [isItemEqualToValue]="'id'" rdxSelectRoot>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 min-w-64 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 min-w-64 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     aria-labelledby="shipping-method-label"
                     rdxSelectTrigger
                 >
@@ -34799,7 +34743,7 @@ import {
 
                 <div [formControl]="fruit" rdxSelectRoot rdxNgControlField>
                     <button
-                        class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                        class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                         rdxSelectTrigger
                     >
                         <span #selectedValue="rdxSelectedValue" rdxSelectValue placeholder="Select a fruit…">
@@ -34927,7 +34871,7 @@ import {
 
                 <div #fruitModel="ngModel" [(ngModel)]="fruit" name="fruit" rdxSelectRoot rdxNgControlField>
                     <button
-                        class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                        class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                         rdxSelectTrigger
                     >
                         <span #selectedValue="rdxSelectedValue" rdxSelectValue placeholder="Select a fruit…">
@@ -35335,7 +35279,7 @@ import { SelectTypedControl } from './select-typed-control';
                     <p class="text-muted-foreground text-xs">Choose the country you live in.</p>
                 }
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-full items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     rdxSelectTrigger
                 >
                     <span #display="rdxSelectedValue" rdxSelectValue placeholder="Choose a country">
@@ -35451,7 +35395,7 @@ import {
         <div class="flex max-w-sm flex-col gap-4">
             <div [(value)]="value" [multiple]="false" [items]="items" [highlightItemOnHover]="hover()" rdxSelectRoot>
                 <button
-                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-56 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                    class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-56 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                     aria-label="Preferred language"
                     rdxSelectTrigger
                 >
@@ -35594,7 +35538,7 @@ import {
     template: `
         <ng-container rdxSelectRoot>
             <button
-                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 min-w-40 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 min-w-40 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                 aria-label="Customise options"
                 rdxSelectTrigger
             >
@@ -35728,7 +35672,7 @@ import {
     template: `
         <ng-container [value]="fruit()" [modal]="modal()" rdxSelectRoot>
             <button
-                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 min-w-40 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 min-w-40 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                 aria-label="Customise options"
                 rdxSelectTrigger
             >
@@ -35856,7 +35800,7 @@ import {
     template: `
         <ng-container [value]="fruit()" rdxSelectRoot>
             <button
-                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 min-w-40 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 min-w-40 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
                 aria-label="Customise options"
                 rdxSelectTrigger
             >
@@ -36009,7 +35953,7 @@ import {
     ],
     template: `
         <button
-            class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:ring-destructive/30 demo-focus inline-flex min-h-9 w-64 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+            class="demo-select-trigger data-[placeholder]:text-muted-foreground data-[invalid]:border-destructive data-[invalid]:aria-invalid:focus-visible:outline-destructive inline-flex min-h-9 w-64 items-center justify-between gap-2 px-3 py-1.5 disabled:opacity-50 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
             rdxSelectTrigger
         >
             <span #display="rdxSelectedValue" [placeholder]="placeholder()" rdxSelectValue>
@@ -38353,7 +38297,7 @@ Adheres to the [Slider WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/
             }
             <button
                 rdxStepperTrigger
-                class="flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)]"
+                class="flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
                 <div
                     rdxStepperIndicator
@@ -38466,7 +38410,7 @@ Stepper orientation by default. Supply `orientation` to override it for this sep
             }
             <button
                 rdxStepperTrigger
-                class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)]"
+                class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
                 <div
                     rdxStepperIndicator
@@ -39201,21 +39145,21 @@ import {
         <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
             <div class="demo-tabs-list flex" rdxTabsList activateOnFocus>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                 >
                     Password
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="team"
                 >
@@ -39265,21 +39209,21 @@ import {
         >
             <div class="border-border bg-muted/30 flex w-40 shrink-0 flex-col border-r" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center justify-start px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center justify-start px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center justify-start px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center justify-start px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                 >
                     Password
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center justify-start px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center justify-start px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="team"
                 >
@@ -39325,14 +39269,14 @@ import {
         <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
             <div class="demo-tabs-list flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                     disabled
@@ -39340,7 +39284,7 @@ import {
                     Password
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring relative inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background relative inline-flex h-10 items-center justify-center px-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="team"
                 >
@@ -39380,21 +39324,21 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
         <div class="demo-tabs-root w-[460px] overflow-hidden" rdxTabsRoot defaultValue="overview">
             <div class="demo-tabs-list relative flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground focus-visible:ring-ring relative inline-flex h-11 items-center justify-center px-5 focus-visible:ring-2"
+                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
                     rdxTabsTab
                     value="overview"
                 >
                     Overview
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground focus-visible:ring-ring relative inline-flex h-11 items-center justify-center px-5 focus-visible:ring-2"
+                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
                     rdxTabsTab
                     value="activity"
                 >
                     Activity
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground focus-visible:ring-ring relative inline-flex h-11 items-center justify-center px-5 focus-visible:ring-2"
+                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
                     rdxTabsTab
                     value="settings"
                 >
@@ -39443,14 +39387,14 @@ import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/pr
         <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
             <div class="demo-tabs-list flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                 >
@@ -39525,14 +39469,14 @@ import { RdxTabsList, RdxTabsPanel, RdxTabsPanelPresence, RdxTabsRoot, RdxTabsTa
         <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
             <div class="demo-tabs-list flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                 >
@@ -42964,7 +42908,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
         >
             <div class="flex flex-col gap-1" [value]="alignment" rdxToggleGroup aria-label="Text alignment">
                 <button
-                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center focus-visible:ring-2"
+                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground inline-flex h-8 w-8 items-center justify-center"
                     rdxToggle
                     value="left"
                     aria-label="Align left"
@@ -42972,7 +42916,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
                     <svg lucideTextAlignStart size="16"></svg>
                 </button>
                 <button
-                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center focus-visible:ring-2"
+                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground inline-flex h-8 w-8 items-center justify-center"
                     rdxToggle
                     value="center"
                     aria-label="Align center"
@@ -42980,7 +42924,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
                     <svg lucideTextAlignCenter size="16"></svg>
                 </button>
                 <button
-                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center focus-visible:ring-2"
+                    class="demo-toolbar-toggle data-[pressed]:bg-primary data-[pressed]:text-primary-foreground inline-flex h-8 w-8 items-center justify-center"
                     rdxToggle
                     value="right"
                     aria-label="Align right"
@@ -42990,7 +42934,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
             </div>
             <div class="bg-border mx-1 my-1 h-px" rdxToolbarSeparator orientation="horizontal"></div>
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
             >
                 Share
@@ -43043,13 +42987,13 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
     template: `
         <div class="demo-toolbar-root flex w-fit items-center gap-1 p-1" rdxToolbarRoot aria-label="Formatting options">
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
             >
                 Bold
             </button>
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
                 disabled
             >
@@ -43057,7 +43001,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
             </button>
             <div class="bg-border mx-1 h-5 w-px" rdxToolbarSeparator orientation="vertical"></div>
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
             >
                 Underline
@@ -43119,7 +43063,7 @@ import { RdxToolbarButton, RdxToolbarRoot, RdxToolbarSeparator } from '@radix-ng
 
             <ng-container #menu="rdxMenuRoot" rdxMenuRoot>
                 <button
-                    class="demo-toolbar-button focus-visible:ring-ring data-[popup-open]:bg-muted inline-flex h-8 items-center justify-center gap-1 px-2.5 focus-visible:ring-2"
+                    class="demo-toolbar-button data-[popup-open]:bg-muted inline-flex h-8 items-center justify-center gap-1 px-2.5"
                     rdxToolbarButton
                     rdxMenuTrigger
                 >

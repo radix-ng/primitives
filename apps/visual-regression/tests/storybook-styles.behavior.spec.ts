@@ -37,6 +37,17 @@ const motionCases = [
     }
 ] as const;
 
+const focusCases = [
+    { story: 'accordion--keep-mounted', control: '[rdxAccordionTrigger]', wrapper: '[rdxAccordionItem]' },
+    { story: 'autocomplete--auto-highlight', control: '[rdxAutocompleteInput]', outline: '.demo-combobox-control' },
+    { story: 'navigation-menu--links', control: '[rdxNavigationMenuLink]' },
+    { story: 'otp-field--placeholder', control: '[rdxOtpFieldInput]' },
+    { story: 'select--live-layout', control: '[rdxSelectTrigger]' },
+    { story: 'stepper--default', control: '[rdxStepperTrigger]' },
+    { story: 'tabs--animated', control: '[rdxTabsTab]' },
+    { story: 'toolbar--with-menu', control: '[rdxMenuTrigger]' }
+];
+
 test('Native checkbox labels activate the button in standalone and grouped stories', async ({ page }) => {
     await story(page, 'checkbox--default', 'light');
     const terms = page.getByRole('checkbox', { name: 'Accept terms and conditions.' });
@@ -60,6 +71,27 @@ test('A wrapping native label selects its radio option', async ({ page }) => {
 });
 
 for (const theme of ['light', 'dark']) {
+    test(`Shared demo styles draw one focus indicator in ${theme}`, async ({ page }) => {
+        for (const example of focusCases) {
+            await test.step(example.story, async () => {
+                await story(page, example.story, theme);
+                const control = page.locator(example.control).first();
+                const indicator = example.outline ? page.locator(example.outline).first() : control;
+                await expect(control).toBeVisible();
+                const initialShadow = await indicator.evaluate((element) => getComputedStyle(element).boxShadow);
+                await page.keyboard.press('Tab');
+                await control.focus();
+                await expect(control).toBeFocused();
+                await expect(indicator).toHaveCSS('outline-style', 'solid');
+                await expect(indicator).toHaveCSS('outline-width', '2px');
+                await expect(indicator).toHaveCSS('box-shadow', initialShadow);
+                if (example.wrapper)
+                    await expect(page.locator(example.wrapper).first()).toHaveCSS('box-shadow', 'none');
+                if (example.outline) await expect(control).toHaveCSS('outline-style', 'none');
+            });
+        }
+    });
+
     test(`Switch hero toggles with the keyboard and shows focus in ${theme}`, async ({ page, browserName }) => {
         await story(page, 'switch--default', theme);
         const control = page.getByRole('switch', { name: 'Notifications', exact: true });

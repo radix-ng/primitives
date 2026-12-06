@@ -27,11 +27,7 @@ import { DemoPage } from '../shared/demo-page';
             description="A vertically stacked set of interactive headings that each reveal a section of content."
         >
             <div class="demo-accordion-root w-[360px] overflow-hidden" [defaultValue]="['item-1']" rdxAccordionRoot>
-                <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                    [value]="'item-1'"
-                    rdxAccordionItem
-                >
+                <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
                             class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -49,11 +45,7 @@ import { DemoPage } from '../shared/demo-page';
                         <div class="px-5 py-4">Yes. It adheres to the WAI-ARIA design pattern.</div>
                     </div>
                 </div>
-                <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                    [value]="'item-2'"
-                    rdxAccordionItem
-                >
+                <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
                             class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
@@ -73,11 +65,7 @@ import { DemoPage } from '../shared/demo-page';
                         </div>
                     </div>
                 </div>
-                <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                    [value]="'item-3'"
-                    rdxAccordionItem
-                >
+                <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
                             class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"

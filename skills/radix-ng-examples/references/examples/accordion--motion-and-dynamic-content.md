@@ -33,11 +33,7 @@ import {
             <button class="demo-button" (click)="tall.set(!tall())" type="button">Change content size</button>
             <div class="demo-accordion-root overflow-hidden" rdxAccordionRoot>
                 @for (item of ['Details', 'Another item']; track item) {
-                    <div
-                        class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                        [value]="item"
-                        rdxAccordionItem
-                    >
+                    <div class="border-border overflow-hidden border-b last:border-b-0" [value]="item" rdxAccordionItem>
                         <h3 class="flex" rdxAccordionHeader>
                             <button
                                 class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"

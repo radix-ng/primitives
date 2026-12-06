@@ -17,7 +17,7 @@ import { RdxStepperModule } from '@radix-ng/primitives/stepper';
         <div class="mx-auto w-full text-center">
             <div class="flex w-full items-center gap-2">
                 <button
-                    class="border-border bg-background text-foreground hover:bg-muted flex h-8 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border shadow-sm focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
+                    class="border-border bg-background text-foreground hover:bg-muted focus-visible:outline-ring flex h-8 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="isFirstStep()"
                     (click)="prevStep()"
                     aria-label="Prev step"
@@ -33,7 +33,7 @@ import { RdxStepperModule } from '@radix-ng/primitives/stepper';
                             rdxStepperItem
                         >
                             <button
-                                class="flex w-full flex-col items-start gap-2 rounded-full focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)]"
+                                class="focus-visible:outline-ring flex w-full flex-col items-start gap-2 rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2"
                                 rdxStepperTrigger
                             >
                                 <div
@@ -48,7 +48,7 @@ import { RdxStepperModule } from '@radix-ng/primitives/stepper';
                 </div>
 
                 <button
-                    class="border-border bg-background text-foreground hover:bg-muted flex h-8 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border shadow-sm focus-visible:[box-shadow:inset_0_0_0_2px_var(--ring)] disabled:cursor-not-allowed disabled:opacity-50"
+                    class="border-border bg-background text-foreground hover:bg-muted focus-visible:outline-ring flex h-8 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="isLastStep()"
                     (click)="nextStep()"
                     aria-label="Next step"

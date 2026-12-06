@@ -12,14 +12,14 @@ import { RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } from '@radix-ng/pr
         <div class="demo-tabs-root w-[420px] overflow-hidden" rdxTabsRoot defaultValue="account">
             <div class="demo-tabs-list flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="account"
                 >
                     Account
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background focus-visible:ring-ring inline-flex h-10 items-center justify-center px-4 focus-visible:ring-2 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
+                    class="demo-tabs-tab data-[active]:text-foreground data-[active]:bg-background inline-flex h-10 items-center justify-center px-4 data-[active]:shadow-[inset_0_-2px_0_0_var(--primary)]"
                     rdxTabsTab
                     value="password"
                 >

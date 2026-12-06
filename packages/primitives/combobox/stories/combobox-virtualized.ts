@@ -50,9 +50,7 @@ import { injectVirtualizer } from '@tanstack/angular-virtual';
             rdxComboboxRoot
         >
             <label class="text-sm font-bold" [htmlFor]="inputId">Item</label>
-            <div
-                class="border-foreground bg-background focus-within:outline-ring relative flex h-8 w-56 max-w-full items-center border focus-within:outline-2 focus-within:-outline-offset-1"
-            >
+            <div class="demo-combobox-control relative flex h-8 w-56 max-w-full items-center">
                 <input
                     class="h-full w-full ps-2 pe-8 text-sm outline-none placeholder:text-neutral-500 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base"
                     [id]="inputId"

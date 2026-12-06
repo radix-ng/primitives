@@ -22,21 +22,21 @@ import { RdxTabsIndicator, RdxTabsList, RdxTabsPanel, RdxTabsRoot, RdxTabsTab } 
         <div class="demo-tabs-root w-[460px] overflow-hidden" rdxTabsRoot defaultValue="overview">
             <div class="demo-tabs-list relative flex" rdxTabsList>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground focus-visible:ring-ring relative inline-flex h-11 items-center justify-center px-5 focus-visible:ring-2"
+                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
                     rdxTabsTab
                     value="overview"
                 >
                     Overview
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground focus-visible:ring-ring relative inline-flex h-11 items-center justify-center px-5 focus-visible:ring-2"
+                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
                     rdxTabsTab
                     value="activity"
                 >
                     Activity
                 </button>
                 <button
-                    class="demo-tabs-tab data-[active]:text-foreground focus-visible:ring-ring relative inline-flex h-11 items-center justify-center px-5 focus-visible:ring-2"
+                    class="demo-tabs-tab data-[active]:text-foreground relative inline-flex h-11 items-center justify-center px-5"
                     rdxTabsTab
                     value="settings"
                 >

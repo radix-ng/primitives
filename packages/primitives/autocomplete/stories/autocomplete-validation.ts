@@ -36,8 +36,8 @@ import {
         <form class="flex flex-col gap-3" (ngSubmit)="onSubmit()">
             <div [formControl]="fruit" [invalid]="showError()" rdxAutocompleteRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-                    [class]="showError() ? 'border-destructive focus-within:ring-destructive' : ''"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
+                    [class]="showError() ? 'border-destructive has-[input:focus]:outline-destructive' : ''"
                     rdxAutocompleteInputGroup
                 >
                     <input

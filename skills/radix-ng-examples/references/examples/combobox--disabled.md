@@ -39,9 +39,7 @@ import {
     ],
     template: `
         <div [(value)]="value" disabled rdxComboboxRoot>
-            <div
-                class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
-            >
+            <div class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50">
                 <input
                     class="demo-combobox-input placeholder:text-muted-foreground h-full w-full pr-9 pl-3"
                     rdxComboboxInput

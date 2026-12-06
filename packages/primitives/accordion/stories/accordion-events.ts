@@ -23,7 +23,7 @@ import {
         <div class="flex w-[300px] flex-col gap-3">
             <div class="demo-accordion-root overflow-hidden" [defaultValue]="['item-1']" rdxAccordionRoot>
                 <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                    class="border-border overflow-hidden border-b last:border-b-0"
                     [value]="'item-1'"
                     (onOpenChange)="log('Accessibility', $event)"
                     rdxAccordionItem
@@ -47,7 +47,7 @@ import {
                 </div>
 
                 <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                    class="border-border overflow-hidden border-b last:border-b-0"
                     [value]="'item-2'"
                     (onOpenChange)="log('Styling', $event)"
                     rdxAccordionItem

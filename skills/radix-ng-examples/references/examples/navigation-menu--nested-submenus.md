@@ -51,7 +51,7 @@ import {
             <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="overview">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                         rdxNavigationMenuTrigger
                     >
                         Overview
@@ -68,7 +68,7 @@ import {
                                 @for (item of overviewLinks; track item.href) {
                                     <li>
                                         <a
-                                            class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                            class="demo-navigation-menu-card-link block p-3 no-underline"
                                             [href]="item.href"
                                             rdxNavigationMenuLink
                                         >
@@ -83,7 +83,7 @@ import {
                                         <ul class="grid gap-2" rdxNavigationMenuList>
                                             <li rdxNavigationMenuItem value="handbook">
                                                 <button
-                                                    class="demo-navigation-menu-card-link demo-focus relative block h-full w-full p-3 pe-8 text-start no-underline"
+                                                    class="demo-navigation-menu-card-link relative block h-full w-full p-3 pe-8 text-start no-underline"
                                                     rdxNavigationMenuTrigger
                                                 >
                                                     <span class="demo-label mb-1">Handbook</span>
@@ -103,7 +103,7 @@ import {
                                                             @for (item of handbookLinks; track item.href) {
                                                                 <li>
                                                                     <a
-                                                                        class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                                        class="demo-navigation-menu-card-link block p-3 no-underline"
                                                                         [href]="item.href"
                                                                         rdxNavigationMenuLink
                                                                     >

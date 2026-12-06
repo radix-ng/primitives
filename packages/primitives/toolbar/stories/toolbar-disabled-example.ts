@@ -30,13 +30,13 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
     template: `
         <div class="demo-toolbar-root flex w-fit items-center gap-1 p-1" rdxToolbarRoot aria-label="Formatting options">
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
             >
                 Bold
             </button>
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
                 disabled
             >
@@ -44,7 +44,7 @@ import { RdxToolbarButton, RdxToolbarLink, RdxToolbarRoot, RdxToolbarSeparator }
             </button>
             <div class="bg-border mx-1 h-5 w-px" rdxToolbarSeparator orientation="vertical"></div>
             <button
-                class="demo-toolbar-button focus-visible:ring-ring inline-flex h-8 items-center justify-center px-2.5 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                class="demo-toolbar-button inline-flex h-8 items-center justify-center px-2.5 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                 rdxToolbarButton
             >
                 Underline

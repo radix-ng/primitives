@@ -37,7 +37,7 @@ import {
                 @for (group of groups; track group.value) {
                     <li [value]="group.value" rdxNavigationMenuItem>
                         <button
-                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted demo-focus flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
                             rdxNavigationMenuTrigger
                         >
                             {{ group.label }}
@@ -54,7 +54,7 @@ import {
                                     @for (link of group.links; track link) {
                                         <li>
                                             <a
-                                                class="demo-navigation-menu-card-link demo-focus block p-3 no-underline"
+                                                class="demo-navigation-menu-card-link block p-3 no-underline"
                                                 rdxNavigationMenuLink
                                                 href="#"
                                             >

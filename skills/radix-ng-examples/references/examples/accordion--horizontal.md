@@ -36,7 +36,7 @@ import {
             rdxAccordionRoot
         >
             <div
-                class="border-border focus-within:ring-ring demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0"
                 [value]="'item-1'"
                 rdxAccordionItem
             >
@@ -59,7 +59,7 @@ import {
             </div>
 
             <div
-                class="border-border focus-within:ring-ring demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0"
                 [value]="'item-2'"
                 [disabled]="true"
                 rdxAccordionItem
@@ -85,7 +85,7 @@ import {
             </div>
 
             <div
-                class="border-border focus-within:ring-ring demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
+                class="border-border demo-accordion-item-h flex overflow-hidden border-b last:border-r-0 last:border-b-0"
                 [value]="'item-3'"
                 rdxAccordionItem
             >

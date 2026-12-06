@@ -58,7 +58,7 @@ const CITIES = ['Ankara', 'Bursa', 'Isparta', 'Iğdır', 'İstanbul', 'İzmir', 
 
             <div [(value)]="value" [locale]="locale()" rdxAutocompleteRoot>
                 <div
-                    class="demo-combobox-control focus-within:ring-ring focus-within:ring-offset-background relative inline-flex h-9 w-64 items-center focus-within:ring-2 focus-within:ring-offset-2 data-[disabled]:opacity-50"
+                    class="demo-combobox-control relative inline-flex h-9 w-64 items-center data-[disabled]:opacity-50"
                     rdxAutocompleteInputGroup
                 >
                     <input

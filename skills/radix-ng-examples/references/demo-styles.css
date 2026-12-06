@@ -536,7 +536,7 @@
     }
 
     .demo-combobox-control {
-        @apply border-foreground bg-background focus-within:outline-ring border focus-within:outline-2 focus-within:-outline-offset-1;
+        @apply border-foreground bg-background has-[input:focus]:outline-ring border has-[input:focus]:outline-2 has-[input:focus]:-outline-offset-1;
     }
 
     .demo-combobox-input {

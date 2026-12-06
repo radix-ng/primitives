@@ -22,11 +22,7 @@ import {
     template: `
         <div class="demo-accordion-root w-[300px] overflow-hidden" [defaultValue]="['item-1']" rdxAccordionRoot>
             @for (item of items; track item.id) {
-                <div
-                    class="border-border focus-within:ring-ring overflow-hidden border-b last:border-b-0 focus-within:relative focus-within:z-[1] focus-within:ring-2 focus-within:outline-none focus-within:ring-inset"
-                    [value]="item.id"
-                    rdxAccordionItem
-                >
+                <div class="border-border overflow-hidden border-b last:border-b-0" [value]="item.id" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
                             class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
