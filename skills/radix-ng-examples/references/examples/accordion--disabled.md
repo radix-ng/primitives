@@ -5,6 +5,7 @@
 > Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs, verify the API against the installed package.
 
 Disable the whole accordion via `disabled` on the root, or a single item via `disabled` on the item.
+The trigger's `data-disabled` attribute applies the muted text and disabled cursor styles and suppresses the hover background.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -33,7 +34,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -57,7 +58,7 @@ import {
             >
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -78,7 +79,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >

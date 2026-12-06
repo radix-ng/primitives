@@ -30,7 +30,7 @@ import { DemoPage } from '../shared/demo-page';
                 <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
-                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                             type="button"
                             rdxAccordionTrigger
                         >
@@ -48,7 +48,7 @@ import { DemoPage } from '../shared/demo-page';
                 <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
-                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                             type="button"
                             rdxAccordionTrigger
                         >
@@ -68,7 +68,7 @@ import { DemoPage } from '../shared/demo-page';
                 <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                     <h3 class="flex" rdxAccordionHeader>
                         <button
-                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                             type="button"
                             rdxAccordionTrigger
                         >

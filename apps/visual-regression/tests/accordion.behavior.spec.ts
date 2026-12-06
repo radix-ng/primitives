@@ -1,5 +1,41 @@
 import { expect, test } from '@playwright/test';
 
+for (const theme of ['light', 'dark']) {
+    test(`Accordion docs distinguish disabled triggers in ${theme} mode`, async ({ page }) => {
+        await page.goto(`/iframe.html?id=primitives-accordion--docs&viewMode=docs&globals=theme:${theme}#disabled`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+        const demo = page.locator('accordion-disabled-example');
+        const enabled = demo.getByRole('button', { name: 'Is it accessible?' });
+        const disabled = demo.getByRole('button', { name: 'Is it unstyled?' });
+        await expect(enabled).toBeEnabled();
+        await expect(disabled).toBeDisabled();
+        await expect(disabled).toHaveAttribute('data-disabled', '');
+        await expect(disabled).not.toHaveCSS('color', await enabled.evaluate((el) => getComputedStyle(el).color));
+        await expect(disabled).toHaveCSS('cursor', 'not-allowed');
+
+        const restingBackground = await disabled.evaluate((el) => getComputedStyle(el).backgroundColor);
+        await disabled.hover();
+        await expect(disabled).toHaveCSS('background-color', restingBackground);
+        await enabled.hover();
+        await expect(enabled).not.toHaveCSS('background-color', restingBackground);
+
+        const disabledColor = await disabled.evaluate((el) => getComputedStyle(el).color);
+        await page.goto(
+            `/iframe.html?id=primitives-accordion--default&viewMode=story&args=disabled:true&globals=theme:${theme}`
+        );
+        const root = page.locator('[rdxAccordionRoot]');
+        await expect(root).toHaveAttribute('data-disabled', '');
+        const triggers = root.getByRole('button');
+        await expect(triggers).toHaveCount(3);
+        for (const trigger of await triggers.all()) {
+            await expect(trigger).toBeDisabled();
+            await expect(trigger).toHaveCSS('color', disabledColor);
+            await expect(trigger).toHaveCSS('cursor', 'not-allowed');
+        }
+    });
+}
+
 test('Accordion array two-way binding accepts requests and honors cancellation', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));

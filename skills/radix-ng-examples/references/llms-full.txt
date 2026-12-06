@@ -591,7 +591,7 @@ import {
                 <div class="border-border not-first:border-t" [value]="item.id" rdxAccordionItem>
                     <h3 rdxAccordionHeader>
                         <button
-                            class="hover:not-data-disabled:bg-muted focus-visible:outline-ring group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-start text-sm font-normal select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-2"
+                            class="demo-accordion-trigger group flex w-full items-center justify-between gap-4 px-3 py-2 text-start select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-offset-0"
                             type="button"
                             rdxAccordionTrigger
                         >
@@ -723,7 +723,7 @@ import {
                 <div class="border-border not-first:border-t" [value]="item.id" rdxAccordionItem>
                     <h3 rdxAccordionHeader>
                         <button
-                            class="hover:not-data-disabled:bg-muted focus-visible:outline-ring group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-start text-sm font-normal select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-2"
+                            class="demo-accordion-trigger group flex w-full items-center justify-between gap-4 px-3 py-2 text-start select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-offset-0"
                             type="button"
                             rdxAccordionTrigger
                         >
@@ -775,6 +775,7 @@ export class AccordionDefaultStory {
 ### Disabled
 
 Disable the whole accordion via `disabled` on the root, or a single item via `disabled` on the item.
+The trigger's `data-disabled` attribute applies the muted text and disabled cursor styles and suppresses the hover background.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -803,7 +804,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -827,7 +828,7 @@ import {
             >
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -848,7 +849,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -907,7 +908,7 @@ import {
             <div class="border-foreground border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start aria-disabled:opacity-60"
+                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -932,7 +933,7 @@ import {
             <div class="border-foreground border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start aria-disabled:opacity-60"
+                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -959,7 +960,7 @@ import {
             <div class="border-foreground border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start aria-disabled:opacity-60"
+                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1020,7 +1021,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1039,7 +1040,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1060,7 +1061,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1121,7 +1122,7 @@ import {
             >
                 <div class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl] aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl]"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1145,7 +1146,7 @@ import {
             >
                 <div class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl] aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl]"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1170,7 +1171,7 @@ import {
             >
                 <div class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl] aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl]"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1231,7 +1232,7 @@ import {
                 >
                     <h3 class="flex" rdxAccordionHeader>
                         <button
-                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                             type="button"
                             rdxAccordionTrigger
                         >
@@ -1255,7 +1256,7 @@ import {
                 >
                     <h3 class="flex" rdxAccordionHeader>
                         <button
-                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                            class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                             type="button"
                             rdxAccordionTrigger
                         >
@@ -1332,7 +1333,7 @@ import {
                     <div class="border-border overflow-hidden border-b last:border-b-0" [value]="item" rdxAccordionItem>
                         <h3 class="flex" rdxAccordionHeader>
                             <button
-                                class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                                class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                                 rdxAccordionTrigger
                             >
                                 {{ item }}
@@ -1401,7 +1402,7 @@ import {
                     <div class="border-border overflow-hidden border-b last:border-b-0" [value]="item" rdxAccordionItem>
                         <h3 class="flex" rdxAccordionHeader>
                             <button
-                                class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                                class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                                 rdxAccordionTrigger
                             >
                                 {{ item }}
@@ -1468,7 +1469,7 @@ import {
                     >
                         <h3 class="flex" rdxAccordionHeader>
                             <button
-                                class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                                class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                                 rdxAccordionTrigger
                             >
                                 {{ retained ? 'Keep state' : 'Reset state' }}
@@ -1546,7 +1547,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -1571,7 +1572,7 @@ import {
             <div class="border-border overflow-hidden border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5 aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 w-full flex-1 items-center justify-between px-5"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -46907,7 +46908,7 @@ import {
                 <div class="border-border not-first:border-t" [value]="item.id" rdxAccordionItem>
                     <h3 rdxAccordionHeader>
                         <button
-                            class="hover:not-data-disabled:bg-muted focus-visible:outline-ring group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-start text-sm font-normal select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-2"
+                            class="demo-accordion-trigger group flex w-full items-center justify-between gap-4 px-3 py-2 text-start select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-offset-0"
                             type="button"
                             rdxAccordionTrigger
                         >

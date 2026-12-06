@@ -42,7 +42,7 @@ import {
             >
                 <div class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl] aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl]"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -66,7 +66,7 @@ import {
             >
                 <div class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl] aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl]"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -91,7 +91,7 @@ import {
             >
                 <div class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl] aria-disabled:opacity-60"
+                        class="demo-accordion-trigger flex h-12 h-full w-full flex-1 items-center justify-between px-0 px-5 py-5 [writing-mode:vertical-rl]"
                         type="button"
                         rdxAccordionTrigger
                     >

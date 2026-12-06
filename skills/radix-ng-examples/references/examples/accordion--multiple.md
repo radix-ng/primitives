@@ -40,7 +40,7 @@ import {
             <div class="border-foreground border-b last:border-b-0" [value]="'item-1'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start aria-disabled:opacity-60"
+                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -65,7 +65,7 @@ import {
             <div class="border-foreground border-b last:border-b-0" [value]="'item-2'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start aria-disabled:opacity-60"
+                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start"
                         type="button"
                         rdxAccordionTrigger
                     >
@@ -92,7 +92,7 @@ import {
             <div class="border-foreground border-b last:border-b-0" [value]="'item-3'" rdxAccordionItem>
                 <h3 class="flex" rdxAccordionHeader>
                     <button
-                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start aria-disabled:opacity-60"
+                        class="demo-accordion-trigger group flex min-h-9 w-full flex-1 items-center justify-between gap-4 px-3 py-2 text-start"
                         type="button"
                         rdxAccordionTrigger
                     >

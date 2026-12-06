@@ -42,7 +42,7 @@ import {
                 <div class="border-border not-first:border-t" [value]="item.id" rdxAccordionItem>
                     <h3 rdxAccordionHeader>
                         <button
-                            class="hover:not-data-disabled:bg-muted focus-visible:outline-ring group flex w-full items-center justify-between gap-4 bg-transparent px-3 py-2 text-start text-sm font-normal select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-2"
+                            class="demo-accordion-trigger group flex w-full items-center justify-between gap-4 px-3 py-2 text-start select-none focus-visible:relative focus-visible:z-1 focus-visible:outline-offset-0"
                             type="button"
                             rdxAccordionTrigger
                         >
