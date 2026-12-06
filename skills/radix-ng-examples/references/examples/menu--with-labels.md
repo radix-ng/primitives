@@ -18,11 +18,13 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Foods</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Foods
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
                     @for (group of foodGroups; track $index) {
@@ -34,7 +36,7 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
                             }
                             @for (food of group.foods; track food.value) {
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     [disabled]="food.disabled ?? false"
                                     (onSelect)="handleSelect(food.value)"
                                     rdxMenuItem
@@ -44,7 +46,7 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
                             }
                         </div>
                         @if ($index < foodGroups.length - 1) {
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                         }
                     }
                 </div>

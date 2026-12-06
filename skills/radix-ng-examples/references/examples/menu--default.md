@@ -44,24 +44,24 @@ import {
                     class="demo-popup demo-popup-motion min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                     rdxMenuPopup
                 >
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Tab
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Window
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         rdxMenuItem
                     >
                         New Private Window
                     </button>
                     <div class="bg-foreground mx-1 my-1 h-px" rdxMenuSeparator></div>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Save Page As…
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Print…
                     </button>
                 </div>

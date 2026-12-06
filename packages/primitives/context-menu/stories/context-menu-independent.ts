@@ -39,18 +39,18 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-56! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-56! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             aria-label="Workspace actions"
                             rdxMenuPopup
                         >
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('New file')"
                                 rdxMenuItem
                             >
                                 New file
                             </div>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                             <ng-container rdxContextMenuRoot>
                                 <div
                                     class="demo-menu-context-area data-[popup-open]:bg-muted m-1 flex min-h-24 flex-col items-center justify-center gap-1 p-4 text-center data-[popup-open]:border-solid"
@@ -69,19 +69,19 @@ import {
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-44! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-44! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             aria-label="Image actions"
                                             rdxMenuPopup
                                         >
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Copy image')"
                                                 rdxMenuItem
                                             >
                                                 Copy image
                                             </div>
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Save image')"
                                                 rdxMenuItem
                                             >

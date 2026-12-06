@@ -46,29 +46,31 @@ import {
     ],
     template: `
         <ng-container #menu="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Project</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Project
+            </button>
 
             @if (menu.open()) {
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             rdxMenuItem
                         >
                             Rename
                         </button>
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             rdxMenuItem
                         >
                             Duplicate
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             (click)="deleteOpen.set(true)"
                             rdxMenuItem
                         >

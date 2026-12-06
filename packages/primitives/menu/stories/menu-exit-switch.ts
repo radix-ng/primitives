@@ -73,7 +73,7 @@ interface MailMenu {
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="8" align="start" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div rdxMenuViewport>
@@ -81,7 +81,7 @@ interface MailMenu {
                                     <div class="demo-menu-group-label px-2 py-1.5">{{ root.payload()?.label }}</div>
                                     @for (item of root.payload()?.items; track item.id) {
                                         <button
-                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                             rdxMenuItem
                                         >
                                             {{ item.label }}

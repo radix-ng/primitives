@@ -69,18 +69,18 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-44! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-44! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Open')"
                                 rdxMenuItem
                             >
                                 Open
                             </div>
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Duplicate')"
                                 rdxMenuItem
                             >
@@ -88,7 +88,7 @@ import {
                             </div>
                             <ng-container rdxMenuRoot>
                                 <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[popup-open]:bg-muted relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                     rdxMenuSubTrigger
                                 >
                                     Share
@@ -99,23 +99,23 @@ import {
                                         class="z-50 data-[closed]:pointer-events-none"
                                         side="right"
                                         align="start"
-                                        sideOffset="8"
+                                        sideOffset="-4"
                                         alignOffset="-4"
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-40! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-40! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             rdxMenuPopup
                                         >
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Copy link')"
                                                 rdxMenuItem
                                             >
                                                 Copy link
                                             </div>
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Send by email')"
                                                 rdxMenuItem
                                             >

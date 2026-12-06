@@ -9,6 +9,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-async',
@@ -26,18 +27,18 @@ import {
     template: `
         <div class="grid gap-4">
             <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
                     {{ nested() ? 'Documents' : 'Recent documents' }}
                 </button>
                 <ng-template [keepMounted]="true" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             @if (nested()) {
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('New document')"
                                     rdxMenuItem
                                 >
@@ -45,7 +46,7 @@ import {
                                 </button>
                                 <ng-container #recent="rdxMenuRoot" rdxMenuRoot>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                         rdxMenuSubTrigger
                                     >
                                         Recent documents
@@ -54,13 +55,14 @@ import {
                                     <ng-template [keepMounted]="true" rdxMenuPortal>
                                         <div
                                             class="z-50 data-[closed]:pointer-events-none"
+                                            [sideOffset]="submenuOffset"
+                                            [alignOffset]="submenuOffset"
                                             side="right"
                                             align="start"
-                                            sideOffset="4"
                                             rdxMenuPositioner
                                         >
                                             <div
-                                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                 rdxMenuPopup
                                             >
                                                 @if (documents.isLoading()) {
@@ -70,7 +72,7 @@ import {
                                                 }
                                                 @for (document of documents.value() ?? []; track document) {
                                                     <button
-                                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                         (onSelect)="selected.set(document)"
                                                         rdxMenuItem
                                                     >
@@ -89,7 +91,7 @@ import {
                                 }
                                 @for (document of documents.value() ?? []; track document) {
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         (onSelect)="selected.set(document)"
                                         rdxMenuItem
                                     >
@@ -107,6 +109,8 @@ import {
     `
 })
 export class RdxMenuAsyncComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     readonly nested = input(false);
     private readonly root = viewChild<RdxMenuRoot>('root');
     private readonly recent = viewChild<RdxMenuRoot>('recent');

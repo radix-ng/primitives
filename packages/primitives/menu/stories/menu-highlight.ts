@@ -16,7 +16,9 @@ import {
     template: `
         <section class="grid w-80 gap-4">
             <ng-container (onItemHighlighted)="highlight.set($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Command preview</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Command preview
+                </button>
                 <div
                     class="z-50 data-[closed]:pointer-events-none"
                     *rdxMenuPortal
@@ -25,33 +27,27 @@ import {
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Open file
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [disabled]="true"
                             rdxMenuItem
                         >
                             Save file
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             label="Export document"
                             rdxMenuItem
                         >
                             Export…
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Print document
                         </button>
                     </div>

@@ -17,15 +17,17 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Options</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Options
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
                     <label
-                        class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [checked]="checkedState()"
                         (onCheckedChange)="handleSelectAll()"
                         rdxMenuCheckboxItem
@@ -34,14 +36,14 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
                             class="pointer-events-none absolute start-2 top-1/2 flex size-3.5 -translate-y-1/2 items-center justify-center"
                             rdxMenuCheckboxItemIndicator
                         >
-                            ✓
+                            {{ checkedState() === 'indeterminate' ? '−' : '✓' }}
                         </span>
                         Select All
                     </label>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                     @for (item of options(); track item) {
                         <label
-                            class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             [checked]="selectedItems().includes(item)"
                             (onCheckedChange)="handleSelection(item)"
                             rdxMenuCheckboxItem

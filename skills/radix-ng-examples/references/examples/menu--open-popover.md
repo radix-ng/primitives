@@ -64,32 +64,30 @@ import {
                 </label>
             </div>
             <ng-container (onOpenChange)="change($event)" (onOpenChangeComplete)="complete($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 w-fit px-4" #anchor rdxMenuTrigger>
+                <button
+                    class="demo-button demo-button-outline data-popup-open:bg-muted h-9 w-fit px-4"
+                    #anchor
+                    rdxMenuTrigger
+                >
                     Document actions
                 </button>
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="editor.set(true)"
                                 rdxMenuItem
                             >
                                 Rename document…
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Duplicate
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Archive
                             </button>
                         </div>

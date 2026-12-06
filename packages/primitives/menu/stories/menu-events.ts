@@ -24,34 +24,35 @@ import {
                 Cancel next close
             </label>
             <ng-container (onOpenChange)="change($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" [id]="triggerId()" rdxMenuTrigger>
+                <button
+                    class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4"
+                    [id]="triggerId()"
+                    rdxMenuTrigger
+                >
                     Menu events
                 </button>
                 <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         [id]="popupId()"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (onSelect)="selected.set('Run action')"
                             rdxMenuItem
                         >
                             Run action
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [closeOnClick]="false"
                             (onSelect)="rename()"
                             rdxMenuItem
                         >
                             Rename parts
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Close menu
                         </button>
                     </div>

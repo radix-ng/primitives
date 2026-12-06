@@ -44,6 +44,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-lifecycle',
@@ -85,21 +86,20 @@ import {
                     Cancel next close
                 </label>
             </div>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Menu lifecycle</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Menu lifecycle
+            </button>
             <ng-template [keepMounted]="keep()" rdxMenuPortal>
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-64 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-64 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             New tab
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             #notifications="rdxMenuCheckboxItem"
                             rdxMenuCheckboxItem
                         >
@@ -110,7 +110,7 @@ import {
                         </button>
                         <ng-container rdxMenuRoot>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                 rdxMenuSubTrigger
                             >
                                 More actions
@@ -118,18 +118,19 @@ import {
                             <div
                                 class="z-50 data-[closed]:pointer-events-none"
                                 *rdxMenuPortal
+                                [sideOffset]="submenuOffset"
+                                [alignOffset]="submenuOffset"
                                 side="right"
                                 align="start"
-                                sideOffset="4"
                                 rdxMenuPositioner
                             >
                                 <div
-                                    class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                                    class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                                     data-testid="lifecycle-submenu"
                                     rdxMenuPopup
                                 >
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         Archive
@@ -137,10 +138,7 @@ import {
                                 </div>
                             </div>
                         </ng-container>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Close menu
                         </button>
                     </div>
@@ -164,6 +162,8 @@ import {
     `
 })
 export class RdxMenuLifecycleComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly defer = signal(false);
     protected readonly keep = signal(false);
     protected readonly cancelNext = signal(false);

@@ -10,6 +10,7 @@ import {
     RdxMenuTrigger,
     type RdxMenuOpenChange
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-focus-return',
@@ -90,11 +91,13 @@ import {
             </div>
             <button class="demo-button demo-button-outline h-9 px-4" #returnTarget>Return target</button>
             <ng-container (onOpenChange)="change('Parent', $event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Focus policies</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Focus policies
+                </button>
                 <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             [finalFocus]="policy(rootMode(), returnTarget)"
                             rdxMenuPopup
                         >
@@ -108,7 +111,7 @@ import {
                             }
                             <ng-container (onOpenChange)="change('Child', $event)" rdxMenuRoot>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                     rdxMenuSubTrigger
                                 >
                                     More commands
@@ -116,17 +119,18 @@ import {
                                 <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                                     <div
                                         class="z-50 data-[closed]:pointer-events-none"
+                                        [sideOffset]="submenuOffset"
+                                        [alignOffset]="submenuOffset"
                                         side="right"
-                                        sideOffset="4"
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             [finalFocus]="policy(childMode(), parentField()?.nativeElement)"
                                             rdxMenuPopup
                                         >
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 rdxMenuItem
                                             >
                                                 Run command
@@ -135,10 +139,7 @@ import {
                                     </div>
                                 </ng-template>
                             </ng-container>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Close menu
                             </button>
                         </div>
@@ -152,6 +153,8 @@ import {
     `
 })
 export class RdxMenuFocusReturnComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly rootMode = signal('auto');
     protected readonly childMode = signal('auto');
     protected readonly cancelParent = signal(false);

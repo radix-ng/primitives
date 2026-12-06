@@ -42,11 +42,13 @@ import {
                 {{ showTarget() ? 'Remove container' : 'Create container' }}
             </button>
             <ng-container [modal]="false" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Actions
+                </button>
                 <ng-template [container]="target()?.nativeElement ?? null" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div rdxMenuGroup>
@@ -58,14 +60,14 @@ import {
                                     Commands
                                 </div>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('Edit')"
                                     rdxMenuItem
                                 >
                                     Edit
                                 </button>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('Duplicate')"
                                     rdxMenuItem
                                 >

@@ -34,6 +34,60 @@ async function openFindSubmenu(page: Page): Promise<void> {
     await expect(page.locator(findSubmenu)).toBeVisible();
 }
 
+for (const { theme, rtl } of [
+    { theme: 'light', rtl: false },
+    { theme: 'dark', rtl: true }
+]) {
+    test(`submenu overlaps its parent and highlights the current item in ${theme}`, async ({ page }) => {
+        await gotoStory(page, `primitives-menu--nested${rtl ? '-rtl' : ''}&globals=theme:${theme}`);
+        await page.locator('[rdxMenuTrigger]').first().click();
+
+        const trigger = page.getByRole('menuitem', { name: rtl ? 'بحث' : 'Find', exact: true });
+        const child = page.getByRole('menuitem', { name: rtl ? 'بحث في الويب…' : 'Search Web…', exact: true });
+        const popup = child.locator('xpath=..');
+        await trigger.hover();
+        await expect(child).toBeVisible();
+        await expect(trigger).toHaveAttribute('data-highlighted', '');
+        await expect(trigger).toHaveAttribute('data-popup-open', '');
+        await expect(trigger).toHaveCSS('outline-style', 'none');
+
+        await expect
+            .poll(async () => {
+                const anchor = (await trigger.boundingBox())!;
+                const submenu = (await popup.boundingBox())!;
+                const overlap = rtl ? submenu.x + submenu.width - anchor.x : anchor.x + anchor.width - submenu.x;
+                return [Math.round(overlap), Math.round(anchor.y - submenu.y)];
+            })
+            .toEqual([4, 4]);
+
+        const popupId = await popup.getAttribute('id');
+        expect(
+            await trigger.evaluate(
+                (element, { rtl, popupId }) => {
+                    const anchor = element.getBoundingClientRect();
+                    const x = rtl ? anchor.left + 2 : anchor.right - 2;
+                    return (
+                        document.elementFromPoint(x, anchor.y + anchor.height / 2)?.closest('[rdxMenuPopup]')?.id ===
+                        popupId
+                    );
+                },
+                { rtl, popupId }
+            )
+        ).toBe(true);
+
+        const itemFill = (element: Element) => getComputedStyle(element, '::before').backgroundColor;
+        const highlight = await trigger.evaluate(itemFill);
+        await child.hover();
+        await expect(child).toHaveAttribute('data-highlighted', '');
+        await expect(trigger).not.toHaveAttribute('data-highlighted');
+        await expect(trigger).toHaveAttribute('data-popup-open', '');
+        expect(await child.evaluate(itemFill)).toBe(highlight);
+        const openFill = await trigger.evaluate(itemFill);
+        expect(openFill).not.toBe(highlight);
+        expect(openFill).not.toBe('rgba(0, 0, 0, 0)');
+    });
+}
+
 async function traverseGraceArea(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
     // Test a continuous 60Hz gesture. CI protocol latency must not turn a ten-step traversal into
     // a deliberate pause beyond the native hover intent's 40ms rest budget. Mouse events/positions
@@ -107,7 +161,7 @@ for (const fractional of [false, true])
                     .poll(async () => {
                         const trigger = (await page.locator(findRtl).boundingBox())!;
                         const child = (await page.locator(findRtlSubmenu).boundingBox())!;
-                        return Math.abs(child.x + child.width - (trigger.x - 4));
+                        return Math.abs(child.x + child.width - (trigger.x + 4));
                     })
                     .toBeLessThan(1);
             }

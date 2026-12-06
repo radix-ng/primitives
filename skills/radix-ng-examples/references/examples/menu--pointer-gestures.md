@@ -48,7 +48,7 @@ import {
             </p>
             <ng-container rdxMenuRoot>
                 <button
-                    class="demo-button demo-button-outline h-9 px-4"
+                    class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4"
                     [openOnHover]="true"
                     [delay]="180"
                     [closeDelay]="80"
@@ -58,25 +58,25 @@ import {
                 </button>
                 <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="8" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('New tab')"
                             rdxMenuItem
                         >
                             New tab
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [disabled]="true"
                             rdxMenuItem
                         >
                             Unavailable
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('Save page')"
                             rdxMenuItem
                         >

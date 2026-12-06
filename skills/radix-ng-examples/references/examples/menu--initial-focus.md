@@ -22,6 +22,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-initial-focus',
@@ -84,17 +85,19 @@ import {
                 </div>
             </div>
             <ng-container rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Actions
+                </button>
                 <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             @if (nested()) {
                                 <ng-container rdxMenuRoot>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                         [disabled]="allDisabled()"
                                         rdxMenuSubTrigger
                                     >
@@ -103,16 +106,17 @@ import {
                                     <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                                         <div
                                             class="z-50 data-[closed]:pointer-events-none"
+                                            [sideOffset]="submenuOffset"
+                                            [alignOffset]="submenuOffset"
                                             side="right"
-                                            sideOffset="4"
                                             rdxMenuPositioner
                                         >
                                             <div
-                                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                 rdxMenuPopup
                                             >
                                                 <button
-                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                     [disabled]="firstDisabled() || allDisabled()"
                                                     (onSelect)="selected.set('First child command')"
                                                     rdxMenuItem
@@ -120,7 +124,7 @@ import {
                                                     First child command
                                                 </button>
                                                 <button
-                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                     [disabled]="allDisabled()"
                                                     (onSelect)="selected.set('Second child command')"
                                                     rdxMenuItem
@@ -133,7 +137,7 @@ import {
                                 </ng-container>
                             }
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 [disabled]="firstDisabled() || allDisabled()"
                                 (onSelect)="selected.set('First command')"
                                 rdxMenuItem
@@ -141,7 +145,7 @@ import {
                                 First command
                             </button>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 [disabled]="allDisabled()"
                                 (onSelect)="selected.set('Second command')"
                                 rdxMenuItem
@@ -158,6 +162,8 @@ import {
     `
 })
 export class RdxMenuInitialFocusComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly firstDisabled = signal(true);
     protected readonly allDisabled = signal(false);
     protected readonly keepMounted = signal(false);

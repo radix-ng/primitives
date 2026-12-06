@@ -51,16 +51,18 @@ import {
                 Trap focus in editor
             </label>
             <ng-container (openChange)="closeEditorOnMenuClose($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 w-fit px-4" rdxMenuTrigger>Quick actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 w-fit px-4" rdxMenuTrigger>
+                    Quick actions
+                </button>
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup w-56 min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup w-56 min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <ng-container [(open)]="editorOpen" [modal]="trap() ? 'trap-focus' : false" rdxPopoverRoot>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     [closeOnClick]="false"
                                     rdxMenuItem
                                     rdxPopoverTrigger
@@ -101,16 +103,10 @@ import {
                                     </div>
                                 </ng-template>
                             </ng-container>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Duplicate
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Archive
                             </button>
                         </div>

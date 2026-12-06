@@ -2466,29 +2466,31 @@ import {
     ],
     template: `
         <ng-container #menu="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Project</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Project
+            </button>
 
             @if (menu.open()) {
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             rdxMenuItem
                         >
                             Rename
                         </button>
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             rdxMenuItem
                         >
                             Duplicate
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             (click)="deleteOpen.set(true)"
                             rdxMenuItem
                         >
@@ -11697,19 +11699,19 @@ import {
                     class="demo-popup demo-popup-motion min-w-56! min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                     rdxMenuPopup
                 >
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Back
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ [</span>
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         rdxMenuItem
                     >
                         Forward
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ ]</span>
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Reload
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ R</span>
                     </button>
@@ -11717,40 +11719,35 @@ import {
                     <!-- More Tools submenu -->
                     <ng-container #moreSub="rdxMenuRoot" rdxMenuRoot>
                         <button
-                            class="demo-menu-option flex w-full items-center justify-between gap-2 px-4 py-2 text-start"
+                            class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                             rdxMenuSubTrigger
                         >
                             More Tools
-                            <span class="text-xs opacity-70">›</span>
+                            <span
+                                class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                aria-hidden="true"
+                            ></span>
                         </button>
                         <div
                             class="z-50 data-[closed]:pointer-events-none"
                             *rdxMenuPortal
                             side="right"
                             align="start"
-                            sideOffset="4"
+                            sideOffset="-4"
+                            alignOffset="-4"
                             rdxMenuPositioner
                         >
                             <div
                                 class="demo-popup demo-popup-motion min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                                 rdxMenuPopup
                             >
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Save Page As…
                                 </button>
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Create Shortcut…
                                 </button>
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Name Window…
                                 </button>
                             </div>
@@ -11760,7 +11757,7 @@ import {
                     <div class="bg-foreground mx-1 my-1 h-px" rdxMenuSeparator></div>
 
                     <button
-                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [(checked)]="showBookmarks"
                         type="button"
                         rdxMenuCheckboxItem
@@ -11776,7 +11773,7 @@ import {
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ B</span>
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [(checked)]="showFullUrls"
                         type="button"
                         rdxMenuCheckboxItem
@@ -11796,7 +11793,7 @@ import {
                     <div [(value)]="person" rdxMenuRadioGroup>
                         <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>People</div>
                         <button
-                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             type="button"
                             value="pedro"
                             rdxMenuRadioItem
@@ -11811,7 +11808,7 @@ import {
                             Pedro Duarte
                         </button>
                         <button
-                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             type="button"
                             value="colm"
                             rdxMenuRadioItem
@@ -11960,19 +11957,19 @@ import {
                     class="demo-popup demo-popup-motion min-w-56! min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                     rdxMenuPopup
                 >
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Back
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ [</span>
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         rdxMenuItem
                     >
                         Forward
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ ]</span>
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Reload
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ R</span>
                     </button>
@@ -11980,40 +11977,35 @@ import {
                     <!-- More Tools submenu -->
                     <ng-container #moreSub="rdxMenuRoot" rdxMenuRoot>
                         <button
-                            class="demo-menu-option flex w-full items-center justify-between gap-2 px-4 py-2 text-start"
+                            class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                             rdxMenuSubTrigger
                         >
                             More Tools
-                            <span class="text-xs opacity-70">›</span>
+                            <span
+                                class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                aria-hidden="true"
+                            ></span>
                         </button>
                         <div
                             class="z-50 data-[closed]:pointer-events-none"
                             *rdxMenuPortal
                             side="right"
                             align="start"
-                            sideOffset="4"
+                            sideOffset="-4"
+                            alignOffset="-4"
                             rdxMenuPositioner
                         >
                             <div
                                 class="demo-popup demo-popup-motion min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                                 rdxMenuPopup
                             >
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Save Page As…
                                 </button>
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Create Shortcut…
                                 </button>
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Name Window…
                                 </button>
                             </div>
@@ -12023,7 +12015,7 @@ import {
                     <div class="bg-foreground mx-1 my-1 h-px" rdxMenuSeparator></div>
 
                     <button
-                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [(checked)]="showBookmarks"
                         type="button"
                         rdxMenuCheckboxItem
@@ -12039,7 +12031,7 @@ import {
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ B</span>
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [(checked)]="showFullUrls"
                         type="button"
                         rdxMenuCheckboxItem
@@ -12059,7 +12051,7 @@ import {
                     <div [(value)]="person" rdxMenuRadioGroup>
                         <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>People</div>
                         <button
-                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             type="button"
                             value="pedro"
                             rdxMenuRadioItem
@@ -12074,7 +12066,7 @@ import {
                             Pedro Duarte
                         </button>
                         <button
-                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             type="button"
                             value="colm"
                             rdxMenuRadioItem
@@ -12158,14 +12150,14 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-56! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-56! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div [(value)]="person" rdxMenuRadioGroup>
                                 <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>People</div>
                                 @for (option of people; track option.value) {
                                     <button
-                                        class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                                         [value]="option.value"
                                         type="button"
                                         rdxMenuRadioItem
@@ -12181,12 +12173,12 @@ import {
                                     </button>
                                 }
                             </div>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                             <div [(value)]="theme" rdxMenuRadioGroup>
                                 <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>Theme</div>
                                 @for (option of themes; track option.value) {
                                     <button
-                                        class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                                         [value]="option.value"
                                         type="button"
                                         rdxMenuRadioItem
@@ -12265,25 +12257,25 @@ import { RdxMenuItem, RdxMenuPopup, RdxMenuPortal, RdxMenuPositioner } from '@ra
                             rdxMenuPositioner
                         >
                             <div
-                                class="demo-menu-popup min-w-40! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                class="demo-menu-popup min-w-40! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                 rdxMenuPopup
                             >
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     type="button"
                                     rdxMenuItem
                                 >
                                     Back
                                 </button>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     type="button"
                                     rdxMenuItem
                                 >
                                     Forward
                                 </button>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     type="button"
                                     rdxMenuItem
                                 >
@@ -12380,18 +12372,18 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-44! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-44! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Open')"
                                 rdxMenuItem
                             >
                                 Open
                             </div>
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Duplicate')"
                                 rdxMenuItem
                             >
@@ -12399,7 +12391,7 @@ import {
                             </div>
                             <ng-container rdxMenuRoot>
                                 <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[popup-open]:bg-muted relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                     rdxMenuSubTrigger
                                 >
                                     Share
@@ -12410,23 +12402,23 @@ import {
                                         class="z-50 data-[closed]:pointer-events-none"
                                         side="right"
                                         align="start"
-                                        sideOffset="8"
+                                        sideOffset="-4"
                                         alignOffset="-4"
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-40! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-40! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             rdxMenuPopup
                                         >
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Copy link')"
                                                 rdxMenuItem
                                             >
                                                 Copy link
                                             </div>
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Send by email')"
                                                 rdxMenuItem
                                             >
@@ -12532,18 +12524,18 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-44! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-44! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Open')"
                                 rdxMenuItem
                             >
                                 Open
                             </div>
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Duplicate')"
                                 rdxMenuItem
                             >
@@ -12551,7 +12543,7 @@ import {
                             </div>
                             <ng-container rdxMenuRoot>
                                 <div
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[popup-open]:bg-muted relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                     rdxMenuSubTrigger
                                 >
                                     Share
@@ -12562,23 +12554,23 @@ import {
                                         class="z-50 data-[closed]:pointer-events-none"
                                         side="right"
                                         align="start"
-                                        sideOffset="8"
+                                        sideOffset="-4"
                                         alignOffset="-4"
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-40! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-40! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             rdxMenuPopup
                                         >
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Copy link')"
                                                 rdxMenuItem
                                             >
                                                 Copy link
                                             </div>
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Send by email')"
                                                 rdxMenuItem
                                             >
@@ -12654,18 +12646,18 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-56! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-56! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             aria-label="Workspace actions"
                             rdxMenuPopup
                         >
                             <div
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('New file')"
                                 rdxMenuItem
                             >
                                 New file
                             </div>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                             <ng-container rdxContextMenuRoot>
                                 <div
                                     class="demo-menu-context-area data-[popup-open]:bg-muted m-1 flex min-h-24 flex-col items-center justify-center gap-1 p-4 text-center data-[popup-open]:border-solid"
@@ -12684,19 +12676,19 @@ import {
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-44! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-44! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             aria-label="Image actions"
                                             rdxMenuPopup
                                         >
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Copy image')"
                                                 rdxMenuItem
                                             >
                                                 Copy image
                                             </div>
                                             <div
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set('Save image')"
                                                 rdxMenuItem
                                             >
@@ -15065,30 +15057,32 @@ import {
     ],
     template: `
         <ng-container #menu="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Actions</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Actions
+            </button>
 
             @if (menu.open()) {
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             rdxMenuItem
                         >
                             Duplicate
                         </button>
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             (click)="renameOpen.set(true)"
                             rdxMenuItem
                         >
                             Rename…
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                         <button
-                            class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                             rdxMenuItem
                         >
                             Archive
@@ -18889,24 +18883,24 @@ import {
                     class="demo-popup demo-popup-motion min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                     rdxMenuPopup
                 >
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Tab
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Window
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         rdxMenuItem
                     >
                         New Private Window
                     </button>
                     <div class="bg-foreground mx-1 my-1 h-px" rdxMenuSeparator></div>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Save Page As…
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Print…
                     </button>
                 </div>
@@ -19178,7 +19172,7 @@ const menus: MenuContent[] = [
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-0! p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] p-0! data-[closed]:pointer-events-none data-[closed]:hidden"
                         [class]="animated() ? popupAnimation : ''"
                         rdxMenuPopup
                     >
@@ -19193,7 +19187,7 @@ const menus: MenuContent[] = [
                                         }
                                         @for (item of group.items; track item) {
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 text-start data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set(item)"
                                                 rdxMenuItem
                                             >
@@ -19202,7 +19196,7 @@ const menus: MenuContent[] = [
                                         }
                                     </div>
                                     @if (!$last) {
-                                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                                     }
                                 }
                             </div>
@@ -19377,7 +19371,7 @@ const menus: MenuContent[] = [
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-0! p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] p-0! data-[closed]:pointer-events-none data-[closed]:hidden"
                         [class]="animated() ? popupAnimation : ''"
                         rdxMenuPopup
                     >
@@ -19392,7 +19386,7 @@ const menus: MenuContent[] = [
                                         }
                                         @for (item of group.items; track item) {
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 text-start data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set(item)"
                                                 rdxMenuItem
                                             >
@@ -19401,7 +19395,7 @@ const menus: MenuContent[] = [
                                         }
                                     </div>
                                     @if (!$last) {
-                                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                                     }
                                 }
                             </div>
@@ -19568,7 +19562,7 @@ const menus: MenuContent[] = [
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-0! p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] p-0! data-[closed]:pointer-events-none data-[closed]:hidden"
                         [class]="animated() ? popupAnimation : ''"
                         rdxMenuPopup
                     >
@@ -19583,7 +19577,7 @@ const menus: MenuContent[] = [
                                         }
                                         @for (item of group.items; track item) {
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 text-start data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set(item)"
                                                 rdxMenuItem
                                             >
@@ -19592,7 +19586,7 @@ const menus: MenuContent[] = [
                                         }
                                     </div>
                                     @if (!$last) {
-                                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                                     }
                                 }
                             </div>
@@ -19723,7 +19717,7 @@ interface MailMenu {
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="8" align="start" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div rdxMenuViewport>
@@ -19731,7 +19725,7 @@ interface MailMenu {
                                     <div class="demo-menu-group-label px-2 py-1.5">{{ root.payload()?.label }}</div>
                                     @for (item of root.payload()?.items; track item.id) {
                                         <button
-                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                             rdxMenuItem
                                         >
                                             {{ item.label }}
@@ -19847,24 +19841,24 @@ import {
                     class="demo-popup demo-popup-motion min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                     rdxMenuPopup
                 >
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Tab
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Window
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         rdxMenuItem
                     >
                         New Private Window
                     </button>
                     <div class="bg-foreground mx-1 my-1 h-px" rdxMenuSeparator></div>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Save Page As…
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Print…
                     </button>
                 </div>
@@ -19895,6 +19889,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-initial-focus',
@@ -19957,17 +19952,19 @@ import {
                 </div>
             </div>
             <ng-container rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Actions
+                </button>
                 <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             @if (nested()) {
                                 <ng-container rdxMenuRoot>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                         [disabled]="allDisabled()"
                                         rdxMenuSubTrigger
                                     >
@@ -19976,16 +19973,17 @@ import {
                                     <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                                         <div
                                             class="z-50 data-[closed]:pointer-events-none"
+                                            [sideOffset]="submenuOffset"
+                                            [alignOffset]="submenuOffset"
                                             side="right"
-                                            sideOffset="4"
                                             rdxMenuPositioner
                                         >
                                             <div
-                                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                 rdxMenuPopup
                                             >
                                                 <button
-                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                     [disabled]="firstDisabled() || allDisabled()"
                                                     (onSelect)="selected.set('First child command')"
                                                     rdxMenuItem
@@ -19993,7 +19991,7 @@ import {
                                                     First child command
                                                 </button>
                                                 <button
-                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                     [disabled]="allDisabled()"
                                                     (onSelect)="selected.set('Second child command')"
                                                     rdxMenuItem
@@ -20006,7 +20004,7 @@ import {
                                 </ng-container>
                             }
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 [disabled]="firstDisabled() || allDisabled()"
                                 (onSelect)="selected.set('First command')"
                                 rdxMenuItem
@@ -20014,7 +20012,7 @@ import {
                                 First command
                             </button>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 [disabled]="allDisabled()"
                                 (onSelect)="selected.set('Second command')"
                                 rdxMenuItem
@@ -20031,6 +20029,8 @@ import {
     `
 })
 export class RdxMenuInitialFocusComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly firstDisabled = signal(true);
     protected readonly allDisabled = signal(false);
     protected readonly keepMounted = signal(false);
@@ -20079,11 +20079,13 @@ import {
                 {{ showTarget() ? 'Remove container' : 'Create container' }}
             </button>
             <ng-container [modal]="false" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Actions
+                </button>
                 <ng-template [container]="target()?.nativeElement ?? null" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div rdxMenuGroup>
@@ -20095,14 +20097,14 @@ import {
                                     Commands
                                 </div>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('Edit')"
                                     rdxMenuItem
                                 >
                                     Edit
                                 </button>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('Duplicate')"
                                     rdxMenuItem
                                 >
@@ -20154,6 +20156,7 @@ import {
     RdxMenuTrigger,
     type RdxMenuOpenChange
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-focus-return',
@@ -20234,11 +20237,13 @@ import {
             </div>
             <button class="demo-button demo-button-outline h-9 px-4" #returnTarget>Return target</button>
             <ng-container (onOpenChange)="change('Parent', $event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Focus policies</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Focus policies
+                </button>
                 <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             [finalFocus]="policy(rootMode(), returnTarget)"
                             rdxMenuPopup
                         >
@@ -20252,7 +20257,7 @@ import {
                             }
                             <ng-container (onOpenChange)="change('Child', $event)" rdxMenuRoot>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                     rdxMenuSubTrigger
                                 >
                                     More commands
@@ -20260,17 +20265,18 @@ import {
                                 <ng-template [keepMounted]="keepMounted()" rdxMenuPortal>
                                     <div
                                         class="z-50 data-[closed]:pointer-events-none"
+                                        [sideOffset]="submenuOffset"
+                                        [alignOffset]="submenuOffset"
                                         side="right"
-                                        sideOffset="4"
                                         rdxMenuPositioner
                                     >
                                         <div
-                                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                             [finalFocus]="policy(childMode(), parentField()?.nativeElement)"
                                             rdxMenuPopup
                                         >
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 rdxMenuItem
                                             >
                                                 Run command
@@ -20279,10 +20285,7 @@ import {
                                     </div>
                                 </ng-template>
                             </ng-container>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Close menu
                             </button>
                         </div>
@@ -20296,6 +20299,8 @@ import {
     `
 })
 export class RdxMenuFocusReturnComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly rootMode = signal('auto');
     protected readonly childMode = signal('auto');
     protected readonly cancelParent = signal(false);
@@ -20363,14 +20368,16 @@ import {
     template: `
         <div class="flex flex-col items-center gap-4">
             <ng-container rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Actions
+                </button>
                 <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('Button command')"
                             rdxMenuItem
                         >
@@ -20379,14 +20386,14 @@ import {
                         <!-- RdxMenuItem supplies role, roving tabindex and keyboard activation. -->
                         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
                         <div
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('Custom command')"
                             rdxMenuItem
                         >
                             Custom command
                         </div>
                         <a
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('Open section')"
                             href="#menu-native-target"
                             rdxMenuLinkItem
@@ -20452,7 +20459,7 @@ import {
             </p>
             <ng-container rdxMenuRoot>
                 <button
-                    class="demo-button demo-button-outline h-9 px-4"
+                    class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4"
                     [openOnHover]="true"
                     [delay]="180"
                     [closeDelay]="80"
@@ -20462,25 +20469,25 @@ import {
                 </button>
                 <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="8" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('New tab')"
                             rdxMenuItem
                         >
                             New tab
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [disabled]="true"
                             rdxMenuItem
                         >
                             Unavailable
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (click)="selected.set('Save page')"
                             rdxMenuItem
                         >
@@ -20552,23 +20559,24 @@ export class DemoMenuSubTrigger {}
             class="z-50 data-[closed]:pointer-events-none"
             *rdxMenuPortal
             [side]="side()"
+            [sideOffset]="side() === 'right' ? -4 : 6"
+            [alignOffset]="side() === 'right' ? -4 : 0"
             align="start"
-            sideOffset="6"
             rdxMenuPositioner
         >
             <div
-                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                 rdxMenuPopup
             >
                 @if (showRefresh()) {
                     <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         (onSelect)="refresh.emit()"
                         rdxMenuItem
                     >
                         Refresh
                     </button>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                 }
                 <ng-content />
             </div>
@@ -20596,20 +20604,20 @@ export class DemoMenuPopup {
     template: `
         <div class="grid justify-items-center gap-4">
             <demo-menu>
-                <button class="demo-button demo-button-outline h-9 px-4" demoMenuTrigger>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" demoMenuTrigger>
                     Menu actions
                     <svg class="size-4" lucideChevronDown></svg>
                 </button>
                 <demo-menu-popup [showRefresh]="true" (refresh)="selected.set('Refresh')">
                     <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         (onSelect)="selected.set('Rename')"
                         demoMenuItem
                     >
                         Rename
                     </button>
                     <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         demoMenuItem
                     >
@@ -20617,7 +20625,7 @@ export class DemoMenuPopup {
                     </button>
                     <demo-menu>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                             demoMenuSubTrigger
                         >
                             More options
@@ -20625,14 +20633,14 @@ export class DemoMenuPopup {
                         </button>
                         <demo-menu-popup side="right">
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Export file')"
                                 demoMenuItem
                             >
                                 Export file
                             </button>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="selected.set('Duplicate')"
                                 demoMenuItem
                             >
@@ -20641,7 +20649,7 @@ export class DemoMenuPopup {
                         </demo-menu-popup>
                     </demo-menu>
                     <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         (onSelect)="selected.set('Remove')"
                         demoMenuItem
                     >
@@ -20689,6 +20697,7 @@ import {
     RdxMenuTrigger,
     type RdxMenuOpenChange
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-in-dialog',
@@ -20750,7 +20759,10 @@ import {
                             rdxMenuRoot
                         >
                             <div class="flex flex-wrap gap-2">
-                                <button class="demo-button demo-button-outline h-8 px-3 text-xs" rdxMenuTrigger>
+                                <button
+                                    class="demo-button demo-button-outline data-popup-open:bg-muted h-8 px-3 text-xs"
+                                    rdxMenuTrigger
+                                >
                                     Actions
                                 </button>
                                 <button class="demo-button demo-button-ghost h-8 px-3 text-xs" (click)="menu.unmount()">
@@ -20765,11 +20777,11 @@ import {
                                     rdxMenuPositioner
                                 >
                                     <div
-                                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                                         rdxMenuPopup
                                     >
                                         <button
-                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                             (onSelect)="selected.set('Rename')"
                                             rdxMenuItem
                                         >
@@ -20777,7 +20789,7 @@ import {
                                         </button>
                                         <ng-container rdxMenuRoot>
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                                 rdxMenuSubTrigger
                                             >
                                                 Share
@@ -20786,24 +20798,25 @@ import {
                                             <ng-template [keepMounted]="keep()" rdxMenuPortal>
                                                 <div
                                                     class="z-50 data-[closed]:pointer-events-none"
+                                                    [sideOffset]="submenuOffset"
+                                                    [alignOffset]="submenuOffset"
                                                     side="right"
                                                     align="start"
-                                                    sideOffset="4"
                                                     rdxMenuPositioner
                                                 >
                                                     <div
-                                                        class="demo-menu-popup w-48 min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                        class="demo-menu-popup w-48 min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                         rdxMenuPopup
                                                     >
                                                         <button
-                                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                             (onSelect)="selected.set('Copy link')"
                                                             rdxMenuItem
                                                         >
                                                             Copy link
                                                         </button>
                                                         <button
-                                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                             (onSelect)="selected.set('Invite member')"
                                                             rdxMenuItem
                                                         >
@@ -20814,7 +20827,7 @@ import {
                                             </ng-template>
                                         </ng-container>
                                         <button
-                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                             (onSelect)="selected.set('Archive')"
                                             rdxMenuItem
                                         >
@@ -20840,6 +20853,8 @@ import {
     `
 })
 export class RdxMenuInDialogComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly keep = signal(false);
     protected readonly defer = signal(false);
     protected readonly selected = signal('none');
@@ -20919,31 +20934,27 @@ import {
                 </label>
             </div>
             <ng-container (onOpenChange)="change($event)" (onOpenChangeComplete)="complete($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 w-fit px-4" rdxMenuTrigger>Document actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 w-fit px-4" rdxMenuTrigger>
+                    Document actions
+                </button>
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 [handle]="dialog"
                                 rdxMenuItem
                                 rdxDialogTrigger
                             >
                                 Rename document…
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Duplicate
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Archive
                             </button>
                         </div>
@@ -21069,32 +21080,30 @@ import {
                 </label>
             </div>
             <ng-container (onOpenChange)="change($event)" (onOpenChangeComplete)="complete($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 w-fit px-4" #anchor rdxMenuTrigger>
+                <button
+                    class="demo-button demo-button-outline data-popup-open:bg-muted h-9 w-fit px-4"
+                    #anchor
+                    rdxMenuTrigger
+                >
                     Document actions
                 </button>
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                            class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 (onSelect)="editor.set(true)"
                                 rdxMenuItem
                             >
                                 Rename document…
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Duplicate
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Archive
                             </button>
                         </div>
@@ -21222,16 +21231,18 @@ import {
                 Trap focus in editor
             </label>
             <ng-container (openChange)="closeEditorOnMenuClose($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 w-fit px-4" rdxMenuTrigger>Quick actions</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 w-fit px-4" rdxMenuTrigger>
+                    Quick actions
+                </button>
                 <ng-template [keepMounted]="keep()" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup w-56 min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup w-56 min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <ng-container [(open)]="editorOpen" [modal]="trap() ? 'trap-focus' : false" rdxPopoverRoot>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     [closeOnClick]="false"
                                     rdxMenuItem
                                     rdxPopoverTrigger
@@ -21272,16 +21283,10 @@ import {
                                     </div>
                                 </ng-template>
                             </ng-container>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Duplicate
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Archive
                             </button>
                         </div>
@@ -21336,6 +21341,7 @@ import {
     RdxPopoverTitle,
     RdxPopoverTrigger
 } from '@radix-ng/primitives/popover';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-in-popover',
@@ -21398,7 +21404,7 @@ import {
                                     rdxMenuRoot
                                 >
                                     <button
-                                        class="demo-button demo-button-outline h-8 w-fit px-3 text-xs"
+                                        class="demo-button demo-button-outline data-popup-open:bg-muted h-8 w-fit px-3 text-xs"
                                         rdxMenuTrigger
                                     >
                                         Actions
@@ -21411,11 +21417,11 @@ import {
                                             rdxMenuPositioner
                                         >
                                             <div
-                                                class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                                                class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                                                 rdxMenuPopup
                                             >
                                                 <button
-                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                     (onSelect)="selected.set('Rename')"
                                                     rdxMenuItem
                                                 >
@@ -21423,7 +21429,7 @@ import {
                                                 </button>
                                                 <ng-container rdxMenuRoot>
                                                     <button
-                                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                        class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                                         rdxMenuSubTrigger
                                                     >
                                                         Share
@@ -21437,17 +21443,18 @@ import {
                                                     <ng-template [keepMounted]="keep()" rdxMenuPortal>
                                                         <div
                                                             class="z-50 data-[closed]:pointer-events-none"
+                                                            [sideOffset]="submenuOffset"
+                                                            [alignOffset]="submenuOffset"
                                                             side="right"
                                                             align="start"
-                                                            sideOffset="4"
                                                             rdxMenuPositioner
                                                         >
                                                             <div
-                                                                class="demo-menu-popup w-48 min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                                class="demo-menu-popup w-48 min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                                 rdxMenuPopup
                                                             >
                                                                 <button
-                                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                                     (onSelect)="selected.set('Copy link')"
                                                                     rdxMenuItem
                                                                 >
@@ -21458,7 +21465,7 @@ import {
                                                     </ng-template>
                                                 </ng-container>
                                                 <button
-                                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                     (onSelect)="selected.set('Archive')"
                                                     rdxMenuItem
                                                 >
@@ -21493,6 +21500,8 @@ import {
     `
 })
 export class RdxMenuInPopoverComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly p = {
         positioner: 'z-50',
         popup: 'demo-surface relative w-80 p-4',
@@ -21566,34 +21575,35 @@ import {
                 Cancel next close
             </label>
             <ng-container (onOpenChange)="change($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" [id]="triggerId()" rdxMenuTrigger>
+                <button
+                    class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4"
+                    [id]="triggerId()"
+                    rdxMenuTrigger
+                >
                     Menu events
                 </button>
                 <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         [id]="popupId()"
                         rdxMenuPopup
                     >
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             (onSelect)="selected.set('Run action')"
                             rdxMenuItem
                         >
                             Run action
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [closeOnClick]="false"
                             (onSelect)="rename()"
                             rdxMenuItem
                         >
                             Rename parts
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Close menu
                         </button>
                     </div>
@@ -21661,7 +21671,9 @@ import {
     template: `
         <section class="grid w-80 gap-4">
             <ng-container (onItemHighlighted)="highlight.set($event)" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Command preview</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    Command preview
+                </button>
                 <div
                     class="z-50 data-[closed]:pointer-events-none"
                     *rdxMenuPortal
@@ -21670,33 +21682,27 @@ import {
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Open file
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [disabled]="true"
                             rdxMenuItem
                         >
                             Save file
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             label="Export document"
                             rdxMenuItem
                         >
                             Export…
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Print document
                         </button>
                     </div>
@@ -21738,30 +21744,24 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>View</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                View
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50"
-                        rdxMenuItem
-                    >
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Minimize window
                     </button>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50"
-                        rdxMenuItem
-                    >
-                        Zoom
-                    </button>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>Zoom</button>
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                     <div [(value)]="selectedItem" rdxMenuRadioGroup>
                         @for (item of items(); track item) {
                             <label
-                                class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50"
+                                class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                                 [value]="item"
                                 rdxMenuRadioItem
                             >
@@ -21801,15 +21801,17 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Options</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Options
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
                     <label
-                        class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [checked]="checkedState()"
                         (onCheckedChange)="handleSelectAll()"
                         rdxMenuCheckboxItem
@@ -21818,14 +21820,14 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
                             class="pointer-events-none absolute start-2 top-1/2 flex size-3.5 -translate-y-1/2 items-center justify-center"
                             rdxMenuCheckboxItemIndicator
                         >
-                            ✓
+                            {{ checkedState() === 'indeterminate' ? '−' : '✓' }}
                         </span>
                         Select All
                     </label>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                     @for (item of options(); track item) {
                         <label
-                            class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             [checked]="selectedItems().includes(item)"
                             (onCheckedChange)="handleSelection(item)"
                             rdxMenuCheckboxItem
@@ -21882,11 +21884,13 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Foods</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Foods
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
                     @for (group of foodGroups; track $index) {
@@ -21898,7 +21902,7 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
                             }
                             @for (food of group.foods; track food.value) {
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     [disabled]="food.disabled ?? false"
                                     (onSelect)="handleSelect(food.value)"
                                     rdxMenuItem
@@ -21908,7 +21912,7 @@ import { RdxMenuModule } from '@radix-ng/primitives/menu';
                             }
                         </div>
                         @if ($index < foodGroups.length - 1) {
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                         }
                     }
                 </div>
@@ -21980,6 +21984,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-nested',
@@ -21996,71 +22001,55 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Edit</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Edit
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
-                        Undo
-                    </button>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
-                        Redo
-                    </button>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>Undo</button>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>Redo</button>
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
 
                     <!-- Submenu: inner rdxMenuRoot provides submenu context -->
                     <ng-container #findSub="rdxMenuRoot" rdxMenuRoot>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                             rdxMenuSubTrigger
                         >
                             Find
-                            <span class="text-muted-foreground text-xs">›</span>
+                            <span
+                                class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                aria-hidden="true"
+                            ></span>
                         </button>
 
                         <div
                             class="z-50 data-[closed]:pointer-events-none"
                             *rdxMenuPortal
+                            [sideOffset]="submenuOffset"
+                            [alignOffset]="submenuOffset"
                             side="right"
                             align="start"
-                            sideOffset="4"
                             rdxMenuPositioner
                         >
                             <div
-                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                 rdxMenuPopup
                             >
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Search Web…
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Find…
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Find and Replace…
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Use Selection for Find
                                 </button>
                             </div>
@@ -22070,46 +22059,41 @@ import {
                     <!-- Second submenu -->
                     <ng-container #spellSub="rdxMenuRoot" rdxMenuRoot>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                             rdxMenuSubTrigger
                         >
                             Spelling and Grammar
-                            <span class="text-muted-foreground text-xs">›</span>
+                            <span
+                                class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                aria-hidden="true"
+                            ></span>
                         </button>
 
                         <div
                             class="z-50 data-[closed]:pointer-events-none"
                             *rdxMenuPortal
+                            [sideOffset]="submenuOffset"
+                            [alignOffset]="submenuOffset"
                             side="right"
                             align="start"
-                            sideOffset="4"
                             rdxMenuPositioner
                         >
                             <div
-                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                 rdxMenuPopup
                             >
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Show Spelling and Grammar
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Check Document Now
                                 </button>
-                                <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Check Spelling While Typing
                                 </button>
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     [disabled]="true"
                                     rdxMenuItem
                                 >
@@ -22119,31 +22103,18 @@ import {
                         </div>
                     </ng-container>
 
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
-                        Cut
-                    </button>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
-                        Copy
-                    </button>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
-                        Paste
-                    </button>
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>Cut</button>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>Copy</button>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>Paste</button>
                 </div>
             </div>
         </ng-container>
     `
 })
-export class RdxMenuNestedComponent {}
+export class RdxMenuNestedComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+}
 ```
 
 ```typescript
@@ -22158,6 +22129,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 /**
  * RTL nested menu: submenus open to the *left* (`side="left"`), so the safe-polygon geometry must
@@ -22179,7 +22151,9 @@ import {
     template: `
         <div dir="rtl">
             <ng-container #root="rdxMenuRoot" dir="rtl" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>تحرير</button>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                    تحرير
+                </button>
 
                 <div
                     class="z-50 data-[closed]:pointer-events-none"
@@ -22190,65 +22164,63 @@ import {
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             تراجع
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             إعادة
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
 
                         <!-- Submenu opens to the left in RTL -->
                         <ng-container #findSub="rdxMenuRoot" rdxMenuRoot>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                 rdxMenuSubTrigger
                             >
-                                <span class="text-muted-foreground text-xs">‹</span>
+                                <span
+                                    class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                    aria-hidden="true"
+                                ></span>
                                 بحث
                             </button>
 
                             <div
                                 class="z-50 data-[closed]:pointer-events-none"
                                 *rdxMenuPortal
+                                [sideOffset]="submenuOffset"
+                                [alignOffset]="submenuOffset"
                                 side="left"
                                 align="start"
-                                sideOffset="4"
                                 rdxMenuPositioner
                             >
                                 <div
-                                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                     rdxMenuPopup
                                 >
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         بحث في الويب…
                                     </button>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         بحث…
                                     </button>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         بحث واستبدال…
                                     </button>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         استخدام التحديد للبحث
@@ -22259,46 +22231,50 @@ import {
 
                         <ng-container #spellSub="rdxMenuRoot" rdxMenuRoot>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                 rdxMenuSubTrigger
                             >
-                                <span class="text-muted-foreground text-xs">‹</span>
+                                <span
+                                    class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                    aria-hidden="true"
+                                ></span>
                                 التدقيق الإملائي والنحوي
                             </button>
 
                             <div
                                 class="z-50 data-[closed]:pointer-events-none"
                                 *rdxMenuPortal
+                                [sideOffset]="submenuOffset"
+                                [alignOffset]="submenuOffset"
                                 side="left"
                                 align="start"
-                                sideOffset="4"
                                 rdxMenuPositioner
                             >
                                 <div
-                                    class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                    class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                     rdxMenuPopup
                                 >
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         عرض التدقيق الإملائي والنحوي
                                     </button>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         تدقيق المستند الآن
                                     </button>
-                                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         التدقيق الإملائي أثناء الكتابة
                                     </button>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         [disabled]="true"
                                         rdxMenuItem
                                     >
@@ -22308,23 +22284,14 @@ import {
                             </div>
                         </ng-container>
 
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             قص
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             نسخ
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             لصق
                         </button>
                     </div>
@@ -22333,7 +22300,9 @@ import {
         </div>
     `
 })
-export class RdxMenuNestedRtlComponent {}
+export class RdxMenuNestedRtlComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+}
 ```
 
 ### Async items
@@ -22357,6 +22326,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-async',
@@ -22374,18 +22344,18 @@ import {
     template: `
         <div class="grid gap-4">
             <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
                     {{ nested() ? 'Documents' : 'Recent documents' }}
                 </button>
                 <ng-template [keepMounted]="true" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             @if (nested()) {
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('New document')"
                                     rdxMenuItem
                                 >
@@ -22393,7 +22363,7 @@ import {
                                 </button>
                                 <ng-container #recent="rdxMenuRoot" rdxMenuRoot>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                         rdxMenuSubTrigger
                                     >
                                         Recent documents
@@ -22402,13 +22372,14 @@ import {
                                     <ng-template [keepMounted]="true" rdxMenuPortal>
                                         <div
                                             class="z-50 data-[closed]:pointer-events-none"
+                                            [sideOffset]="submenuOffset"
+                                            [alignOffset]="submenuOffset"
                                             side="right"
                                             align="start"
-                                            sideOffset="4"
                                             rdxMenuPositioner
                                         >
                                             <div
-                                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                 rdxMenuPopup
                                             >
                                                 @if (documents.isLoading()) {
@@ -22418,7 +22389,7 @@ import {
                                                 }
                                                 @for (document of documents.value() ?? []; track document) {
                                                     <button
-                                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                         (onSelect)="selected.set(document)"
                                                         rdxMenuItem
                                                     >
@@ -22437,7 +22408,7 @@ import {
                                 }
                                 @for (document of documents.value() ?? []; track document) {
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         (onSelect)="selected.set(document)"
                                         rdxMenuItem
                                     >
@@ -22455,6 +22426,8 @@ import {
     `
 })
 export class RdxMenuAsyncComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     readonly nested = input(false);
     private readonly root = viewChild<RdxMenuRoot>('root');
     private readonly recent = viewChild<RdxMenuRoot>('recent');
@@ -22496,6 +22469,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-async',
@@ -22513,18 +22487,18 @@ import {
     template: `
         <div class="grid gap-4">
             <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-                <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>
+                <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
                     {{ nested() ? 'Documents' : 'Recent documents' }}
                 </button>
                 <ng-template [keepMounted]="true" rdxMenuPortal>
                     <div class="z-50 data-[closed]:pointer-events-none" align="start" sideOffset="4" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             @if (nested()) {
                                 <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                     (onSelect)="selected.set('New document')"
                                     rdxMenuItem
                                 >
@@ -22532,7 +22506,7 @@ import {
                                 </button>
                                 <ng-container #recent="rdxMenuRoot" rdxMenuRoot>
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center justify-between gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                                         rdxMenuSubTrigger
                                     >
                                         Recent documents
@@ -22541,13 +22515,14 @@ import {
                                     <ng-template [keepMounted]="true" rdxMenuPortal>
                                         <div
                                             class="z-50 data-[closed]:pointer-events-none"
+                                            [sideOffset]="submenuOffset"
+                                            [alignOffset]="submenuOffset"
                                             side="right"
                                             align="start"
-                                            sideOffset="4"
                                             rdxMenuPositioner
                                         >
                                             <div
-                                                class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                 rdxMenuPopup
                                             >
                                                 @if (documents.isLoading()) {
@@ -22557,7 +22532,7 @@ import {
                                                 }
                                                 @for (document of documents.value() ?? []; track document) {
                                                     <button
-                                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                         (onSelect)="selected.set(document)"
                                                         rdxMenuItem
                                                     >
@@ -22576,7 +22551,7 @@ import {
                                 }
                                 @for (document of documents.value() ?? []; track document) {
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         (onSelect)="selected.set(document)"
                                         rdxMenuItem
                                     >
@@ -22594,6 +22569,8 @@ import {
     `
 })
 export class RdxMenuAsyncComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     readonly nested = input(false);
     private readonly root = viewChild<RdxMenuRoot>('root');
     private readonly recent = viewChild<RdxMenuRoot>('recent');
@@ -22653,31 +22630,24 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>With Arrow</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                With Arrow
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="8" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup relative min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup relative min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
                     <span class="text-popover demo-arrow my-px" rdxMenuArrow></span>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Tab
                     </button>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Window
                     </button>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Print…
                     </button>
                 </div>
@@ -22722,40 +22692,33 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" [modal]="true" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>With Backdrop</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                With Backdrop
+            </button>
 
             <ng-template rdxMenuPortal>
                 <div class="bg-foreground/10 fixed inset-0" rdxMenuBackdrop></div>
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             New Tab
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             New Window
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             [disabled]="true"
                             rdxMenuItem
                         >
                             New Private Window
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Print…
                         </button>
                     </div>
@@ -22819,61 +22782,45 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Settings</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Settings
+            </button>
 
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup [height:var(--popup-height)] [width:var(--popup-width)] min-w-[8rem] overflow-hidden p-1 transition-[width,height] duration-200 ease-out data-[closed]:pointer-events-none data-[closed]:hidden"
+                    class="demo-menu-popup [height:var(--popup-height)] [width:var(--popup-width)] min-w-[8rem] overflow-hidden py-1 transition-[width,height] duration-200 ease-out data-[closed]:pointer-events-none data-[closed]:hidden"
                     rdxMenuPopup
                 >
                     <div rdxMenuViewport>
                         <div class="w-56">
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                 [closeOnClick]="false"
                                 (onSelect)="toggle()"
                                 rdxMenuItem
                             >
                                 {{ expanded() ? 'Hide advanced' : 'Show advanced' }}
                             </button>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Profile
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Billing
                             </button>
 
                             @if (expanded()) {
-                                <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Keyboard shortcuts
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Developer tools
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Feature flags
                                 </button>
-                                <button
-                                    class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     API tokens
                                 </button>
                             }
@@ -22941,31 +22888,24 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container #root="rdxMenuRoot" rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>File</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                File
+            </button>
 
             <ng-template [keepMounted]="true" rdxMenuPortal>
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             New Tab
                         </button>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             New Window
                         </button>
-                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Print…
                         </button>
                     </div>
@@ -23041,29 +22981,22 @@ import {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ng-container rdxMenuRoot>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Animated</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Animated
+            </button>
             <div class="z-50 data-[closed]:pointer-events-none" *rdxMenuPortal sideOffset="4" rdxMenuPositioner>
                 <div
-                    class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                    class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                     rdxMenuPopup
                 >
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Tab
                     </button>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         New Window
                     </button>
-                    <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                    <button
-                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                        rdxMenuItem
-                    >
+                    <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Print…
                     </button>
                 </div>
@@ -23142,6 +23075,7 @@ import {
     RdxMenuSubTrigger,
     RdxMenuTrigger
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-lifecycle',
@@ -23183,21 +23117,20 @@ import {
                     Cancel next close
                 </label>
             </div>
-            <button class="demo-button demo-button-outline h-9 px-4" rdxMenuTrigger>Menu lifecycle</button>
+            <button class="demo-button demo-button-outline data-popup-open:bg-muted h-9 px-4" rdxMenuTrigger>
+                Menu lifecycle
+            </button>
             <ng-template [keepMounted]="keep()" rdxMenuPortal>
                 <div class="z-50 data-[closed]:pointer-events-none" sideOffset="4" rdxMenuPositioner>
                     <div
-                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-64 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-64 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                         rdxMenuPopup
                     >
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             New tab
                         </button>
                         <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                             #notifications="rdxMenuCheckboxItem"
                             rdxMenuCheckboxItem
                         >
@@ -23208,7 +23141,7 @@ import {
                         </button>
                         <ng-container rdxMenuRoot>
                             <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                 rdxMenuSubTrigger
                             >
                                 More actions
@@ -23216,18 +23149,19 @@ import {
                             <div
                                 class="z-50 data-[closed]:pointer-events-none"
                                 *rdxMenuPortal
+                                [sideOffset]="submenuOffset"
+                                [alignOffset]="submenuOffset"
                                 side="right"
                                 align="start"
-                                sideOffset="4"
                                 rdxMenuPositioner
                             >
                                 <div
-                                    class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                                    class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                                     data-testid="lifecycle-submenu"
                                     rdxMenuPopup
                                 >
                                     <button
-                                        class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                         rdxMenuItem
                                     >
                                         Archive
@@ -23235,10 +23169,7 @@ import {
                                 </div>
                             </div>
                         </ng-container>
-                        <button
-                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                            rdxMenuItem
-                        >
+                        <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                             Close menu
                         </button>
                     </div>
@@ -23262,6 +23193,8 @@ import {
     `
 })
 export class RdxMenuLifecycleComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly defer = signal(false);
     protected readonly keep = signal(false);
     protected readonly cancelNext = signal(false);
@@ -23643,7 +23576,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -23742,7 +23675,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -23800,25 +23733,25 @@ export class RdxMenubarDefaultComponent {
     readonly menuOrientation = input<RdxMenuOrientation>('vertical');
     protected readonly popupClass = computed(() =>
         [
-            'demo-menu-popup min-w-[8rem] p-1 data-[closed]:hidden data-[closed]:pointer-events-none',
-            this.menuOrientation() === 'horizontal' ? 'flex gap-1' : 'min-w-44!'
+            'demo-menu-popup min-w-[8rem] data-[closed]:hidden data-[closed]:pointer-events-none',
+            this.menuOrientation() === 'horizontal' ? 'flex gap-1 p-1' : 'min-w-44! py-1'
         ]
             .filter(Boolean)
             .join(' ')
     );
     protected readonly itemClass = computed(() =>
         [
-            'demo-menu-item relative flex w-full items-center gap-2 px-2 py-1.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[disabled]:opacity-50',
+            'demo-menu-option flex w-full items-center gap-2 px-4 py-2',
             this.menuOrientation() === 'horizontal' && 'w-auto! whitespace-nowrap'
         ]
             .filter(Boolean)
             .join(' ')
     );
-    protected readonly subTriggerClass = computed(() =>
-        [this.itemClass(), 'justify-between gap-6! data-[popup-open]:bg-muted'].filter(Boolean).join(' ')
+    protected readonly subTriggerClass = computed(
+        () => `${this.itemClass()} demo-menu-sub-trigger justify-between gap-6!`
     );
     protected readonly separatorClass = computed(() =>
-        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : '-mx-1 my-1 h-px bg-border'
+        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : 'bg-border mx-1 my-1 h-px'
     );
 }
 ```
@@ -23977,7 +23910,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24076,7 +24009,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24134,25 +24067,25 @@ export class RdxMenubarDefaultComponent {
     readonly menuOrientation = input<RdxMenuOrientation>('vertical');
     protected readonly popupClass = computed(() =>
         [
-            'demo-menu-popup min-w-[8rem] p-1 data-[closed]:hidden data-[closed]:pointer-events-none',
-            this.menuOrientation() === 'horizontal' ? 'flex gap-1' : 'min-w-44!'
+            'demo-menu-popup min-w-[8rem] data-[closed]:hidden data-[closed]:pointer-events-none',
+            this.menuOrientation() === 'horizontal' ? 'flex gap-1 p-1' : 'min-w-44! py-1'
         ]
             .filter(Boolean)
             .join(' ')
     );
     protected readonly itemClass = computed(() =>
         [
-            'demo-menu-item relative flex w-full items-center gap-2 px-2 py-1.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[disabled]:opacity-50',
+            'demo-menu-option flex w-full items-center gap-2 px-4 py-2',
             this.menuOrientation() === 'horizontal' && 'w-auto! whitespace-nowrap'
         ]
             .filter(Boolean)
             .join(' ')
     );
-    protected readonly subTriggerClass = computed(() =>
-        [this.itemClass(), 'justify-between gap-6! data-[popup-open]:bg-muted'].filter(Boolean).join(' ')
+    protected readonly subTriggerClass = computed(
+        () => `${this.itemClass()} demo-menu-sub-trigger justify-between gap-6!`
     );
     protected readonly separatorClass = computed(() =>
-        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : '-mx-1 my-1 h-px bg-border'
+        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : 'bg-border mx-1 my-1 h-px'
     );
 }
 ```
@@ -24236,7 +24169,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24335,7 +24268,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24393,25 +24326,25 @@ export class RdxMenubarDefaultComponent {
     readonly menuOrientation = input<RdxMenuOrientation>('vertical');
     protected readonly popupClass = computed(() =>
         [
-            'demo-menu-popup min-w-[8rem] p-1 data-[closed]:hidden data-[closed]:pointer-events-none',
-            this.menuOrientation() === 'horizontal' ? 'flex gap-1' : 'min-w-44!'
+            'demo-menu-popup min-w-[8rem] data-[closed]:hidden data-[closed]:pointer-events-none',
+            this.menuOrientation() === 'horizontal' ? 'flex gap-1 p-1' : 'min-w-44! py-1'
         ]
             .filter(Boolean)
             .join(' ')
     );
     protected readonly itemClass = computed(() =>
         [
-            'demo-menu-item relative flex w-full items-center gap-2 px-2 py-1.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[disabled]:opacity-50',
+            'demo-menu-option flex w-full items-center gap-2 px-4 py-2',
             this.menuOrientation() === 'horizontal' && 'w-auto! whitespace-nowrap'
         ]
             .filter(Boolean)
             .join(' ')
     );
-    protected readonly subTriggerClass = computed(() =>
-        [this.itemClass(), 'justify-between gap-6! data-[popup-open]:bg-muted'].filter(Boolean).join(' ')
+    protected readonly subTriggerClass = computed(
+        () => `${this.itemClass()} demo-menu-sub-trigger justify-between gap-6!`
     );
     protected readonly separatorClass = computed(() =>
-        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : '-mx-1 my-1 h-px bg-border'
+        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : 'bg-border mx-1 my-1 h-px'
     );
 }
 ```
@@ -24497,7 +24430,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24596,7 +24529,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24654,25 +24587,25 @@ export class RdxMenubarDefaultComponent {
     readonly menuOrientation = input<RdxMenuOrientation>('vertical');
     protected readonly popupClass = computed(() =>
         [
-            'demo-menu-popup min-w-[8rem] p-1 data-[closed]:hidden data-[closed]:pointer-events-none',
-            this.menuOrientation() === 'horizontal' ? 'flex gap-1' : 'min-w-44!'
+            'demo-menu-popup min-w-[8rem] data-[closed]:hidden data-[closed]:pointer-events-none',
+            this.menuOrientation() === 'horizontal' ? 'flex gap-1 p-1' : 'min-w-44! py-1'
         ]
             .filter(Boolean)
             .join(' ')
     );
     protected readonly itemClass = computed(() =>
         [
-            'demo-menu-item relative flex w-full items-center gap-2 px-2 py-1.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[disabled]:opacity-50',
+            'demo-menu-option flex w-full items-center gap-2 px-4 py-2',
             this.menuOrientation() === 'horizontal' && 'w-auto! whitespace-nowrap'
         ]
             .filter(Boolean)
             .join(' ')
     );
-    protected readonly subTriggerClass = computed(() =>
-        [this.itemClass(), 'justify-between gap-6! data-[popup-open]:bg-muted'].filter(Boolean).join(' ')
+    protected readonly subTriggerClass = computed(
+        () => `${this.itemClass()} demo-menu-sub-trigger justify-between gap-6!`
     );
     protected readonly separatorClass = computed(() =>
-        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : '-mx-1 my-1 h-px bg-border'
+        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : 'bg-border mx-1 my-1 h-px'
     );
 }
 ```
@@ -24755,7 +24688,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24854,7 +24787,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -24912,25 +24845,25 @@ export class RdxMenubarDefaultComponent {
     readonly menuOrientation = input<RdxMenuOrientation>('vertical');
     protected readonly popupClass = computed(() =>
         [
-            'demo-menu-popup min-w-[8rem] p-1 data-[closed]:hidden data-[closed]:pointer-events-none',
-            this.menuOrientation() === 'horizontal' ? 'flex gap-1' : 'min-w-44!'
+            'demo-menu-popup min-w-[8rem] data-[closed]:hidden data-[closed]:pointer-events-none',
+            this.menuOrientation() === 'horizontal' ? 'flex gap-1 p-1' : 'min-w-44! py-1'
         ]
             .filter(Boolean)
             .join(' ')
     );
     protected readonly itemClass = computed(() =>
         [
-            'demo-menu-item relative flex w-full items-center gap-2 px-2 py-1.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[disabled]:opacity-50',
+            'demo-menu-option flex w-full items-center gap-2 px-4 py-2',
             this.menuOrientation() === 'horizontal' && 'w-auto! whitespace-nowrap'
         ]
             .filter(Boolean)
             .join(' ')
     );
-    protected readonly subTriggerClass = computed(() =>
-        [this.itemClass(), 'justify-between gap-6! data-[popup-open]:bg-muted'].filter(Boolean).join(' ')
+    protected readonly subTriggerClass = computed(
+        () => `${this.itemClass()} demo-menu-sub-trigger justify-between gap-6!`
     );
     protected readonly separatorClass = computed(() =>
-        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : '-mx-1 my-1 h-px bg-border'
+        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : 'bg-border mx-1 my-1 h-px'
     );
 }
 ```
@@ -43074,26 +43007,17 @@ import { RdxToolbarButton, RdxToolbarRoot, RdxToolbarSeparator } from '@radix-ng
                 @if (menu.open()) {
                     <div class="z-50 data-[closed]:pointer-events-none" sideOffset="6" rdxMenuPositioner>
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Undo
                             </button>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Redo
                             </button>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
-                            <button
-                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
-                                rdxMenuItem
-                            >
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                 Clear formatting
                             </button>
                         </div>
@@ -49476,26 +49400,26 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <button
-                                class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                                 (onSelect)="run('Save and duplicate')"
                                 rdxMenuItem
                             >
                                 Save and duplicate
                             </button>
                             <button
-                                class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                                 (onSelect)="run('Save as template')"
                                 rdxMenuItem
                             >
                                 Save as template
                             </button>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                             <button
-                                class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                                 (onSelect)="run('Save and close')"
                                 rdxMenuItem
                             >
@@ -49625,26 +49549,26 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <button
-                                class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                                 (onSelect)="run('Save and duplicate')"
                                 rdxMenuItem
                             >
                                 Save and duplicate
                             </button>
                             <button
-                                class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                                 (onSelect)="run('Save as template')"
                                 rdxMenuItem
                             >
                                 Save as template
                             </button>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                             <button
-                                class="demo-menu-item data-[highlighted]:bg-muted data-[highlighted]:outline-border relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline data-[highlighted]:outline-1"
+                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 data-[highlighted]:outline-1"
                                 (onSelect)="run('Save and close')"
                                 rdxMenuItem
                             >

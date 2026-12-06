@@ -108,7 +108,7 @@ const menus: MenuContent[] = [
                     rdxMenuPositioner
                 >
                     <div
-                        class="demo-menu-popup min-w-[8rem] p-0! p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                        class="demo-menu-popup min-w-[8rem] p-0! data-[closed]:pointer-events-none data-[closed]:hidden"
                         [class]="animated() ? popupAnimation : ''"
                         rdxMenuPopup
                     >
@@ -123,7 +123,7 @@ const menus: MenuContent[] = [
                                         }
                                         @for (item of group.items; track item) {
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 text-start data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                 (onSelect)="selected.set(item)"
                                                 rdxMenuItem
                                             >
@@ -132,7 +132,7 @@ const menus: MenuContent[] = [
                                         }
                                     </div>
                                     @if (!$last) {
-                                        <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                                        <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                                     }
                                 }
                             </div>

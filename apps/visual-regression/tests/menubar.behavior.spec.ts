@@ -85,10 +85,11 @@ test('retained root and child portals reuse their views and stay outside the Tab
     const original = (await page.locator(openPopup).elementHandle())!;
     await page.getByRole('menuitem', { name: 'Export', exact: true }).press('ArrowRight');
     await expect(page.getByRole('menuitem', { name: 'PDF', exact: true })).toBeFocused();
-    await expect(page.getByRole('menuitem', { name: 'Export', exact: true })).not.toHaveCSS(
-        'background-color',
-        'rgba(0, 0, 0, 0)'
-    );
+    const exportItem = page.getByRole('menuitem', { name: 'Export', exact: true });
+    await expect(exportItem).toHaveAttribute('data-popup-open', '');
+    await expect
+        .poll(() => exportItem.evaluate((element) => getComputedStyle(element, '::before').backgroundColor))
+        .not.toBe('rgba(0, 0, 0, 0)');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menuitem', { name: 'Export', exact: true })).toBeFocused();
     await page.keyboard.press('Escape');

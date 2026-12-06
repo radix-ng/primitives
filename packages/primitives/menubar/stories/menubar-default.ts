@@ -69,7 +69,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -168,7 +168,7 @@ import { RdxMenubarRoot, type RdxMenubarOrientation } from '@radix-ng/primitives
                                         class="z-50 data-[closed]:pointer-events-none"
                                         [side]="menuOrientation() === 'horizontal' ? 'bottom' : 'inline-end'"
                                         [alignOffset]="menuOrientation() === 'horizontal' ? 0 : -4"
-                                        sideOffset="8"
+                                        [sideOffset]="menuOrientation() === 'horizontal' ? 8 : -4"
                                         align="start"
                                         rdxMenuPositioner
                                     >
@@ -226,24 +226,24 @@ export class RdxMenubarDefaultComponent {
     readonly menuOrientation = input<RdxMenuOrientation>('vertical');
     protected readonly popupClass = computed(() =>
         [
-            'demo-menu-popup min-w-[8rem] p-1 data-[closed]:hidden data-[closed]:pointer-events-none',
-            this.menuOrientation() === 'horizontal' ? 'flex gap-1' : 'min-w-44!'
+            'demo-menu-popup min-w-[8rem] data-[closed]:hidden data-[closed]:pointer-events-none',
+            this.menuOrientation() === 'horizontal' ? 'flex gap-1 p-1' : 'min-w-44! py-1'
         ]
             .filter(Boolean)
             .join(' ')
     );
     protected readonly itemClass = computed(() =>
         [
-            'demo-menu-item relative flex w-full items-center gap-2 px-2 py-1.5 data-highlighted:bg-primary data-highlighted:text-primary-foreground data-[disabled]:opacity-50',
+            'demo-menu-option flex w-full items-center gap-2 px-4 py-2',
             this.menuOrientation() === 'horizontal' && 'w-auto! whitespace-nowrap'
         ]
             .filter(Boolean)
             .join(' ')
     );
-    protected readonly subTriggerClass = computed(() =>
-        [this.itemClass(), 'justify-between gap-6! data-[popup-open]:bg-muted'].filter(Boolean).join(' ')
+    protected readonly subTriggerClass = computed(
+        () => `${this.itemClass()} demo-menu-sub-trigger justify-between gap-6!`
     );
     protected readonly separatorClass = computed(() =>
-        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : '-mx-1 my-1 h-px bg-border'
+        this.menuOrientation() === 'horizontal' ? 'bg-border mx-1 w-px self-stretch' : 'bg-border mx-1 my-1 h-px'
     );
 }

@@ -33,6 +33,7 @@ import {
     RdxMenuTrigger,
     type RdxMenuOpenChange
 } from '@radix-ng/primitives/menu';
+import { OffsetFunction } from '@radix-ng/primitives/popper';
 
 @Component({
     selector: 'rdx-menu-in-dialog',
@@ -94,7 +95,10 @@ import {
                             rdxMenuRoot
                         >
                             <div class="flex flex-wrap gap-2">
-                                <button class="demo-button demo-button-outline h-8 px-3 text-xs" rdxMenuTrigger>
+                                <button
+                                    class="demo-button demo-button-outline data-popup-open:bg-muted h-8 px-3 text-xs"
+                                    rdxMenuTrigger
+                                >
                                     Actions
                                 </button>
                                 <button class="demo-button demo-button-ghost h-8 px-3 text-xs" (click)="menu.unmount()">
@@ -109,11 +113,11 @@ import {
                                     rdxMenuPositioner
                                 >
                                     <div
-                                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] p-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
+                                        class="demo-menu-popup data-[open]:animate-popover-popup-in data-[closed]:animate-popover-popup-out w-56 min-w-[8rem] origin-[var(--transform-origin)] py-1 data-[closed]:pointer-events-none data-[closed]:block! data-[closed]:hidden"
                                         rdxMenuPopup
                                     >
                                         <button
-                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                             (onSelect)="selected.set('Rename')"
                                             rdxMenuItem
                                         >
@@ -121,7 +125,7 @@ import {
                                         </button>
                                         <ng-container rdxMenuRoot>
                                             <button
-                                                class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                class="demo-menu-option demo-menu-sub-trigger flex w-full items-center gap-4 py-2 ps-4 pe-2"
                                                 rdxMenuSubTrigger
                                             >
                                                 Share
@@ -130,24 +134,25 @@ import {
                                             <ng-template [keepMounted]="keep()" rdxMenuPortal>
                                                 <div
                                                     class="z-50 data-[closed]:pointer-events-none"
+                                                    [sideOffset]="submenuOffset"
+                                                    [alignOffset]="submenuOffset"
                                                     side="right"
                                                     align="start"
-                                                    sideOffset="4"
                                                     rdxMenuPositioner
                                                 >
                                                     <div
-                                                        class="demo-menu-popup w-48 min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                                                        class="demo-menu-popup w-48 min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                                                         rdxMenuPopup
                                                     >
                                                         <button
-                                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                             (onSelect)="selected.set('Copy link')"
                                                             rdxMenuItem
                                                         >
                                                             Copy link
                                                         </button>
                                                         <button
-                                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                                             (onSelect)="selected.set('Invite member')"
                                                             rdxMenuItem
                                                         >
@@ -158,7 +163,7 @@ import {
                                             </ng-template>
                                         </ng-container>
                                         <button
-                                            class="demo-menu-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center gap-2 px-2 py-1.5 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                            class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                                             (onSelect)="selected.set('Archive')"
                                             rdxMenuItem
                                         >
@@ -184,6 +189,8 @@ import {
     `
 })
 export class RdxMenuInDialogComponent {
+    protected readonly submenuOffset: OffsetFunction = ({ side }) => (side === 'top' || side === 'bottom' ? 4 : -4);
+
     protected readonly keep = signal(false);
     protected readonly defer = signal(false);
     protected readonly selected = signal('none');

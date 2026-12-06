@@ -11,6 +11,47 @@ async function gotoStory(page: Page, storyId: string): Promise<void> {
     await page.waitForSelector('#storybook-root', { state: 'attached' });
 }
 
+test('Menu uses the same inset highlight for pointer and keyboard and distinguishes disabled items', async ({
+    page
+}) => {
+    await gotoStory(page, 'primitives-menu--default');
+    await page.getByRole('button', { name: 'File' }).press('ArrowDown');
+    const first = page.getByRole('menuitem', { name: 'New Tab' });
+    const second = page.getByRole('menuitem', { name: 'New Window' });
+    const disabled = page.getByRole('menuitem', { name: 'New Private Window' });
+    const fill = (element: Element) => getComputedStyle(element, '::before').backgroundColor;
+    await expect(first).toHaveAttribute('data-highlighted', '');
+    const keyboardHighlight = await first.evaluate(fill);
+
+    await second.hover({ position: { x: 8, y: 16 } });
+    await second.hover({ position: { x: 24, y: 16 } });
+    await expect(second).toHaveAttribute('data-highlighted', '');
+    await expect(first).not.toHaveAttribute('data-highlighted');
+    await expect(second).toHaveCSS('outline-style', 'none');
+    expect(await second.evaluate(fill)).toBe(keyboardHighlight);
+    expect(await second.evaluate((element) => getComputedStyle(element, '::before').insetInlineStart)).toBe('4px');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(disabled).toBeFocused();
+    await expect(disabled).toBeDisabled();
+    expect(await disabled.evaluate(fill)).not.toBe(keyboardHighlight);
+    await page.keyboard.press('Enter');
+    await expect(disabled).toBeVisible();
+});
+
+test('Menu checkbox example distinguishes a mixed group from a checked item', async ({ page }) => {
+    await gotoStory(page, 'primitives-menu--checkbox-item');
+    await page.getByRole('button', { name: 'Options' }).press('ArrowDown');
+    const all = page.getByRole('menuitemcheckbox', { name: 'Select All' });
+    const indicator = all.locator('[rdxMenuCheckboxItemIndicator]');
+    await expect(all).toHaveAttribute('aria-checked', 'true');
+    await expect(indicator).toHaveText('✓');
+    await page.getByRole('menuitemcheckbox', { name: 'Crows' }).click();
+    await expect(all).toHaveAttribute('aria-checked', 'mixed');
+    await expect(indicator).toHaveText('−');
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Ravens' })).toHaveAttribute('aria-checked', 'true');
+});
+
 test('Menu custom container waits for its signal query and retains authored group identity', async ({ page }) => {
     const errors = collectRuntimeDiagnostics(page);
     await gotoStory(page, 'primitives-menu--custom-container');

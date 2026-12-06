@@ -47,14 +47,14 @@ import {
                         rdxMenuPositioner
                     >
                         <div
-                            class="demo-menu-popup min-w-56! min-w-[8rem] p-1 data-[closed]:pointer-events-none data-[closed]:hidden"
+                            class="demo-menu-popup min-w-56! min-w-[8rem] py-1 data-[closed]:pointer-events-none data-[closed]:hidden"
                             rdxMenuPopup
                         >
                             <div [(value)]="person" rdxMenuRadioGroup>
                                 <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>People</div>
                                 @for (option of people; track option.value) {
                                     <button
-                                        class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                                         [value]="option.value"
                                         type="button"
                                         rdxMenuRadioItem
@@ -70,12 +70,12 @@ import {
                                     </button>
                                 }
                             </div>
-                            <div class="bg-border -mx-1 my-1 h-px" rdxMenuSeparator></div>
+                            <div class="bg-border mx-1 my-1 h-px" rdxMenuSeparator></div>
                             <div [(value)]="theme" rdxMenuRadioGroup>
                                 <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>Theme</div>
                                 @for (option of themes; track option.value) {
                                     <button
-                                        class="demo-menu-selectable-item data-highlighted:bg-primary data-highlighted:text-primary-foreground relative flex w-full items-center py-1.5 ps-8 pe-2 data-[disabled]:opacity-50 data-[highlighted]:outline"
+                                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                                         [value]="option.value"
                                         type="button"
                                         rdxMenuRadioItem

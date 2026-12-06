@@ -440,7 +440,11 @@
     }
 
     .demo-menu-option {
-        @apply data-highlighted:text-primary-foreground data-highlighted:before:bg-primary relative isolate cursor-default text-sm leading-4 outline-none select-none data-disabled:opacity-50 data-highlighted:before:absolute data-highlighted:before:inset-x-1 data-highlighted:before:inset-y-0 data-highlighted:before:-z-1;
+        @apply data-disabled:text-muted-foreground data-highlighted:not-data-disabled:text-primary-foreground data-highlighted:not-data-disabled:before:bg-primary data-highlighted:data-disabled:before:bg-muted relative isolate cursor-default text-start text-sm leading-4 outline-none select-none before:pointer-events-none before:absolute before:inset-x-1 before:inset-y-0 before:-z-1;
+    }
+
+    .demo-menu-sub-trigger {
+        @apply data-popup-open:not-data-highlighted:before:bg-muted;
     }
 
     .demo-toolbar-pressable {
@@ -513,10 +517,6 @@
 
     .demo-menu-item {
         @apply cursor-default text-sm outline-none select-none;
-    }
-
-    .demo-menu-selectable-item {
-        @apply cursor-default text-start text-sm outline-none select-none;
     }
 
     .demo-menu-group-label {

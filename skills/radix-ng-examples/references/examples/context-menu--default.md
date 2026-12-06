@@ -63,19 +63,19 @@ import {
                     class="demo-popup demo-popup-motion min-w-56! min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                     rdxMenuPopup
                 >
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Back
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ [</span>
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
+                        class="demo-menu-option flex w-full items-center gap-2 px-4 py-2"
                         [disabled]="true"
                         rdxMenuItem
                     >
                         Forward
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ ]</span>
                     </button>
-                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start" rdxMenuItem>
+                    <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                         Reload
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ R</span>
                     </button>
@@ -83,40 +83,35 @@ import {
                     <!-- More Tools submenu -->
                     <ng-container #moreSub="rdxMenuRoot" rdxMenuRoot>
                         <button
-                            class="demo-menu-option flex w-full items-center justify-between gap-2 px-4 py-2 text-start"
+                            class="demo-menu-option demo-menu-sub-trigger flex w-full items-center justify-between gap-4 py-2 ps-4 pe-2"
                             rdxMenuSubTrigger
                         >
                             More Tools
-                            <span class="text-xs opacity-70">›</span>
+                            <span
+                                class="size-0 border-y-4 border-s-[4.5px] border-y-transparent border-s-current"
+                                aria-hidden="true"
+                            ></span>
                         </button>
                         <div
                             class="z-50 data-[closed]:pointer-events-none"
                             *rdxMenuPortal
                             side="right"
                             align="start"
-                            sideOffset="4"
+                            sideOffset="-4"
+                            alignOffset="-4"
                             rdxMenuPositioner
                         >
                             <div
                                 class="demo-popup demo-popup-motion min-w-[8rem] py-1 outline-none data-closed:pointer-events-none"
                                 rdxMenuPopup
                             >
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Save Page As…
                                 </button>
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Create Shortcut…
                                 </button>
-                                <button
-                                    class="demo-menu-option flex w-full items-center gap-2 px-4 py-2 text-start"
-                                    rdxMenuItem
-                                >
+                                <button class="demo-menu-option flex w-full items-center gap-2 px-4 py-2" rdxMenuItem>
                                     Name Window…
                                 </button>
                             </div>
@@ -126,7 +121,7 @@ import {
                     <div class="bg-foreground mx-1 my-1 h-px" rdxMenuSeparator></div>
 
                     <button
-                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [(checked)]="showBookmarks"
                         type="button"
                         rdxMenuCheckboxItem
@@ -142,7 +137,7 @@ import {
                         <span class="ms-auto ps-4 text-xs opacity-70">⌘ B</span>
                     </button>
                     <button
-                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                        class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                         [(checked)]="showFullUrls"
                         type="button"
                         rdxMenuCheckboxItem
@@ -162,7 +157,7 @@ import {
                     <div [(value)]="person" rdxMenuRadioGroup>
                         <div class="demo-menu-group-label px-2 py-1.5 ps-8" rdxMenuGroupLabel>People</div>
                         <button
-                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             type="button"
                             value="pedro"
                             rdxMenuRadioItem
@@ -177,7 +172,7 @@ import {
                             Pedro Duarte
                         </button>
                         <button
-                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4 text-start"
+                            class="demo-menu-option flex w-full items-center py-2 ps-8 pe-4"
                             type="button"
                             value="colm"
                             rdxMenuRadioItem
