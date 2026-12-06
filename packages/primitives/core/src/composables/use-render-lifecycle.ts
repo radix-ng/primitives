@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
     afterNextRender,
     AfterRenderRef,
+    ApplicationRef,
     DestroyRef,
     effect,
     inject,
@@ -47,6 +48,7 @@ export function useRenderLifecycle(
     options: RdxRenderLifecycleOptions = {}
 ): RdxRenderLifecycle {
     const injector = inject(Injector);
+    const applicationInjector = inject(ApplicationRef).injector;
     const destroyRef = inject(DestroyRef);
     const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
     const name = options.debugName ?? 'RdxRenderLifecycle';
@@ -98,7 +100,8 @@ export function useRenderLifecycle(
         onComplete(open);
     };
     const refreshElements = () => {
-        if (!active || !observe || destroyRef.destroyed) return;
+        // Application teardown destroys the application injector before the owner's view.
+        if (!active || !observe || destroyRef.destroyed || applicationInjector.destroyed) return;
         // A target can be created or destroyed by Angular while an exit is pending. Invalidate
         // callbacks immediately, then discover the new participant set after host bindings render.
         controller?.abort();

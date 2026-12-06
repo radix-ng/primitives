@@ -484,15 +484,19 @@
     }
 
     .demo-navigation-menu-trigger {
-        @apply text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-1;
+        @apply text-foreground hover:bg-muted focus-visible:outline-ring data-pressed:bg-muted text-sm font-normal focus-visible:outline-2 focus-visible:-outline-offset-1;
+    }
+
+    .demo-navigation-menu-caret {
+        @apply block size-0 border-x-[3px] border-t-4 border-x-transparent border-t-current;
     }
 
     .demo-navigation-menu-card-link {
-        @apply text-foreground hover:bg-muted focus-visible:bg-muted focus-visible:outline-ring transition-colors select-none focus-visible:outline-2 focus-visible:-outline-offset-1;
+        @apply text-foreground hover:bg-muted focus-visible:outline-ring text-sm focus-visible:outline-2 focus-visible:-outline-offset-1;
     }
 
     .demo-navigation-menu-card-text {
-        @apply text-muted-foreground text-sm leading-snug;
+        @apply text-muted-foreground text-sm leading-5;
     }
 
     .demo-tooltip-popup {

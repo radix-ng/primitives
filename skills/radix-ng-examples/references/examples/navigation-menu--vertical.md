@@ -42,14 +42,11 @@ import {
     ],
     template: `
         <nav class="relative flex justify-center" orientation="vertical" rdxNavigationMenuRoot>
-            <ul
-                class="demo-surface flex w-56 list-none flex-col items-center items-stretch gap-1 p-1"
-                rdxNavigationMenuList
-            >
+            <ul class="text-foreground relative flex w-56 list-none flex-col gap-px" rdxNavigationMenuList>
                 @for (group of groups; track group.value) {
                     <li [value]="group.value" rdxNavigationMenuItem>
                         <button
-                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 w-full items-center justify-between gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                            class="demo-navigation-menu-trigger data-popup-open:bg-muted flex h-8 w-full items-center justify-between gap-1.5 px-3 data-disabled:pointer-events-none data-disabled:opacity-50"
                             rdxNavigationMenuTrigger
                         >
                             {{ group.label }}
@@ -57,16 +54,16 @@ import {
                         </button>
 
                         <ng-container *rdxNavigationMenuContent>
-                            <div class="w-[260px] p-4">
-                                <ul class="grid gap-2">
+                            <div class="w-[260px] p-2">
+                                <ul class="grid">
                                     @for (link of group.links; track link) {
                                         <li>
                                             <a
-                                                class="demo-navigation-menu-card-link block p-3 no-underline"
+                                                class="demo-navigation-menu-card-link block p-2 no-underline"
                                                 rdxNavigationMenuLink
                                                 href="#"
                                             >
-                                                <div class="demo-label mb-1">{{ link }}</div>
+                                                {{ link }}
                                             </a>
                                         </li>
                                     }

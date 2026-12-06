@@ -9,7 +9,6 @@ direction.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideChevronDown } from '@lucide/angular';
 import {
     RdxNavigationMenuContent,
     RdxNavigationMenuIcon,
@@ -38,37 +37,36 @@ import {
         RdxNavigationMenuPortal,
         RdxNavigationMenuPositioner,
         RdxNavigationMenuPopup,
-        RdxNavigationMenuViewport,
-        LucideChevronDown
+        RdxNavigationMenuViewport
     ],
     template: `
         <nav class="relative flex justify-center" dir="rtl" rdxNavigationMenuRoot>
-            <ul class="demo-surface flex list-none items-center gap-1 p-1" dir="rtl" rdxNavigationMenuList>
+            <ul class="text-foreground relative flex list-none items-center gap-px" dir="rtl" rdxNavigationMenuList>
                 @for (group of groups; track group.value) {
                     <li [value]="group.value" rdxNavigationMenuItem>
                         <button
-                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                            class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 data-disabled:pointer-events-none data-disabled:opacity-50 min-[501px]:px-3"
                             rdxNavigationMenuTrigger
                         >
                             {{ group.label }}
-                            <svg
-                                class="size-3.5 shrink-0 transition-transform duration-200 data-[popup-open]:rotate-180"
+                            <span
+                                class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                                 rdxNavigationMenuIcon
-                                lucideChevronDown
-                            ></svg>
+                                aria-hidden="true"
+                            ></span>
                         </button>
 
                         <ng-container *rdxNavigationMenuContent>
-                            <div class="w-[300px] p-4">
-                                <ul class="grid gap-2">
+                            <div class="w-[300px] p-2">
+                                <ul class="grid">
                                     @for (link of group.links; track link) {
                                         <li>
                                             <a
-                                                class="demo-navigation-menu-card-link block p-3 no-underline"
+                                                class="demo-navigation-menu-card-link block p-2 no-underline"
                                                 rdxNavigationMenuLink
                                                 href="#"
                                             >
-                                                <div class="demo-label mb-1">{{ link }}</div>
+                                                {{ link }}
                                             </a>
                                         </li>
                                     }

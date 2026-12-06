@@ -55,6 +55,53 @@ test('Menu Portal ArgTypes publish shared destination inputs', async ({ page }) 
     await expect(labelTable.getByText('id', { exact: true })).toHaveCount(1);
 });
 
+test('changing stories after opening Navigation Menu updates the Code panel and Canvas', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error' && /NG0205|Error rendering story|removeChild/.test(message.text())) {
+            errors.push(message.text());
+        }
+    });
+
+    await page.goto('/?path=/story/primitives-navigation-menu--default');
+    const canvas = page.frameLocator('#storybook-preview-iframe');
+    const overview = canvas.getByRole('button', { name: 'Overview', exact: true });
+    await expect(overview).toBeVisible();
+    await page.getByRole('tab', { name: /^Code/ }).click();
+    const source = page.locator('pre').filter({ hasText: 'rdxNavigationMenuRoot' });
+    await expect(source).toContainText('RdxNavigationMenuDefaultComponent');
+    if (await page.evaluate(() => Boolean(window.Highlight && CSS.highlights))) {
+        await expect
+            .poll(() =>
+                page.evaluate(() =>
+                    [...(CSS.highlights.get('rdx-directive') ?? [])].some(
+                        (range) => range.toString() === 'rdxNavigationMenuRoot'
+                    )
+                )
+            )
+            .toBe(true);
+    }
+    await expect(source.locator('mark[data-rdx-directive]')).toHaveCount(0);
+
+    await overview.hover();
+    await expect(canvas.getByRole('link', { name: /^Quick Start/ })).toBeVisible();
+    const popup = canvas.locator('[rdxNavigationMenuPopup]');
+    await popup.evaluate((element) => {
+        element.animate([{ opacity: 1 }, { opacity: 1 }], 30_000);
+    });
+    await overview.press('Escape');
+    await expect(popup).toHaveAttribute('data-ending-style', '');
+    await page.getByRole('link', { name: 'Vertical', exact: true }).click();
+
+    await expect(source).toContainText('RdxNavigationMenuVerticalComponent');
+    const account = canvas.getByRole('button', { name: 'Account', exact: true });
+    await expect(account).toBeVisible();
+    await account.hover();
+    await expect(canvas.getByRole('link', { name: 'Profile', exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+});
+
 test('desktop TOC preserves anchors and expands only the active section', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await selectDocs(page);

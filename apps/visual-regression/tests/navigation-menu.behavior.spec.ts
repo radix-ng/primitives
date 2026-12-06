@@ -276,6 +276,19 @@ test('nested navigation menu keeps parent and nested popups open when hovering t
     await expect(page.locator('[rdxNavigationMenuPopup]:has-text("Styling")')).toBeVisible();
 });
 
+test('the Default quick-start link navigates after hover', async ({ context, page }) => {
+    const destination = 'https://base-ui.com/react/overview/quick-start';
+    await context.route(destination, (route) => route.fulfill({ contentType: 'text/plain', body: 'Quick Start' }));
+    await gotoStory(page, 'primitives-navigation-menu--default');
+
+    await page.getByRole('button', { name: 'Overview', exact: true }).hover();
+    const link = page.getByRole('link', { name: /^Quick Start/ });
+    await expect(link).toBeVisible();
+    const [openedPage] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+    await expect(openedPage).toHaveURL(destination);
+    await expect(openedPage.locator('body')).toHaveText('Quick Start');
+});
+
 test('nested navigation menu keeps parent popup open when hovering a nested popup link', async ({ page }) => {
     await gotoStory(page, 'primitives-navigation-menu--nested');
 

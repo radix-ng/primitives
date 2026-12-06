@@ -11,7 +11,6 @@ within its own content. Tab leaves the outer popup through the next top-level na
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideChevronDown } from '@lucide/angular';
 import {
     RdxNavigationMenuContent,
     RdxNavigationMenuIcon,
@@ -47,57 +46,56 @@ import {
         RdxNavigationMenuPortal,
         RdxNavigationMenuPositioner,
         RdxNavigationMenuPopup,
-        RdxNavigationMenuViewport,
-        LucideChevronDown
+        RdxNavigationMenuViewport
     ],
     template: `
         <nav class="relative flex justify-center" rdxNavigationMenuRoot>
-            <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
+            <ul class="text-foreground relative flex list-none items-center gap-px" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="browse">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 data-disabled:pointer-events-none data-disabled:opacity-50 min-[501px]:px-3"
                         rdxNavigationMenuTrigger
                     >
                         Browse
-                        <svg
-                            class="size-3.5 shrink-0 transition-transform duration-200 data-[popup-open]:rotate-180"
+                        <span
+                            class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                             rdxNavigationMenuIcon
-                            lucideChevronDown
-                        ></svg>
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <ng-container *rdxNavigationMenuContent>
                         <!-- Inline second-level menu (flex row): categories left, viewport right. -->
                         <nav
-                            class="flex w-[560px]"
+                            class="flex w-[560px] max-w-[calc(100vw-3rem)]"
                             (onOpenChange)="keepInlineOpen($event)"
                             defaultValue="learn"
                             orientation="vertical"
                             rdxNavigationMenuRoot
                         >
                             <ul
-                                class="border-border flex w-44 shrink-0 flex-col gap-1 border-r p-2"
+                                class="border-border flex w-1/3 max-w-44 shrink-0 flex-col gap-px border-e p-2"
                                 rdxNavigationMenuList
                             >
                                 @for (cat of categories; track cat.value) {
                                     <li [value]="cat.value" rdxNavigationMenuItem>
                                         <button
-                                            class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 w-full items-center justify-start gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                                            class="demo-navigation-menu-trigger data-popup-open:bg-muted flex h-8 w-full items-center px-2 data-disabled:pointer-events-none data-disabled:opacity-50"
                                             rdxNavigationMenuTrigger
                                         >
                                             {{ cat.label }}
                                         </button>
 
                                         <ng-container *rdxNavigationMenuContent>
-                                            <ul class="grid gap-1">
+                                            <ul class="grid">
                                                 @for (link of cat.links; track link.title) {
                                                     <li>
                                                         <a
-                                                            class="demo-navigation-menu-card-link block p-3 no-underline"
+                                                            class="demo-navigation-menu-card-link block p-2 no-underline"
                                                             rdxNavigationMenuLink
                                                             href="#"
                                                         >
-                                                            <div class="demo-label mb-1">{{ link.title }}</div>
+                                                            <div class="mb-1 text-sm leading-4">{{ link.title }}</div>
                                                             <p class="demo-navigation-menu-card-text">
                                                                 {{ link.text }}
                                                             </p>
@@ -120,7 +118,7 @@ import {
 
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger inline-flex h-8 items-center px-2 no-underline min-[501px]:px-3"
                         rdxNavigationMenuLink
                         href="#"
                     >

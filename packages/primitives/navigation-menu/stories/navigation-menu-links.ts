@@ -12,10 +12,10 @@ import {
     imports: [RdxNavigationMenuRoot, RdxNavigationMenuList, RdxNavigationMenuItem, RdxNavigationMenuLink],
     template: `
         <nav class="relative flex justify-center" rdxNavigationMenuRoot>
-            <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
+            <ul class="text-foreground relative flex list-none items-center gap-px" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger inline-flex h-8 items-center px-2 no-underline data-active:underline data-active:underline-offset-4 min-[501px]:px-3"
                         rdxNavigationMenuLink
                         active
                         href="#"
@@ -25,7 +25,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger inline-flex h-8 items-center px-2 no-underline min-[501px]:px-3"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -34,7 +34,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger inline-flex h-8 items-center px-2 no-underline min-[501px]:px-3"
                         rdxNavigationMenuLink
                         href="#"
                     >
@@ -43,7 +43,7 @@ import {
                 </li>
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-navigation-menu-trigger demo-label flex h-9 items-center px-3 no-underline"
+                        class="demo-navigation-menu-trigger inline-flex h-8 items-center px-2 no-underline min-[501px]:px-3"
                         rdxNavigationMenuLink
                         href="#"
                     >

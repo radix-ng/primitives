@@ -9,7 +9,6 @@ the active item changes.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideChevronDown } from '@lucide/angular';
 import {
     RdxNavigationMenuArrow,
     RdxNavigationMenuContent,
@@ -40,37 +39,38 @@ import {
         RdxNavigationMenuPositioner,
         RdxNavigationMenuPopup,
         RdxNavigationMenuArrow,
-        RdxNavigationMenuViewport,
-        LucideChevronDown
+        RdxNavigationMenuViewport
     ],
     template: `
         <nav class="relative flex justify-center" rdxNavigationMenuRoot>
             <ul class="text-foreground relative flex list-none items-center gap-px" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="overview">
                     <button
-                        class="demo-button demo-button-ghost data-popup-open:bg-muted h-8 gap-1 px-3"
+                        class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 min-[501px]:px-3"
                         rdxNavigationMenuTrigger
                     >
                         Overview
-                        <svg
-                            class="size-3.5 shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+                        <span
+                            class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                             rdxNavigationMenuIcon
-                            lucideChevronDown
-                        ></svg>
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <ng-container *rdxNavigationMenuContent>
-                        <div class="w-[calc(100vw-3rem)] max-w-100 p-1">
-                            <ul class="grid grid-cols-1 gap-2 min-[500px]:grid-cols-2">
+                        <div class="w-[calc(100vw-3rem)] max-w-100 p-2">
+                            <ul class="grid min-[501px]:grid-cols-2">
                                 @for (item of overviewLinks; track item.title) {
                                     <li>
                                         <a
-                                            class="text-foreground hover:bg-muted focus-visible:outline-ring block p-3 no-underline focus-visible:outline-2 focus-visible:-outline-offset-1"
+                                            class="demo-navigation-menu-card-link block p-2 no-underline"
                                             [href]="item.href"
+                                            rel="noopener"
+                                            target="_blank"
                                             rdxNavigationMenuLink
                                         >
                                             <div class="mb-1 text-sm leading-4">{{ item.title }}</div>
-                                            <p class="text-muted-foreground text-sm">{{ item.description }}</p>
+                                            <p class="demo-navigation-menu-card-text">{{ item.description }}</p>
                                         </a>
                                     </li>
                                 }
@@ -81,29 +81,31 @@ import {
 
                 <li rdxNavigationMenuItem value="handbook">
                     <button
-                        class="demo-button demo-button-ghost data-popup-open:bg-muted h-8 gap-1 px-3"
+                        class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 min-[501px]:px-3"
                         rdxNavigationMenuTrigger
                     >
                         Handbook
-                        <svg
-                            class="size-3.5 shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+                        <span
+                            class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                             rdxNavigationMenuIcon
-                            lucideChevronDown
-                        ></svg>
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <ng-container *rdxNavigationMenuContent>
-                        <div class="w-[calc(100vw-3rem)] max-w-100 p-1">
-                            <ul class="grid max-w-[400px] gap-2">
+                        <div class="w-[calc(100vw-3rem)] max-w-100 p-2">
+                            <ul class="grid">
                                 @for (item of handbookLinks; track item.title) {
                                     <li>
                                         <a
-                                            class="text-foreground hover:bg-muted focus-visible:outline-ring block p-3 no-underline focus-visible:outline-2 focus-visible:-outline-offset-1"
+                                            class="demo-navigation-menu-card-link block p-2 no-underline"
                                             [href]="item.href"
+                                            rel="noopener"
+                                            target="_blank"
                                             rdxNavigationMenuLink
                                         >
                                             <div class="mb-1 text-sm leading-4">{{ item.title }}</div>
-                                            <p class="text-muted-foreground text-sm">{{ item.description }}</p>
+                                            <p class="demo-navigation-menu-card-text">{{ item.description }}</p>
                                         </a>
                                     </li>
                                 }
@@ -114,9 +116,11 @@ import {
 
                 <li rdxNavigationMenuItem>
                     <a
-                        class="demo-button demo-button-ghost h-8 px-3 no-underline"
+                        class="demo-navigation-menu-trigger inline-flex h-8 items-center px-2 no-underline min-[501px]:px-3"
                         rdxNavigationMenuLink
                         href="https://github.com/mui/base-ui"
+                        rel="noopener"
+                        target="_blank"
                     >
                         GitHub
                     </a>
@@ -148,22 +152,22 @@ import {
 export class RdxNavigationMenuDefaultComponent {
     protected readonly overviewLinks = [
         {
-            href: '/react/overview/quick-start',
+            href: 'https://base-ui.com/react/overview/quick-start',
             title: 'Quick Start',
             description: 'Install and assemble your first component.'
         },
         {
-            href: '/react/overview/accessibility',
+            href: 'https://base-ui.com/react/overview/accessibility',
             title: 'Accessibility',
             description: 'Learn how we build accessible components.'
         },
         {
-            href: '/react/overview/releases',
+            href: 'https://base-ui.com/react/overview/releases',
             title: 'Releases',
             description: "See what's new in the latest Base UI versions."
         },
         {
-            href: '/react/overview/about',
+            href: 'https://base-ui.com/react/overview/about',
             title: 'About',
             description: 'Learn more about Base UI and our mission.'
         }
@@ -171,18 +175,18 @@ export class RdxNavigationMenuDefaultComponent {
 
     protected readonly handbookLinks = [
         {
-            href: '/react/handbook/styling',
+            href: 'https://base-ui.com/react/handbook/styling',
             title: 'Styling',
             description: 'Base UI components can be styled with plain CSS, Tailwind CSS, CSS-in-JS, or CSS Modules.'
         },
         {
-            href: '/react/handbook/animation',
+            href: 'https://base-ui.com/react/handbook/animation',
             title: 'Animation',
             description:
                 'Base UI components can be animated with CSS transitions, CSS animations, or JavaScript libraries.'
         },
         {
-            href: '/react/handbook/composition',
+            href: 'https://base-ui.com/react/handbook/composition',
             title: 'Composition',
             description: 'Base UI components can be replaced and composed with your own existing components.'
         }

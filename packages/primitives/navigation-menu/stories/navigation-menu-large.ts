@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideChevronDown } from '@lucide/angular';
 import {
     RdxNavigationMenuContent,
     RdxNavigationMenuIcon,
@@ -33,23 +32,22 @@ import {
         RdxNavigationMenuPortal,
         RdxNavigationMenuPositioner,
         RdxNavigationMenuPopup,
-        RdxNavigationMenuViewport,
-        LucideChevronDown
+        RdxNavigationMenuViewport
     ],
     template: `
         <nav class="relative flex justify-center" rdxNavigationMenuRoot>
-            <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
+            <ul class="text-foreground relative flex list-none items-center gap-px" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="components">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 data-disabled:pointer-events-none data-disabled:opacity-50 min-[501px]:px-3"
                         rdxNavigationMenuTrigger
                     >
                         Components
-                        <svg
-                            class="size-3.5 shrink-0 transition-transform duration-200 data-[popup-open]:rotate-180"
+                        <span
+                            class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                             rdxNavigationMenuIcon
-                            lucideChevronDown
-                        ></svg>
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <ng-container *rdxNavigationMenuContent>
@@ -58,11 +56,11 @@ import {
                                 @for (item of components; track item.title) {
                                     <li>
                                         <a
-                                            class="demo-navigation-menu-card-link block p-3 no-underline"
+                                            class="demo-navigation-menu-card-link block p-2 no-underline"
                                             rdxNavigationMenuLink
                                             href="#"
                                         >
-                                            <div class="demo-label mb-1">{{ item.title }}</div>
+                                            <div class="mb-1 text-sm leading-4">{{ item.title }}</div>
                                             <p class="demo-navigation-menu-card-text">{{ item.text }}</p>
                                         </a>
                                     </li>

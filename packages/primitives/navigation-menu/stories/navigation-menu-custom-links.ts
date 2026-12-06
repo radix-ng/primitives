@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { LucideArrowUpRight, LucideBookOpen, LucideChevronDown, LucideCode, LucideLifeBuoy } from '@lucide/angular';
+import { LucideArrowUpRight, LucideBookOpen, LucideCode, LucideLifeBuoy } from '@lucide/angular';
 import {
     RdxNavigationMenuContent,
     RdxNavigationMenuIcon,
@@ -35,7 +35,6 @@ import {
         RdxNavigationMenuPositioner,
         RdxNavigationMenuPopup,
         RdxNavigationMenuViewport,
-        LucideChevronDown,
         LucideArrowUpRight,
         LucideBookOpen,
         LucideCode,
@@ -43,52 +42,52 @@ import {
     ],
     template: `
         <nav class="relative flex justify-center" rdxNavigationMenuRoot>
-            <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
+            <ul class="text-foreground relative flex list-none items-center gap-px" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="resources">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 data-disabled:pointer-events-none data-disabled:opacity-50 min-[501px]:px-3"
                         rdxNavigationMenuTrigger
                     >
                         Resources
-                        <svg
-                            class="size-3.5 shrink-0 transition-transform duration-200 data-[popup-open]:rotate-180"
+                        <span
+                            class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                             rdxNavigationMenuIcon
-                            lucideChevronDown
-                        ></svg>
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <ng-container *rdxNavigationMenuContent>
-                        <ul class="grid w-[420px] gap-1 p-2">
+                        <ul class="grid w-[calc(100vw-3rem)] max-w-100 p-2">
                             <li>
                                 <a
-                                    class="hover:bg-muted focus-visible:bg-muted flex items-start gap-3 rounded-md p-3 no-underline transition-colors outline-none"
+                                    class="demo-navigation-menu-card-link flex items-start gap-3 p-2 no-underline"
                                     rdxNavigationMenuLink
                                     href="#"
                                 >
                                     <span
-                                        class="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-md"
+                                        class="text-foreground flex size-8 shrink-0 items-center justify-center border border-current"
                                     >
                                         <svg lucideBookOpen size="18"></svg>
                                     </span>
                                     <span class="flex min-w-0 flex-1 flex-col">
-                                        <span class="demo-label mb-1">Documentation</span>
+                                        <span class="mb-1 text-sm leading-4">Documentation</span>
                                         <span class="demo-navigation-menu-card-text">Guides and API references.</span>
                                     </span>
                                 </a>
                             </li>
                             <li>
                                 <a
-                                    class="hover:bg-muted focus-visible:bg-muted flex items-start gap-3 rounded-md p-3 no-underline transition-colors outline-none"
+                                    class="demo-navigation-menu-card-link flex items-start gap-3 p-2 no-underline"
                                     rdxNavigationMenuLink
                                     href="#"
                                 >
                                     <span
-                                        class="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-md"
+                                        class="text-foreground flex size-8 shrink-0 items-center justify-center border border-current"
                                     >
                                         <svg lucideLifeBuoy size="18"></svg>
                                     </span>
                                     <span class="flex min-w-0 flex-1 flex-col">
-                                        <span class="demo-label mb-1">Support</span>
+                                        <span class="mb-1 text-sm leading-4">Support</span>
                                         <span class="demo-navigation-menu-card-text">Get help from the community.</span>
                                     </span>
                                 </a>
@@ -96,19 +95,19 @@ import {
                             <li>
                                 <!-- An external link — the directive sits on a normal anchor. -->
                                 <a
-                                    class="hover:bg-muted focus-visible:bg-muted flex items-start gap-3 rounded-md p-3 no-underline transition-colors outline-none"
+                                    class="demo-navigation-menu-card-link flex items-start gap-3 p-2 no-underline"
                                     rel="noreferrer noopener"
                                     target="_blank"
                                     rdxNavigationMenuLink
                                     href="https://github.com/radix-ng/primitives"
                                 >
                                     <span
-                                        class="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-md"
+                                        class="text-foreground flex size-8 shrink-0 items-center justify-center border border-current"
                                     >
                                         <svg lucideCode size="18"></svg>
                                     </span>
                                     <span class="flex min-w-0 flex-1 flex-col">
-                                        <span class="demo-label mb-1 flex items-center gap-1">
+                                        <span class="mb-1 flex items-center gap-1 text-sm leading-4">
                                             GitHub
                                             <svg class="text-muted-foreground size-3" lucideArrowUpRight></svg>
                                         </span>
@@ -121,18 +120,18 @@ import {
                             <li>
                                 <!-- Action link: keeps the menu open and runs a handler instead of navigating. -->
                                 <a
-                                    class="hover:bg-muted focus-visible:bg-muted flex items-start gap-3 rounded-md p-3 no-underline transition-colors outline-none"
+                                    class="demo-navigation-menu-card-link flex items-start gap-3 p-2 no-underline"
                                     (onSelect)="copy($event)"
                                     rdxNavigationMenuLink
                                     href="#"
                                 >
                                     <span
-                                        class="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-md"
+                                        class="text-foreground flex size-8 shrink-0 items-center justify-center border border-current"
                                     >
                                         <svg lucideCode size="18"></svg>
                                     </span>
                                     <span class="flex min-w-0 flex-1 flex-col">
-                                        <span class="demo-label mb-1">
+                                        <span class="mb-1 text-sm leading-4">
                                             {{ copied() ? 'Copied!' : 'Copy install command' }}
                                         </span>
                                         <span class="demo-navigation-menu-card-text font-mono">

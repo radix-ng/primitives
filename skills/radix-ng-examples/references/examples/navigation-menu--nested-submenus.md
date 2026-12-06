@@ -11,7 +11,7 @@ without moving focus; Tab enters it, and Escape returns focus to its trigger.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideChevronDown, LucideChevronRight } from '@lucide/angular';
+import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxNavigationMenuArrow,
     RdxNavigationMenuContent,
@@ -43,36 +43,37 @@ import {
         RdxNavigationMenuPopup,
         RdxNavigationMenuArrow,
         RdxNavigationMenuViewport,
-        LucideChevronDown,
         LucideChevronRight
     ],
     template: `
         <nav class="relative flex justify-center" rdxNavigationMenuRoot>
-            <ul class="demo-surface flex list-none items-center gap-1 p-1" rdxNavigationMenuList>
+            <ul class="text-foreground relative flex list-none items-center gap-px" rdxNavigationMenuList>
                 <li rdxNavigationMenuItem value="overview">
                     <button
-                        class="demo-navigation-menu-trigger demo-label data-[popup-open]:bg-muted flex h-9 items-center gap-1 px-3 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                        class="demo-navigation-menu-trigger data-popup-open:bg-muted inline-flex h-8 items-center gap-1.5 px-2 data-disabled:pointer-events-none data-disabled:opacity-50 min-[501px]:px-3"
                         rdxNavigationMenuTrigger
                     >
                         Overview
-                        <svg
-                            class="size-3.5 shrink-0 transition-transform duration-200 data-[popup-open]:rotate-180"
+                        <span
+                            class="demo-navigation-menu-caret shrink-0 data-popup-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
                             rdxNavigationMenuIcon
-                            lucideChevronDown
-                        ></svg>
+                            aria-hidden="true"
+                        ></span>
                     </button>
 
                     <ng-container *rdxNavigationMenuContent>
-                        <div class="w-[calc(100vw-40px)] p-4 min-[500px]:w-max min-[500px]:min-w-[400px]">
-                            <ul class="grid grid-cols-1 gap-2 min-[640px]:grid-cols-[12rem_12rem]">
+                        <div class="w-[calc(100vw-3rem)] max-w-100 p-2">
+                            <ul class="grid min-[501px]:grid-cols-2">
                                 @for (item of overviewLinks; track item.href) {
                                     <li>
                                         <a
-                                            class="demo-navigation-menu-card-link block p-3 no-underline"
+                                            class="demo-navigation-menu-card-link block p-2 no-underline"
                                             [href]="item.href"
+                                            rel="noopener"
+                                            target="_blank"
                                             rdxNavigationMenuLink
                                         >
-                                            <div class="demo-label mb-1">{{ item.title }}</div>
+                                            <div class="mb-1 text-sm leading-4">{{ item.title }}</div>
                                             <p class="demo-navigation-menu-card-text">{{ item.description }}</p>
                                         </a>
                                     </li>
@@ -80,13 +81,13 @@ import {
 
                                 <li>
                                     <nav orientation="vertical" rdxNavigationMenuRoot>
-                                        <ul class="grid gap-2" rdxNavigationMenuList>
+                                        <ul class="grid" rdxNavigationMenuList>
                                             <li rdxNavigationMenuItem value="handbook">
                                                 <button
-                                                    class="demo-navigation-menu-card-link relative block h-full w-full p-3 pe-8 text-start no-underline"
+                                                    class="demo-navigation-menu-card-link data-popup-open:bg-muted relative block h-full w-full p-2 pe-8 text-start"
                                                     rdxNavigationMenuTrigger
                                                 >
-                                                    <span class="demo-label mb-1">Handbook</span>
+                                                    <span class="mb-1 block text-sm leading-4">Handbook</span>
                                                     <p class="demo-navigation-menu-card-text">
                                                         How to use Base UI effectively.
                                                     </p>
@@ -98,16 +99,18 @@ import {
                                                 </button>
 
                                                 <ng-container *rdxNavigationMenuContent>
-                                                    <div class="w-[calc(100vw-40px)] p-4 min-[500px]:w-[400px]">
-                                                        <ul class="grid gap-2">
+                                                    <div class="w-[calc(100vw-3rem)] max-w-100 p-2">
+                                                        <ul class="grid">
                                                             @for (item of handbookLinks; track item.href) {
                                                                 <li>
                                                                     <a
-                                                                        class="demo-navigation-menu-card-link block p-3 no-underline"
+                                                                        class="demo-navigation-menu-card-link block p-2 no-underline"
                                                                         [href]="item.href"
+                                                                        rel="noopener"
+                                                                        target="_blank"
                                                                         rdxNavigationMenuLink
                                                                     >
-                                                                        <div class="demo-label mb-1">
+                                                                        <div class="mb-1 text-sm leading-4">
                                                                             {{ item.title }}
                                                                         </div>
                                                                         <p class="demo-navigation-menu-card-text">
@@ -159,16 +162,9 @@ import {
                     class="demo-popup data-[open]:animate-navigation-menu-popup-in data-[starting-style]:animate-navigation-menu-popup-in data-[ending-style]:animate-navigation-menu-popup-out relative origin-[var(--transform-origin)] p-0"
                     rdxNavigationMenuPopup
                 >
-                    <svg
-                        class="text-card demo-arrow my-px"
-                        width="10"
-                        height="5"
-                        viewBox="0 0 30 10"
-                        preserveAspectRatio="none"
-                        rdxNavigationMenuArrow
-                    >
-                        <polygon points="0,0 30,0 15,10" />
-                    </svg>
+                    <span class="h-1.5 w-3" rdxNavigationMenuArrow aria-hidden="true">
+                        <span class="demo-popup-arrow block size-full"></span>
+                    </span>
                     <div
                         class="[&>[data-current]]:animate-navigation-menu-content-in [&>[data-previous]]:animate-navigation-menu-content-out relative block h-[var(--popup-height,auto)] w-[var(--popup-width,max-content)] overflow-hidden transition-[width,height] duration-200 [&>[data-previous]]:absolute [&>[data-previous]]:inset-0"
                         rdxNavigationMenuViewport
@@ -181,17 +177,17 @@ import {
 export class RdxNavigationMenuNestedComponent {
     protected readonly overviewLinks = [
         {
-            href: '/react/overview/quick-start',
+            href: 'https://base-ui.com/react/overview/quick-start',
             title: 'Quick Start',
             description: 'Install and assemble your first component.'
         },
         {
-            href: '/react/overview/accessibility',
+            href: 'https://base-ui.com/react/overview/accessibility',
             title: 'Accessibility',
             description: 'Learn how we build accessible components.'
         },
         {
-            href: '/react/overview/releases',
+            href: 'https://base-ui.com/react/overview/releases',
             title: 'Releases',
             description: "See what's new in the latest Base UI versions."
         }
@@ -199,18 +195,18 @@ export class RdxNavigationMenuNestedComponent {
 
     protected readonly handbookLinks = [
         {
-            href: '/react/handbook/styling',
+            href: 'https://base-ui.com/react/handbook/styling',
             title: 'Styling',
             description: 'Base UI components can be styled with plain CSS, Tailwind CSS, CSS-in-JS, or CSS Modules.'
         },
         {
-            href: '/react/handbook/animation',
+            href: 'https://base-ui.com/react/handbook/animation',
             title: 'Animation',
             description:
                 'Base UI components can be animated with CSS transitions, CSS animations, or JavaScript libraries.'
         },
         {
-            href: '/react/handbook/composition',
+            href: 'https://base-ui.com/react/handbook/composition',
             title: 'Composition',
             description: 'Base UI components can be replaced and composed with your own existing components.'
         }
