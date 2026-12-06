@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { CalendarIdentifier, createCalendar, getLocalTimeZone, toCalendar, today } from '@internationalized/date';
-import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { LucideCheck, LucideChevronDown, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import {
     RdxCalendarCellDirective,
     RdxCalendarCellTriggerDirective,
@@ -14,6 +14,19 @@ import {
     RdxCalendarPrevDirective,
     RdxCalendarRootDirective
 } from '@radix-ng/primitives/calendar';
+import {
+    RdxSelectItem,
+    RdxSelectItemIndicator,
+    RdxSelectItemText,
+    RdxSelectLabel,
+    RdxSelectList,
+    RdxSelectPopup,
+    RdxSelectPortal,
+    RdxSelectPositioner,
+    RdxSelectRoot,
+    RdxSelectTrigger,
+    RdxSelectValue
+} from '@radix-ng/primitives/select';
 
 @Component({
     host: { class: 'min-w-0 max-w-full' },
@@ -31,28 +44,73 @@ import {
         RdxCalendarHeadingDirective,
         RdxCalendarNextDirective,
         RdxCalendarPrevDirective,
+        RdxSelectRoot,
+        RdxSelectLabel,
+        RdxSelectTrigger,
+        RdxSelectValue,
+        RdxSelectPortal,
+        RdxSelectPositioner,
+        RdxSelectPopup,
+        RdxSelectList,
+        RdxSelectItem,
+        RdxSelectItemText,
+        RdxSelectItemIndicator,
+        LucideCheck,
+        LucideChevronDown,
         LucideChevronLeft,
         LucideChevronRight
     ],
     template: `
         <div class="flex w-72 max-w-full flex-col gap-3">
-            <label class="text-foreground flex flex-col gap-1 text-sm font-medium">
-                Locale
-                <select class="demo-input h-8 w-full px-2" [value]="locale()" (change)="updateLocale($event)">
-                    @for (option of preferences; track option.locale) {
-                        <option [value]="option.locale">{{ option.label }}</option>
-                    }
-                </select>
-            </label>
-
-            <label class="text-foreground flex flex-col gap-1 text-sm font-medium">
-                Calendar
-                <select class="demo-input h-8 w-full px-2" [value]="calendar()" (change)="updateCalendar($event)">
-                    @for (option of preferredCalendars(); track option!.key) {
-                        <option [value]="option!.key">{{ option!.name }}</option>
-                    }
-                </select>
-            </label>
+            @for (field of selectFields(); track field.label) {
+                <div
+                    class="grid gap-1"
+                    [items]="field.items"
+                    [multiple]="false"
+                    [value]="field.value"
+                    (valueChange)="field.update($event)"
+                    rdxSelectRoot
+                >
+                    <label class="demo-label" rdxSelectLabel>{{ field.label }}</label>
+                    <button
+                        class="demo-button demo-button-outline data-popup-open:bg-muted h-8 w-full justify-between gap-3 ps-2 pe-1 leading-none"
+                        type="button"
+                        rdxSelectTrigger
+                    >
+                        <span class="truncate" #selected="rdxSelectedValue" rdxSelectValue>
+                            {{ selected.slotText() }}
+                        </span>
+                        <svg class="size-4 shrink-0" lucideChevronDown size="16" aria-hidden="true" />
+                    </button>
+                    <div class="z-100" *rdxSelectPortal [sideOffset]="5" rdxSelectPositioner>
+                        <div
+                            class="demo-popup demo-popup-motion w-(--anchor-width) max-w-(--available-width) outline-none"
+                            rdxSelectPopup
+                        >
+                            <div
+                                class="relative max-h-(--available-height) scroll-py-6 overflow-y-auto overscroll-contain py-1"
+                                rdxSelectList
+                            >
+                                @for (option of field.items; track option.value) {
+                                    <div
+                                        class="demo-option relative flex items-center gap-2 py-1.5 ps-8 pe-4"
+                                        [value]="option.value"
+                                        rdxSelectItem
+                                    >
+                                        <span
+                                            class="absolute start-2 inline-flex w-4 items-center justify-center"
+                                            rdxSelectItemIndicator
+                                        >
+                                            <svg class="size-4 shrink-0" lucideCheck size="16" aria-hidden="true" />
+                                        </span>
+                                        <span rdxSelectItemText>{{ option.label }}</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
 
             <div
                 class="demo-surface w-72 max-w-full rounded-none p-3 shadow-none"
@@ -161,48 +219,47 @@ export class CalendarWithLocale {
     ];
 
     readonly calendars = [
-        { key: 'gregory', name: 'Gregorian' },
-        { key: 'japanese', name: 'Japanese' },
-        { key: 'buddhist', name: 'Buddhist' },
-        { key: 'roc', name: 'Taiwan' },
-        { key: 'persian', name: 'Persian' },
-        { key: 'indian', name: 'Indian' },
-        { key: 'islamic-umalqura', name: 'Islamic (Umm al-Qura)' },
-        { key: 'islamic-civil', name: 'Islamic Civil' },
-        { key: 'islamic-tbla', name: 'Islamic Tabular' },
-        { key: 'hebrew', name: 'Hebrew' },
-        { key: 'coptic', name: 'Coptic' },
-        { key: 'ethiopic', name: 'Ethiopic' },
-        { key: 'ethioaa', name: 'Ethiopic (Amete Alem)' }
-    ];
+        { value: 'gregory', label: 'Gregorian' },
+        { value: 'japanese', label: 'Japanese' },
+        { value: 'buddhist', label: 'Buddhist' },
+        { value: 'roc', label: 'Taiwan' },
+        { value: 'persian', label: 'Persian' },
+        { value: 'indian', label: 'Indian' },
+        { value: 'islamic-umalqura', label: 'Islamic (Umm al-Qura)' },
+        { value: 'islamic-civil', label: 'Islamic Civil' },
+        { value: 'islamic-tbla', label: 'Islamic Tabular' },
+        { value: 'hebrew', label: 'Hebrew' },
+        { value: 'coptic', label: 'Coptic' },
+        { value: 'ethiopic', label: 'Ethiopic' },
+        { value: 'ethioaa', label: 'Ethiopic (Amete Alem)' }
+    ] satisfies { value: CalendarIdentifier; label: string }[];
 
     readonly locale = signal(this.preferences[0].locale);
-    readonly calendar = signal(this.calendars[0].key);
+    readonly calendar = signal<CalendarIdentifier>('gregory');
+    readonly value = computed(() => toCalendar(today(getLocalTimeZone()), createCalendar(this.calendar())));
 
-    readonly pref = computed(() => this.preferences.find((p) => p.locale === this.locale()));
-
-    readonly preferredCalendars = computed(() => {
-        const currentPref = this.pref();
-        return currentPref
-            ? currentPref.ordering
-                  .split(' ')
-                  .map((p) => this.calendars.find((c) => c.key === p))
-                  .filter(Boolean)
-            : [this.calendars[0]];
+    private readonly locales = this.preferences.map(({ label, locale }) => ({ label, value: locale }));
+    private readonly preferredCalendars = computed(() => {
+        const ordering = this.preferences.find((option) => option.locale === this.locale())?.ordering ?? 'gregory';
+        return ordering
+            .split(' ')
+            .map((value) => this.calendars.find((option) => option.value === value))
+            .filter((option) => option !== undefined);
     });
 
-    readonly value = computed(() =>
-        toCalendar(today(getLocalTimeZone()), createCalendar(this.calendar() as CalendarIdentifier))
-    );
+    private readonly updateLocale = (value: string | null | undefined) => {
+        if (value == null || value === this.locale()) return;
+        this.locale.set(value);
+        this.calendar.set(this.preferredCalendars()[0]?.value ?? 'gregory');
+    };
 
-    updateLocale(event: Event) {
-        const newLocale = (event.target as HTMLSelectElement).value;
+    private readonly updateCalendar = (value: string | null | undefined) => {
+        const option = this.preferredCalendars().find((calendar) => calendar.value === value);
+        if (option) this.calendar.set(option.value);
+    };
 
-        this.locale.set(newLocale);
-        this.calendar.set(this.pref()!.ordering.split(' ')[0]);
-    }
-
-    updateCalendar(event: Event) {
-        this.calendar.set((event.target as HTMLSelectElement).value);
-    }
+    protected readonly selectFields = computed(() => [
+        { label: 'Locale', items: this.locales, value: this.locale(), update: this.updateLocale },
+        { label: 'Calendar', items: this.preferredCalendars(), value: this.calendar(), update: this.updateCalendar }
+    ]);
 }

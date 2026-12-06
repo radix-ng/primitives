@@ -149,6 +149,46 @@ test('Calendar shows two grids side by side and stacks them in a narrow viewport
     expect(bounds.right).toBeLessThanOrEqual(390);
 });
 
+test('Calendar docs show examples before the API and use Select for locale settings', async ({ page }) => {
+    await page.goto('/iframe.html?id=primitives-calendar--docs&viewMode=docs');
+    const example = page.locator('app-calendar-with-locale');
+    const locale = example.getByRole('combobox', { name: 'Locale', exact: true });
+    const calendar = example.getByRole('combobox', { name: 'Calendar', exact: true });
+    const heading = example.locator('[rdxCalendarHeading]');
+    const popup = page.locator('[rdxSelectPopup]');
+
+    await expect(locale).toContainText('Default');
+    await expect(calendar).toContainText('Gregorian');
+    const sections = await page.locator('h2').evaluateAll((headings) => headings.map((element) => element.id));
+    expect(sections.filter((id) => id === 'examples' || id === 'api-reference')).toEqual(['examples', 'api-reference']);
+
+    await locale.click();
+    await page.getByRole('option', { name: 'Farsi (Iran)', exact: true }).click();
+    await expect(popup).toHaveCount(0);
+    await expect(locale).toContainText('Farsi (Iran)');
+    await expect(calendar).toContainText('Persian');
+    const persianHeading = (await heading.textContent())?.trim();
+    expect(persianHeading).toBeTruthy();
+
+    await calendar.press('Enter');
+    await expect(popup).toBeFocused();
+    await expect(page.getByRole('option', { name: 'Persian', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('option', { name: 'Gregorian', exact: true })).toHaveAttribute('data-highlighted', '');
+    await page.keyboard.press('Enter');
+    await expect(popup).toHaveCount(0);
+    await expect(calendar).toContainText('Gregorian');
+    await expect(calendar).toBeFocused();
+    await expect(heading).not.toHaveText(persianHeading ?? '');
+
+    await locale.press('Enter');
+    await expect(popup).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(popup).toHaveCount(0);
+    await expect(locale).toHaveAttribute('aria-expanded', 'false');
+    await expect(locale).toBeFocused();
+});
+
 for (const theme of ['light', 'dark']) {
     test(`Calendar uses one focus outline and distinguishes day states in ${theme}`, async ({ page }) => {
         await story(page, 'calendar--default', theme);

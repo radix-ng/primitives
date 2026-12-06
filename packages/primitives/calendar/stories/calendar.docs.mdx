@@ -81,6 +81,62 @@ Import all parts and piece them together.
 </div>
 ```
 
+## Examples
+
+<a href="./?path=/docs/guides-styling--docs#copy-an-example-into-your-app" target="_top">Example setup</a>
+
+### Default
+
+The preview above uses this standalone component. Copy the setup and shared files below as well.
+
+<Source language="typescript" code={defaultExampleSource} />
+
+### Calendar with Locale and Calendar System Selection
+
+Choose a locale and a calendar system with Select. Changing the locale also updates the available calendar systems.
+
+<Canvas sourceState="hidden" of={Stories.WithLocale} />
+
+### Multiple selection
+
+Set `multiple` to let the calendar hold an array of selected dates; clicking a selected date deselects it.
+
+<Canvas sourceState="hidden" of={Stories.Multiple} />
+
+### Week numbers
+
+Render an extra leading column with the ISO week number via `getWeekNumber`.
+
+<Canvas sourceState="hidden" of={Stories.Week} />
+
+### Disabled dates
+
+Pass an `isDateDisabled` matcher — a `(date) => boolean` callback run for every rendered date. Disabled
+dates are not focusable or selectable. This example disables weekends.
+
+<Canvas sourceState="hidden" of={Stories.DisabledDates} />
+
+### Unavailable dates
+
+`isDateUnavailable` is a `(date) => boolean` callback that marks dates as present-but-not-selectable
+(e.g. already booked). They render struck-through and ignore pointer interaction.
+
+<Canvas sourceState="hidden" of={Stories.UnavailableDates} />
+
+### Custom navigation
+
+Override how the previous/next buttons move the view with `propsPrevPage` / `propsNextPage` — each a
+`(placeholder) => DateValue` callback. This example jumps a whole year per click.
+
+<Canvas sourceState="hidden" of={Stories.CustomNavigation} />
+
+### Multiple months
+
+Set `numberOfMonths` to render several months at once. Arrow-key navigation flows across the page
+boundary between months, and (without `pagedNavigation`) the prev/next buttons shift the view by one month.
+
+<Canvas sourceState="hidden" of={Stories.NumberOfMonths} />
+
 ## Example files
 
 Install `@internationalized/date`, `@lucide/angular` when an example imports them.
@@ -166,62 +222,6 @@ Install `@internationalized/date`, `@lucide/angular` when an example imports the
 | `[data-outside-view]`         | Present when the date is outside the current month it is displayed in.        |
 | `[data-outside-visible-view]` | Present when the date is outside the months that are visible on the calendar. |
 | `[data-focus]`                | Present on the calendar's current keyboard target.                             |
-
-## Examples
-
-<a href="./?path=/docs/guides-styling--docs#copy-an-example-into-your-app" target="_top">Example setup</a>
-
-### Default
-
-The preview above uses this standalone component. Copy the setup and shared files below as well.
-
-<Source language="typescript" code={defaultExampleSource} />
-
-### Calendar with Locale and Calendar System Selection
-
-This example showcases some of the available locales and how the calendar systems are displayed.
-
-<Canvas sourceState="hidden" of={Stories.WithLocale} />
-
-### Multiple selection
-
-Set `multiple` to let the calendar hold an array of selected dates; clicking a selected date deselects it.
-
-<Canvas sourceState="hidden" of={Stories.Multiple} />
-
-### Week numbers
-
-Render an extra leading column with the ISO week number via `getWeekNumber`.
-
-<Canvas sourceState="hidden" of={Stories.Week} />
-
-### Disabled dates
-
-Pass an `isDateDisabled` matcher — a `(date) => boolean` callback run for every rendered date. Disabled
-dates are not focusable or selectable. This example disables weekends.
-
-<Canvas sourceState="hidden" of={Stories.DisabledDates} />
-
-### Unavailable dates
-
-`isDateUnavailable` is a `(date) => boolean` callback that marks dates as present-but-not-selectable
-(e.g. already booked). They render struck-through and ignore pointer interaction.
-
-<Canvas sourceState="hidden" of={Stories.UnavailableDates} />
-
-### Custom navigation
-
-Override how the previous/next buttons move the view with `propsPrevPage` / `propsNextPage` — each a
-`(placeholder) => DateValue` callback. This example jumps a whole year per click.
-
-<Canvas sourceState="hidden" of={Stories.CustomNavigation} />
-
-### Multiple months
-
-Set `numberOfMonths` to render several months at once. Arrow-key navigation flows across the page
-boundary between months, and (without `pagedNavigation`) the prev/next buttons shift the view by one month.
-
-<Canvas sourceState="hidden" of={Stories.NumberOfMonths} />
 
 ## Accessibility
 
