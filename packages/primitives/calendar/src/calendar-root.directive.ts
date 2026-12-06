@@ -13,6 +13,7 @@ import {
     untracked
 } from '@angular/core';
 import { DateValue, endOfMonth, isSameDay, startOfMonth } from '@internationalized/date';
+import { injectLocale } from '@radix-ng/primitives/config';
 import {
     BooleanInput,
     createCancelableChangeEventDetails,
@@ -118,7 +119,9 @@ export class RdxCalendarRootDirective {
         { debugName: 'RdxCalendarRoot.placeholder' }
     );
 
-    readonly locale = input('en');
+    /** The local formatting locale. When omitted, inherits the Radix NG or Angular locale. */
+    readonly localeInput = input<string | undefined>(undefined, { alias: 'locale' });
+    readonly locale = injectLocale(this.localeInput);
     readonly multiple = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
     /** Always show six weeks in each month. */
     readonly fixedWeeks = input<boolean, BooleanInput>(false, { transform: booleanAttribute });

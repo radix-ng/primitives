@@ -1327,7 +1327,9 @@
             },
             {
               "name": "locale",
-              "default": "'en'"
+              "type": "string | undefined",
+              "default": "undefined",
+              "description": "The local formatting locale. When omitted, inherits the Radix NG or Angular locale."
             },
             {
               "name": "maxValue",
@@ -2905,9 +2907,9 @@
             },
             {
               "name": "locale",
-              "type": "string",
-              "default": "'en'",
-              "description": "The locale to use for formatting dates."
+              "type": "string | undefined",
+              "default": "undefined",
+              "description": "The local formatting locale. When omitted, inherits the Radix NG or Angular locale."
             },
             {
               "name": "maxValue",
@@ -5724,9 +5726,9 @@
             },
             {
               "name": "locale",
-              "type": "string",
-              "default": "'en'",
-              "description": "The locale used to parse and format the value."
+              "type": "string | undefined",
+              "default": "undefined",
+              "description": "The local parsing and formatting locale. When omitted, inherits the Radix NG or Angular locale."
             },
             {
               "name": "max",
@@ -8907,9 +8909,9 @@
             },
             {
               "name": "locale",
-              "type": "string",
-              "default": "'en'",
-              "description": "The locale to use for formatting dates."
+              "type": "string | undefined",
+              "default": "undefined",
+              "description": "The local formatting locale. When omitted, inherits the Radix NG or Angular locale."
             },
             {
               "name": "maxValue",

@@ -162,6 +162,10 @@ can cancel a navigation request before `placeholderChange` emits it.
 `value()`, `placeholder()`, `months()` and `weekDays()` expose the current state as readonly signals.
 Both defaults are read once. Use `initialFocus` to focus the grid's current tab stop on initial render.
 
+The `locale` input takes priority over `provideRadixNG({ locale })` from
+`@radix-ng/primitives/config` and Angular's `LOCALE_ID`. Bind `[locale]="undefined"` to resume
+inheritance. To keep the previous English formatting in a localized app, set `locale="en"`.
+
 <ArgTypes of={RdxCalendarRootDirective} />
 
 ### Header

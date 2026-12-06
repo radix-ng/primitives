@@ -15,6 +15,7 @@ import {
     untracked
 } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
+import { injectLocale } from '@radix-ng/primitives/config';
 import {
     BooleanInput,
     createCancelableChangeEventDetails,
@@ -171,8 +172,9 @@ export class RdxNumberFieldRoot
     /** Options used to format the input value (forwarded to `Intl.NumberFormat`). */
     readonly format = input<Intl.NumberFormatOptions>();
 
-    /** The locale used to parse and format the value. */
-    readonly locale = input<string>('en');
+    /** The local parsing and formatting locale. When omitted, inherits the Radix NG or Angular locale. */
+    readonly localeInput = input<string | undefined>(undefined, { alias: 'locale' });
+    readonly locale = injectLocale(this.localeInput);
 
     /**
      * When `true`, the user cannot interact with the field.

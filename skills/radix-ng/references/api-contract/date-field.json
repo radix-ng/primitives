@@ -54,9 +54,9 @@
         },
         {
           "name": "locale",
-          "type": "string",
-          "default": "'en'",
-          "description": "The locale to use for formatting dates."
+          "type": "string | undefined",
+          "default": "undefined",
+          "description": "The local formatting locale. When omitted, inherits the Radix NG or Angular locale."
         },
         {
           "name": "maxValue",

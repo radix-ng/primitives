@@ -1,9 +1,9 @@
-import { inject, InjectionToken, InputSignal, ModelSignal, Signal, WritableSignal } from '@angular/core';
+import { inject, InjectionToken, ModelSignal, Signal, WritableSignal } from '@angular/core';
 import { DateValue } from '@internationalized/date';
 import { DateStep, Formatter, HourCycle, SegmentValueObj } from '@radix-ng/primitives/core';
 
 export interface DateFieldContextToken {
-    locale: InputSignal<string>;
+    locale: Signal<string>;
     value: ModelSignal<DateValue | null>;
     // Read-only views: consumers only read these. Typed as `Signal<…>` supertypes so the concrete
     // signal kind (transformed input, model, computed) is an implementation detail and mocks stay simple.

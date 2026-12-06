@@ -154,6 +154,10 @@ accessible name with `aria-labelledby` (or `aria-label`). Each editable segment 
 `RdxTimeFieldRootDirective` contains all the parts of a time field and owns the value, placeholder,
 granularity, and validation state. Exposes `data-disabled`, `data-readonly`, and `data-invalid`.
 
+The `locale` input takes priority over `provideRadixNG({ locale })` from
+`@radix-ng/primitives/config` and Angular's `LOCALE_ID`. Bind `[locale]="undefined"` to resume
+inheritance. To keep the previous English formatting in a localized app, set `locale="en"`.
+
 <ArgTypes of={RdxTimeFieldRootDirective} />
 
 ### Input

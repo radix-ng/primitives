@@ -10,6 +10,7 @@ import {
     signal
 } from '@angular/core';
 import { DateValue } from '@internationalized/date';
+import { injectLocale } from '@radix-ng/primitives/config';
 import {
     ARROW_LEFT,
     ARROW_RIGHT,
@@ -86,9 +87,10 @@ export class RdxDateFieldRootDirective extends RdxFormUiControlBase implements R
     readonly granularity = input<Granularity>();
 
     /**
-     * The locale to use for formatting dates.
+     * The local formatting locale. When omitted, inherits the Radix NG or Angular locale.
      */
-    readonly locale = input<string>('en');
+    readonly localeInput = input<string | undefined>(undefined, { alias: 'locale' });
+    readonly locale = injectLocale(this.localeInput);
 
     readonly dirInput = input<Direction | undefined>(undefined, { alias: 'dir' });
     readonly dir = injectDirection(this.dirInput);

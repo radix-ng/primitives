@@ -74,6 +74,10 @@ and interaction state. See the [Signal Forms matrix](?path=/docs/primitives-sign
 
 `RdxDateFieldRootDirective` Contains all the parts of a date field
 
+The `locale` input takes priority over `provideRadixNG({ locale })` from
+`@radix-ng/primitives/config` and Angular's `LOCALE_ID`. Bind `[locale]="undefined"` to resume
+inheritance. To keep the previous English formatting in a localized app, set `locale="en"`.
+
 <ArgTypes of={RdxDateFieldRootDirective} />
 
 ### Input

@@ -1,4 +1,4 @@
-import { InputSignal } from '@angular/core';
+import { Signal } from '@angular/core';
 import { DateFields, DateValue } from '@internationalized/date';
 import { Granularity, isZonedDateTime, TIME_GRANULARITIES, toDate } from './comparators';
 import { Formatter } from './formatter';
@@ -62,7 +62,7 @@ type SharedContentProps = {
 
 type CreateContentObjProps = SharedContentProps & {
     segmentValues: SegmentValueObj;
-    locale: InputSignal<string>;
+    locale: Signal<string>;
 };
 
 type CreateContentArrProps = SharedContentProps & {

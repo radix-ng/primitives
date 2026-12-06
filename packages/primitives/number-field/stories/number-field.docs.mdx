@@ -198,6 +198,14 @@ The visible parts are Root, Group, Input, Increment, Decrement, Scrub Area, and 
 
 `RdxNumberFieldRoot` groups all parts and owns the value, parsing/formatting and stepping logic.
 
+The `locale` input takes priority over `provideRadixNG({ locale })` from
+`@radix-ng/primitives/config` and Angular's `LOCALE_ID`. Bind `[locale]="undefined"` to resume
+inheritance. To keep the previous English formatting in a localized app, set `locale="en"`.
+
+Call `inject(RadixNG).setConfig({ locale: 'de-DE' })` in an injection context to update the
+app-wide Radix locale. The `RadixNG.locale()` signal now returns the configured override or
+`undefined`. Use `injectLocale()` from the same entry point when you need the effective locale.
+
 <ArgTypes of={RdxNumberFieldRoot} />
 
 ### Group

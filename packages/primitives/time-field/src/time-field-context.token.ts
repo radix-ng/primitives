@@ -1,8 +1,8 @@
-import { inject, InjectionToken, InputSignal, ModelSignal, Signal, WritableSignal } from '@angular/core';
+import { inject, InjectionToken, ModelSignal, Signal, WritableSignal } from '@angular/core';
 import { DateStep, Formatter, HourCycle, SegmentValueObj, TimeValue } from '@radix-ng/primitives/core';
 
 export interface TimeFieldContextToken {
-    locale: InputSignal<string>;
+    locale: Signal<string>;
     value: ModelSignal<TimeValue | null>;
     /** The controlled placeholder; may be `undefined`. Use `convertedPlaceholder` for segment math. */
     placeholder: Signal<TimeValue | undefined>;
