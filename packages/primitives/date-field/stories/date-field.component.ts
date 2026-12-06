@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { DateValue } from '@internationalized/date';
-import { Granularity } from '@radix-ng/primitives/core';
+import { Granularity, injectId } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
 
 @Component({
@@ -8,33 +8,37 @@ import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng
     selector: 'app-date-field',
     imports: [RdxDateFieldRootDirective, RdxDateFieldInputDirective],
     template: `
-        <div
-            class="border-input bg-background text-foreground data-[invalid]:border-destructive inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-xs select-none"
-            #root="rdxDateFieldRoot"
-            [(value)]="value"
-            [locale]="locale()"
-            [granularity]="granularity()"
-            rdxDateFieldRoot
-        >
-            @for (item of root.segmentContents(); track $index) {
-                @if (item.part === 'literal') {
-                    <div class="text-muted-foreground px-0.5" [part]="item.part" rdxDateFieldInput>
-                        {{ item.value }}
-                    </div>
-                } @else {
-                    <div
-                        class="hover:bg-muted focus:bg-accent focus:text-accent-foreground data-[placeholder]:text-muted-foreground rounded px-1 tabular-nums focus:outline-none"
-                        [part]="item.part"
-                        rdxDateFieldInput
-                    >
-                        {{ item.value }}
-                    </div>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Date</span>
+            <div
+                class="demo-segmented-field h-8 max-w-full px-2"
+                #root="rdxDateFieldRoot"
+                [(value)]="value"
+                [locale]="locale()"
+                [granularity]="granularity()"
+                [attr.aria-labelledby]="labelId"
+                rdxDateFieldRoot
+            >
+                @for (item of root.segmentContents(); track $index) {
+                    @if (item.part === 'literal') {
+                        <div
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxDateFieldInput
+                        ></div>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
+                            {{ item.value }}
+                        </div>
+                    }
                 }
-            }
+            </div>
         </div>
     `
 })
 export class DateFieldComponent {
+    protected readonly labelId = injectId('date-field-component-label-');
     /** Locale used to format and order the segments. */
     readonly locale = input<string>('en');
 

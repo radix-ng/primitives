@@ -43,7 +43,7 @@ and follow its links to the other Agents guides.
 addressed by the component slug and the kebab-cased example name. Cheaper than re-reading the whole
 component doc.
 
-Total: **333 examples** across **45 components**.
+Total: **334 examples** across **45 components**.
 
 ## Components
 
@@ -58,7 +58,7 @@ Total: **333 examples** across **45 components**.
 - **[Combobox](./references/components/combobox.md)** — A filterable select: a text input that filters a list of options, with the highlighted option tracked via `aria-activedescendant`. _(17 examples)_
 - **[Context Menu](./references/components/context-menu.md)** — A menu that appears at the pointer on right click (or touch long-press), built on the Menu primitive. _(6 examples)_
 - **[Cropper](./references/components/cropper.md)** — Headless component for interactive image cropping — inspired by the experience on [X](https://x.com/). _(3 examples)_
-- **[Date Field](./references/components/date-field.md)** — Enables users to input specific dates within a designated field. _(3 examples)_
+- **[Date Field](./references/components/date-field.md)** — Enables users to input specific dates within a designated field. _(4 examples)_
 - **[Dialog](./references/components/dialog.md)** — A window overlaid on the page, rendering the content underneath inert. _(16 examples)_
 - **[Drawer](./references/components/drawer.md)** — An edge-anchored sheet that opens over the page and dismisses with a swipe. _(12 examples)_
 - **[Editable](./references/components/editable.md)** — An inline text field that swaps a read-only preview for an editable input. _(3 examples)_

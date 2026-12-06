@@ -39,3 +39,5 @@
 ```html
 <app-date-field locale="ru" granularity="second" />
 ```
+
+[Example setup](../guides/styling.md#copy-an-example-into-your-app)

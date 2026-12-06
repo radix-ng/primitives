@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Time } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -7,42 +8,42 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-validation-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-validation-label">
-                Office hours (09:00–17:00)
-            </label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Office hours (09:00–17:00)</span>
             <div
-                class="border-border bg-background text-foreground focus-within:ring-ring data-[invalid]:border-destructive data-[invalid]:focus-within:ring-destructive inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [value]="value"
                 [minValue]="minValue"
                 [maxValue]="maxValue"
-                aria-labelledby="time-validation-label"
+                [attr.aria-labelledby]="labelId"
+                [attr.aria-describedby]="root.isInvalid() ? errorId : null"
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground data-[invalid]:text-destructive hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
                 }
             </div>
             @if (root.isInvalid()) {
-                <p class="text-destructive text-xs">Please pick a time between 09:00 and 17:00.</p>
+                <p class="text-destructive text-sm" [id]="errorId">Please pick a time between 09:00 and 17:00.</p>
             }
         </div>
     `
 })
 export class TimeFieldValidationExample {
+    protected readonly labelId = injectId('time-field-validation-label-');
+    protected readonly errorId = this.labelId + '-error';
     protected readonly value = new Time(18, 30);
     protected readonly minValue = new Time(9, 0);
     protected readonly maxValue = new Time(17, 0);

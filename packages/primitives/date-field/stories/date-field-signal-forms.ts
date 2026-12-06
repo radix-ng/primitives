@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { DateValue } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
 
 @Component({
@@ -9,36 +10,46 @@ import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng
     imports: [FormField, RdxDateFieldRootDirective, RdxDateFieldInputDirective],
     template: `
         <div class="flex flex-col items-start gap-3">
-            <span class="text-foreground text-sm font-medium" id="signal-date-label">Appointment date</span>
+            <span class="demo-label" [id]="labelId">Appointment date</span>
             <div
-                class="border-input bg-background text-foreground inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-xs select-none"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxDateFieldRoot"
                 [formField]="dateForm.date"
-                aria-labelledby="signal-date-label"
+                [attr.aria-labelledby]="labelId"
                 locale="en-US"
                 rdxDateFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
-                    <span
-                        class="hover:bg-muted focus:bg-accent focus:text-accent-foreground data-[placeholder]:text-muted-foreground rounded px-1 tabular-nums focus:outline-none"
-                        [part]="item.part"
-                        rdxDateFieldInput
-                    >
-                        {{ item.value }}
-                    </span>
+                    @if (item.part === 'literal') {
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxDateFieldInput
+                        ></span>
+                    } @else {
+                        <span class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
+                            {{ item.value }}
+                        </span>
+                    }
                 }
             </div>
             <output class="text-muted-foreground text-sm">
                 <span class="sr-only">Selected date:</span>
                 {{ model().date?.toString() ?? 'No date selected' }}
             </output>
-            <button class="demo-button demo-button-outline" (click)="dateForm().reset({ date: null })" type="button">
+            <button
+                class="demo-button demo-button-outline h-8 px-3"
+                (click)="dateForm().reset({ date: null })"
+                type="button"
+            >
                 Reset
             </button>
         </div>
     `
 })
 export class DateFieldSignalFormsExample {
+    protected readonly labelId = injectId('date-field-signal-forms-label-');
     readonly model = signal<{ date: DateValue | null }>({ date: null });
     readonly dateForm = form(this.model);
 }

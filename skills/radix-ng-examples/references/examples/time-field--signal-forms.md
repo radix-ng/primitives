@@ -10,7 +10,7 @@ initial value. No extra input is needed for Signal Forms.
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { TimeValue } from '@radix-ng/primitives/core';
+import { injectId, TimeValue } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -19,38 +19,50 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     imports: [FormField, RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
         <div class="flex flex-col items-start gap-3">
-            <span class="text-foreground text-sm font-medium" id="signal-time-label">Appointment time</span>
+            <span class="demo-label" [id]="labelId">Appointment time</span>
             <div
-                class="border-border bg-background text-foreground inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [formField]="timeForm.time"
                 [hourCycle]="24"
-                aria-labelledby="signal-time-label"
+                [attr.aria-labelledby]="labelId"
                 locale="en-US"
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
-                    <span
-                        class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
-                        [part]="item.part"
-                        rdxTimeFieldInput
-                    >
-                        {{ item.value }}
-                    </span>
+                    @if (item.part === 'literal') {
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxTimeFieldInput
+                        ></span>
+                    } @else {
+                        <span class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
+                            {{ item.value }}
+                        </span>
+                    }
                 }
             </div>
             <output class="text-muted-foreground text-sm">
                 <span class="sr-only">Selected time:</span>
                 {{ model().time?.toString() ?? 'No time selected' }}
             </output>
-            <button class="demo-button demo-button-outline" (click)="timeForm().reset({ time: null })" type="button">
+            <button
+                class="demo-button demo-button-outline h-8 px-3"
+                (click)="timeForm().reset({ time: null })"
+                type="button"
+            >
                 Reset
             </button>
         </div>
     `
 })
 export class TimeFieldSignalFormsExample {
+    protected readonly labelId = injectId('time-field-signal-forms-label-');
     readonly model = signal<{ time: TimeValue | null }>({ time: null });
     readonly timeForm = form(this.model);
 }
 ```
+
+[Example setup](../guides/styling.md#copy-an-example-into-your-app)

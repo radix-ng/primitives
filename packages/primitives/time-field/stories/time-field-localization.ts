@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 interface LocaleExample {
@@ -14,27 +15,26 @@ interface LocaleExample {
     template: `
         <div class="flex flex-col gap-4">
             @for (example of locales; track example.id) {
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-foreground text-sm font-medium" [id]="example.id">{{ example.label }}</label>
+                <div class="flex flex-col items-start gap-1">
+                    <span class="demo-label" [id]="labelId + example.id">{{ example.label }}</span>
                     <div
-                        class="border-border bg-background text-foreground focus-within:ring-ring inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                        class="demo-segmented-field h-8 max-w-full px-2"
                         #root="rdxTimeFieldRoot"
                         [locale]="example.locale"
-                        [attr.aria-labelledby]="example.id"
+                        [attr.aria-labelledby]="labelId + example.id"
                         granularity="second"
                         rdxTimeFieldRoot
                     >
                         @for (item of root.segmentContents(); track $index) {
                             @if (item.part === 'literal') {
-                                <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                                    {{ item.value }}
-                                </span>
-                            } @else {
-                                <div
-                                    class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                                <span
+                                    class="text-muted-foreground shrink-0 whitespace-pre"
                                     [part]="item.part"
+                                    [textContent]="item.value"
                                     rdxTimeFieldInput
-                                >
+                                ></span>
+                            } @else {
+                                <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                                     {{ item.value }}
                                 </div>
                             }
@@ -46,6 +46,7 @@ interface LocaleExample {
     `
 })
 export class TimeFieldLocalizationExample {
+    protected readonly labelId = injectId('time-field-localization-label-');
     protected readonly locales: LocaleExample[] = [
         { id: 'locale-en', label: 'English (en)', locale: 'en' },
         { id: 'locale-ja', label: 'Japanese (ja)', locale: 'ja' },

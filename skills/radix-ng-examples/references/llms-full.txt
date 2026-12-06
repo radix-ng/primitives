@@ -13084,7 +13084,7 @@ via `aria-describedby` on the _Root_ element.
 ```typescript
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { DateValue } from '@internationalized/date';
-import { Granularity } from '@radix-ng/primitives/core';
+import { Granularity, injectId } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
 
 @Component({
@@ -13092,33 +13092,37 @@ import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng
     selector: 'app-date-field',
     imports: [RdxDateFieldRootDirective, RdxDateFieldInputDirective],
     template: `
-        <div
-            class="border-input bg-background text-foreground data-[invalid]:border-destructive inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-xs select-none"
-            #root="rdxDateFieldRoot"
-            [(value)]="value"
-            [locale]="locale()"
-            [granularity]="granularity()"
-            rdxDateFieldRoot
-        >
-            @for (item of root.segmentContents(); track $index) {
-                @if (item.part === 'literal') {
-                    <div class="text-muted-foreground px-0.5" [part]="item.part" rdxDateFieldInput>
-                        {{ item.value }}
-                    </div>
-                } @else {
-                    <div
-                        class="hover:bg-muted focus:bg-accent focus:text-accent-foreground data-[placeholder]:text-muted-foreground rounded px-1 tabular-nums focus:outline-none"
-                        [part]="item.part"
-                        rdxDateFieldInput
-                    >
-                        {{ item.value }}
-                    </div>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Date</span>
+            <div
+                class="demo-segmented-field h-8 max-w-full px-2"
+                #root="rdxDateFieldRoot"
+                [(value)]="value"
+                [locale]="locale()"
+                [granularity]="granularity()"
+                [attr.aria-labelledby]="labelId"
+                rdxDateFieldRoot
+            >
+                @for (item of root.segmentContents(); track $index) {
+                    @if (item.part === 'literal') {
+                        <div
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxDateFieldInput
+                        ></div>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
+                            {{ item.value }}
+                        </div>
+                    }
                 }
-            }
+            </div>
         </div>
     `
 })
 export class DateFieldComponent {
+    protected readonly labelId = injectId('date-field-component-label-');
     /** Locale used to format and order the segments. */
     readonly locale = input<string>('en');
 
@@ -13209,6 +13213,64 @@ and interaction state. See the [Signal Forms matrix](components/signal-forms.md#
 
 ## Examples
 
+<a href="guides/styling.md#copy-an-example-into-your-app" target="_top">Example setup</a>
+
+### Default
+
+The same component is used in the locale examples below with `locale` and `granularity` inputs.
+
+```typescript
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { DateValue } from '@internationalized/date';
+import { Granularity, injectId } from '@radix-ng/primitives/core';
+import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
+
+@Component({
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-date-field',
+    imports: [RdxDateFieldRootDirective, RdxDateFieldInputDirective],
+    template: `
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Date</span>
+            <div
+                class="demo-segmented-field h-8 max-w-full px-2"
+                #root="rdxDateFieldRoot"
+                [(value)]="value"
+                [locale]="locale()"
+                [granularity]="granularity()"
+                [attr.aria-labelledby]="labelId"
+                rdxDateFieldRoot
+            >
+                @for (item of root.segmentContents(); track $index) {
+                    @if (item.part === 'literal') {
+                        <div
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxDateFieldInput
+                        ></div>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
+                            {{ item.value }}
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    `
+})
+export class DateFieldComponent {
+    protected readonly labelId = injectId('date-field-component-label-');
+    /** Locale used to format and order the segments. */
+    readonly locale = input<string>('en');
+
+    /** How much of the date/time to render — `'day'` shows date only, `'second'` adds the time. */
+    readonly granularity = input<Granularity>('day');
+
+    readonly value = model<DateValue | null>(null);
+}
+```
+
 ### With locale
 
 #### Gregorian
@@ -13252,6 +13314,7 @@ and interaction state. See the [Signal Forms matrix](components/signal-forms.md#
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DateValue } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
 
 @Component({
@@ -13259,42 +13322,41 @@ import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng
     selector: 'app-date-field-invalid',
     imports: [RdxDateFieldRootDirective, RdxDateFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-2">
-            <label class="text-foreground text-sm font-medium" for="date-field-invalid">
-                Appointment (unavailable on 19th)
-            </label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Appointment (unavailable on 19th)</span>
             <div
-                class="border-input bg-background text-foreground data-[invalid]:border-destructive inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-xs select-none"
-                id="date-field-invalid"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxDateFieldRoot"
+                [attr.aria-labelledby]="labelId"
+                [attr.aria-describedby]="root.isInvalid() ? errorId : null"
                 [isDateUnavailable]="isDateUnavailable"
                 granularity="day"
                 rdxDateFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <div class="text-muted-foreground px-0.5" [part]="item.part" rdxDateFieldInput>
-                            {{ item.value }}
-                        </div>
-                    } @else {
                         <div
-                            class="hover:bg-muted focus:bg-accent focus:text-accent-foreground data-[placeholder]:text-muted-foreground rounded px-1 tabular-nums focus:outline-none"
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxDateFieldInput
-                        >
+                        ></div>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
                             {{ item.value }}
                         </div>
                     }
                 }
-
-                @if (root.isInvalid()) {
-                    <span class="text-destructive pl-2">Invalid Day</span>
-                }
             </div>
+            @if (root.isInvalid()) {
+                <p class="text-destructive text-sm" [id]="errorId">Choose a different day.</p>
+            }
         </div>
     `
 })
 export class DateFieldInvalid {
+    protected readonly labelId = injectId('date-field-invalid-label-');
+    protected readonly errorId = this.labelId + '-error';
     isDateUnavailable(date: DateValue): boolean {
         return date.day === 19;
     }
@@ -13310,6 +13372,7 @@ initial value. No extra input is needed for Signal Forms.
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { DateValue } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
 
 @Component({
@@ -13318,36 +13381,46 @@ import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng
     imports: [FormField, RdxDateFieldRootDirective, RdxDateFieldInputDirective],
     template: `
         <div class="flex flex-col items-start gap-3">
-            <span class="text-foreground text-sm font-medium" id="signal-date-label">Appointment date</span>
+            <span class="demo-label" [id]="labelId">Appointment date</span>
             <div
-                class="border-input bg-background text-foreground inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-xs select-none"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxDateFieldRoot"
                 [formField]="dateForm.date"
-                aria-labelledby="signal-date-label"
+                [attr.aria-labelledby]="labelId"
                 locale="en-US"
                 rdxDateFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
-                    <span
-                        class="hover:bg-muted focus:bg-accent focus:text-accent-foreground data-[placeholder]:text-muted-foreground rounded px-1 tabular-nums focus:outline-none"
-                        [part]="item.part"
-                        rdxDateFieldInput
-                    >
-                        {{ item.value }}
-                    </span>
+                    @if (item.part === 'literal') {
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxDateFieldInput
+                        ></span>
+                    } @else {
+                        <span class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
+                            {{ item.value }}
+                        </span>
+                    }
                 }
             </div>
             <output class="text-muted-foreground text-sm">
                 <span class="sr-only">Selected date:</span>
                 {{ model().date?.toString() ?? 'No date selected' }}
             </output>
-            <button class="demo-button demo-button-outline" (click)="dateForm().reset({ date: null })" type="button">
+            <button
+                class="demo-button demo-button-outline h-8 px-3"
+                (click)="dateForm().reset({ date: null })"
+                type="button"
+            >
                 Reset
             </button>
         </div>
     `
 })
 export class DateFieldSignalFormsExample {
+    protected readonly labelId = injectId('date-field-signal-forms-label-');
     readonly model = signal<{ date: DateValue | null }>({ date: null });
     readonly dateForm = form(this.model);
 }
@@ -39610,6 +39683,7 @@ Adheres to the [Tabs WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/pa
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39617,25 +39691,24 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-default-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-default-label">Time</label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Time</span>
             <div
-                class="border-border bg-background text-foreground focus-within:ring-ring data-[invalid]:border-destructive inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
-                aria-labelledby="time-default-label"
+                [attr.aria-labelledby]="labelId"
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
@@ -39644,7 +39717,9 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
         </div>
     `
 })
-export class TimeFieldDefaultExample {}
+export class TimeFieldDefaultExample {
+    protected readonly labelId = injectId('time-field-default-label-');
+}
 ```
 
 ## Features
@@ -39717,12 +39792,15 @@ and interaction state. See the [Signal Forms matrix](components/signal-forms.md#
 
 ## Examples
 
+<a href="guides/styling.md#copy-an-example-into-your-app" target="_top">Example setup</a>
+
 ### Default
 
 A basic field rendering hour and minute segments.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39730,25 +39808,24 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-default-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-default-label">Time</label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Time</span>
             <div
-                class="border-border bg-background text-foreground focus-within:ring-ring data-[invalid]:border-destructive inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
-                aria-labelledby="time-default-label"
+                [attr.aria-labelledby]="labelId"
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
@@ -39757,7 +39834,9 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
         </div>
     `
 })
-export class TimeFieldDefaultExample {}
+export class TimeFieldDefaultExample {
+    protected readonly labelId = injectId('time-field-default-label-');
+}
 ```
 
 ### Hour cycle
@@ -39766,6 +39845,7 @@ export class TimeFieldDefaultExample {}
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39774,26 +39854,25 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
         <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-1.5">
-                <label class="text-foreground text-sm font-medium" id="time-12h-label">12-hour</label>
+            <div class="flex flex-col items-start gap-1">
+                <span class="demo-label" [id]="labelId + '12'">12-hour</span>
                 <div
-                    class="border-border bg-background text-foreground focus-within:ring-ring inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                    class="demo-segmented-field h-8 max-w-full px-2"
                     #h12="rdxTimeFieldRoot"
                     [hourCycle]="12"
-                    aria-labelledby="time-12h-label"
+                    [attr.aria-labelledby]="labelId + '12'"
                     rdxTimeFieldRoot
                 >
                     @for (item of h12.segmentContents(); track $index) {
                         @if (item.part === 'literal') {
-                            <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                                {{ item.value }}
-                            </span>
-                        } @else {
-                            <div
-                                class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                            <span
+                                class="text-muted-foreground shrink-0 whitespace-pre"
                                 [part]="item.part"
+                                [textContent]="item.value"
                                 rdxTimeFieldInput
-                            >
+                            ></span>
+                        } @else {
+                            <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                                 {{ item.value }}
                             </div>
                         }
@@ -39801,26 +39880,25 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
                 </div>
             </div>
 
-            <div class="flex flex-col gap-1.5">
-                <label class="text-foreground text-sm font-medium" id="time-24h-label">24-hour</label>
+            <div class="flex flex-col items-start gap-1">
+                <span class="demo-label" [id]="labelId + '24'">24-hour</span>
                 <div
-                    class="border-border bg-background text-foreground focus-within:ring-ring inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                    class="demo-segmented-field h-8 max-w-full px-2"
                     #h24="rdxTimeFieldRoot"
                     [hourCycle]="24"
-                    aria-labelledby="time-24h-label"
+                    [attr.aria-labelledby]="labelId + '24'"
                     rdxTimeFieldRoot
                 >
                     @for (item of h24.segmentContents(); track $index) {
                         @if (item.part === 'literal') {
-                            <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                                {{ item.value }}
-                            </span>
-                        } @else {
-                            <div
-                                class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                            <span
+                                class="text-muted-foreground shrink-0 whitespace-pre"
                                 [part]="item.part"
+                                [textContent]="item.value"
                                 rdxTimeFieldInput
-                            >
+                            ></span>
+                        } @else {
+                            <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                                 {{ item.value }}
                             </div>
                         }
@@ -39830,7 +39908,9 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
         </div>
     `
 })
-export class TimeFieldHourCycleExample {}
+export class TimeFieldHourCycleExample {
+    protected readonly labelId = injectId('time-field-hour-cycle-label-');
+}
 ```
 
 ### Granularity
@@ -39839,7 +39919,7 @@ export class TimeFieldHourCycleExample {}
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { Granularity } from '@radix-ng/primitives/core';
+import { Granularity, injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39849,28 +39929,27 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     template: `
         <div class="flex flex-col gap-4">
             @for (granularity of granularities; track granularity) {
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-foreground text-sm font-medium capitalize" [id]="granularity + '-label'">
+                <div class="flex flex-col items-start gap-1">
+                    <span class="demo-label capitalize" [id]="labelId + granularity">
                         {{ granularity }}
-                    </label>
+                    </span>
                     <div
-                        class="border-border bg-background text-foreground focus-within:ring-ring inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                        class="demo-segmented-field h-8 max-w-full px-2"
                         #root="rdxTimeFieldRoot"
                         [granularity]="granularity"
-                        [attr.aria-labelledby]="granularity + '-label'"
+                        [attr.aria-labelledby]="labelId + granularity"
                         rdxTimeFieldRoot
                     >
                         @for (item of root.segmentContents(); track $index) {
                             @if (item.part === 'literal') {
-                                <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                                    {{ item.value }}
-                                </span>
-                            } @else {
-                                <div
-                                    class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                                <span
+                                    class="text-muted-foreground shrink-0 whitespace-pre"
                                     [part]="item.part"
+                                    [textContent]="item.value"
                                     rdxTimeFieldInput
-                                >
+                                ></span>
+                            } @else {
+                                <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                                     {{ item.value }}
                                 </div>
                             }
@@ -39882,6 +39961,7 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     `
 })
 export class TimeFieldGranularityExample {
+    protected readonly labelId = injectId('time-field-granularity-label-');
     protected readonly granularities: Granularity[] = ['hour', 'minute', 'second'];
 }
 ```
@@ -39893,6 +39973,7 @@ A disabled field is inert and exposes `data-disabled` for styling.
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Time } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39900,27 +39981,26 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-disabled-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-disabled-label">Time</label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Time</span>
             <div
-                class="border-border bg-background text-foreground inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [value]="value"
-                aria-labelledby="time-disabled-label"
+                [attr.aria-labelledby]="labelId"
                 disabled
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
@@ -39930,6 +40010,7 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     `
 })
 export class TimeFieldDisabledExample {
+    protected readonly labelId = injectId('time-field-disabled-label-');
     protected readonly value = new Time(12, 30);
 }
 ```
@@ -39941,6 +40022,7 @@ A readonly field can be focused and navigated but not edited.
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Time } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39948,28 +40030,27 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-readonly-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-readonly-label">Time</label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Time</span>
             <div
-                class="border-border bg-muted text-foreground focus-within:ring-ring inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [value]="value"
-                aria-labelledby="time-readonly-label"
+                [attr.aria-labelledby]="labelId"
                 granularity="second"
                 readonly
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
@@ -39979,6 +40060,7 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     `
 })
 export class TimeFieldReadonlyExample {
+    protected readonly labelId = injectId('time-field-readonly-label-');
     protected readonly value = new Time(9, 15, 0);
 }
 ```
@@ -39990,6 +40072,7 @@ export class TimeFieldReadonlyExample {
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Time } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -39997,42 +40080,42 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-validation-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-validation-label">
-                Office hours (09:00–17:00)
-            </label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Office hours (09:00–17:00)</span>
             <div
-                class="border-border bg-background text-foreground focus-within:ring-ring data-[invalid]:border-destructive data-[invalid]:focus-within:ring-destructive inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [value]="value"
                 [minValue]="minValue"
                 [maxValue]="maxValue"
-                aria-labelledby="time-validation-label"
+                [attr.aria-labelledby]="labelId"
+                [attr.aria-describedby]="root.isInvalid() ? errorId : null"
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground data-[invalid]:text-destructive hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
                 }
             </div>
             @if (root.isInvalid()) {
-                <p class="text-destructive text-xs">Please pick a time between 09:00 and 17:00.</p>
+                <p class="text-destructive text-sm" [id]="errorId">Please pick a time between 09:00 and 17:00.</p>
             }
         </div>
     `
 })
 export class TimeFieldValidationExample {
+    protected readonly labelId = injectId('time-field-validation-label-');
+    protected readonly errorId = this.labelId + '-error';
     protected readonly value = new Time(18, 30);
     protected readonly minValue = new Time(9, 0);
     protected readonly maxValue = new Time(17, 0);
@@ -40045,6 +40128,7 @@ export class TimeFieldValidationExample {
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 interface LocaleExample {
@@ -40060,27 +40144,26 @@ interface LocaleExample {
     template: `
         <div class="flex flex-col gap-4">
             @for (example of locales; track example.id) {
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-foreground text-sm font-medium" [id]="example.id">{{ example.label }}</label>
+                <div class="flex flex-col items-start gap-1">
+                    <span class="demo-label" [id]="labelId + example.id">{{ example.label }}</span>
                     <div
-                        class="border-border bg-background text-foreground focus-within:ring-ring inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none focus-within:ring-2"
+                        class="demo-segmented-field h-8 max-w-full px-2"
                         #root="rdxTimeFieldRoot"
                         [locale]="example.locale"
-                        [attr.aria-labelledby]="example.id"
+                        [attr.aria-labelledby]="labelId + example.id"
                         granularity="second"
                         rdxTimeFieldRoot
                     >
                         @for (item of root.segmentContents(); track $index) {
                             @if (item.part === 'literal') {
-                                <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                                    {{ item.value }}
-                                </span>
-                            } @else {
-                                <div
-                                    class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
+                                <span
+                                    class="text-muted-foreground shrink-0 whitespace-pre"
                                     [part]="item.part"
+                                    [textContent]="item.value"
                                     rdxTimeFieldInput
-                                >
+                                ></span>
+                            } @else {
+                                <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                                     {{ item.value }}
                                 </div>
                             }
@@ -40092,6 +40175,7 @@ interface LocaleExample {
     `
 })
 export class TimeFieldLocalizationExample {
+    protected readonly labelId = injectId('time-field-localization-label-');
     protected readonly locales: LocaleExample[] = [
         { id: 'locale-en', label: 'English (en)', locale: 'en' },
         { id: 'locale-ja', label: 'Japanese (ja)', locale: 'ja' },
@@ -40109,7 +40193,7 @@ initial value. No extra input is needed for Signal Forms.
 ```typescript
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { TimeValue } from '@radix-ng/primitives/core';
+import { injectId, TimeValue } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -40118,37 +40202,47 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     imports: [FormField, RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
         <div class="flex flex-col items-start gap-3">
-            <span class="text-foreground text-sm font-medium" id="signal-time-label">Appointment time</span>
+            <span class="demo-label" [id]="labelId">Appointment time</span>
             <div
-                class="border-border bg-background text-foreground inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [formField]="timeForm.time"
                 [hourCycle]="24"
-                aria-labelledby="signal-time-label"
+                [attr.aria-labelledby]="labelId"
                 locale="en-US"
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
-                    <span
-                        class="data-[placeholder]:text-muted-foreground hover:bg-muted focus:bg-primary focus:text-primary-foreground rounded px-0.5 tabular-nums outline-none"
-                        [part]="item.part"
-                        rdxTimeFieldInput
-                    >
-                        {{ item.value }}
-                    </span>
+                    @if (item.part === 'literal') {
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
+                            [part]="item.part"
+                            [textContent]="item.value"
+                            rdxTimeFieldInput
+                        ></span>
+                    } @else {
+                        <span class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
+                            {{ item.value }}
+                        </span>
+                    }
                 }
             </div>
             <output class="text-muted-foreground text-sm">
                 <span class="sr-only">Selected time:</span>
                 {{ model().time?.toString() ?? 'No time selected' }}
             </output>
-            <button class="demo-button demo-button-outline" (click)="timeForm().reset({ time: null })" type="button">
+            <button
+                class="demo-button demo-button-outline h-8 px-3"
+                (click)="timeForm().reset({ time: null })"
+                type="button"
+            >
                 Reset
             </button>
         </div>
     `
 })
 export class TimeFieldSignalFormsExample {
+    protected readonly labelId = injectId('time-field-signal-forms-label-');
     readonly model = signal<{ time: TimeValue | null }>({ time: null });
     readonly timeForm = form(this.model);
 }

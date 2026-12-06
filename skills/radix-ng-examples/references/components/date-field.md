@@ -29,6 +29,7 @@ Import all parts and piece them together.
 
 ## Examples
 
+- [Default](../examples/date-field--default.md)
 - [With locale](../examples/date-field--with-locale.md)
 - [Invalid](../examples/date-field--invalid.md)
 - [Signal Forms](../examples/date-field--signal-forms.md)

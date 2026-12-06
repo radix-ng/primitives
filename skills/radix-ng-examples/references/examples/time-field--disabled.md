@@ -9,6 +9,7 @@ A disabled field is inert and exposes `data-disabled` for styling.
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Time } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng/primitives/time-field';
 
 @Component({
@@ -16,27 +17,26 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     selector: 'time-field-disabled-example',
     imports: [RdxTimeFieldRootDirective, RdxTimeFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-1.5">
-            <label class="text-foreground text-sm font-medium" id="time-disabled-label">Time</label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Time</span>
             <div
-                class="border-border bg-background text-foreground inline-flex w-fit items-center rounded-md border px-3 py-2 text-sm shadow-sm select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxTimeFieldRoot"
                 [value]="value"
-                aria-labelledby="time-disabled-label"
+                [attr.aria-labelledby]="labelId"
                 disabled
                 rdxTimeFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <span class="text-muted-foreground px-px" [part]="item.part" rdxTimeFieldInput>
-                            {{ item.value }}
-                        </span>
-                    } @else {
-                        <div
-                            class="data-[placeholder]:text-muted-foreground rounded px-0.5 tabular-nums outline-none"
+                        <span
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxTimeFieldInput
-                        >
+                        ></span>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxTimeFieldInput>
                             {{ item.value }}
                         </div>
                     }
@@ -46,6 +46,9 @@ import { RdxTimeFieldInputDirective, RdxTimeFieldRootDirective } from '@radix-ng
     `
 })
 export class TimeFieldDisabledExample {
+    protected readonly labelId = injectId('time-field-disabled-label-');
     protected readonly value = new Time(12, 30);
 }
 ```
+
+[Example setup](../guides/styling.md#copy-an-example-into-your-app)

@@ -105,6 +105,72 @@ test('Checkbox keep-mounted fades its indicator and keeps the same element', asy
 });
 
 for (const theme of ['light', 'dark']) {
+    test(`Date Field and Time Field share the focus and placeholder styles in ${theme}`, async ({ page }) => {
+        for (const [field, part, digits] of [
+            ['date-field', 'day', '20'],
+            ['time-field', 'hour', '09']
+        ] as const) {
+            await story(page, `${field}--default`, theme);
+            const root = page.getByRole('group');
+            const segment = root.locator(`[data-rdx-date-field-segment="${part}"]`);
+            const separator = root.locator('[data-rdx-date-field-segment="literal"]').first();
+            await expect(root).toHaveCSS('height', '32px');
+            await expect(root).toHaveCSS('border-radius', '0px');
+            await expect(separator).toHaveJSProperty('textContent', field === 'date-field' ? '/' : ':');
+            await expect(segment).toHaveAttribute('data-placeholder', '');
+            const placeholderColor = await segment.evaluate((element) => getComputedStyle(element).color);
+            await segment.focus();
+            await expect(segment).toHaveCSS('outline-style', 'solid');
+            await expect(segment).toHaveCSS('outline-width', '2px');
+            await expect(root).toHaveCSS('box-shadow', 'none');
+            await segment.pressSequentially(digits);
+            await expect(segment).not.toHaveAttribute('data-placeholder');
+            await expect(segment).not.toHaveCSS('color', placeholderColor);
+        }
+    });
+
+    test(`Segmented fields show invalid, disabled and readonly states in ${theme}`, async ({ page }) => {
+        const group = page.getByRole('group', { includeHidden: true });
+
+        await story(page, 'time-field--disabled', theme);
+        const hour = group.locator('[data-rdx-date-field-segment="hour"]');
+        await expect(group).toHaveAttribute('aria-disabled', 'true');
+        await expect(group).toHaveCSS('opacity', '0.5');
+        await expect(hour).toHaveAttribute('contenteditable', 'false');
+        await expect(hour).not.toHaveAttribute('tabindex');
+
+        await story(page, 'time-field--readonly', theme);
+        await expect(group).toHaveAttribute('data-readonly', '');
+        await expect(hour).toHaveAttribute('contenteditable', 'false');
+        await hour.focus();
+        await expect(hour).toBeFocused();
+        await expect(hour).toHaveCSS('outline-width', '2px');
+        const before = await hour.innerText();
+        await hour.press('ArrowUp');
+        await expect(hour).toHaveText(before);
+
+        await story(page, 'time-field--validation', theme);
+        await expect(group).toHaveAttribute('aria-invalid', 'true');
+        await expect(group).toHaveAccessibleDescription('Please pick a time between 09:00 and 17:00.');
+        const errorColor = await group.evaluate((element) => getComputedStyle(element).borderTopColor);
+        await hour.focus();
+        await expect(hour).toHaveCSS('outline-color', errorColor);
+
+        await story(page, 'date-field--invalid', theme);
+        for (const [part, digits] of [
+            ['month', '06'],
+            ['day', '19'],
+            ['year', '2027']
+        ]) {
+            const segment = group.locator(`[data-rdx-date-field-segment="${part}"]`);
+            await segment.focus();
+            await segment.pressSequentially(digits);
+        }
+        await expect(group).toHaveAttribute('aria-invalid', 'true');
+        await expect(group).toHaveCSS('border-top-color', errorColor);
+        await expect(group).toHaveAccessibleDescription('Choose a different day.');
+    });
+
     test(`Progress demos share the track and respect reduced motion in ${theme}`, async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 720 });
         await page.emulateMedia({ reducedMotion: 'no-preference' });

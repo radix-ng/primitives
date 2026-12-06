@@ -358,6 +358,14 @@
         @apply border-foreground bg-background text-foreground focus:outline-ring border text-sm placeholder:text-neutral-500 focus:outline-2 focus:-outline-offset-1 dark:placeholder:text-neutral-400 any-pointer-coarse:text-base;
     }
 
+    .demo-segmented-field {
+        @apply border-foreground bg-background text-foreground data-invalid:border-destructive data-readonly:bg-muted inline-flex items-center border text-sm select-none data-disabled:cursor-not-allowed data-disabled:opacity-50;
+    }
+
+    .demo-field-segment {
+        @apply focus:outline-ring data-placeholder:text-muted-foreground data-invalid:text-destructive data-invalid:focus:outline-destructive [&[contenteditable=true]]:hover:bg-muted text-center tabular-nums focus:outline-2 focus:-outline-offset-1 focus:outline-solid [&[contenteditable=true]]:cursor-text;
+    }
+
     .demo-number-field-stepper {
         @apply border-foreground bg-background text-foreground hover:enabled:bg-muted flex items-center justify-center border bg-clip-padding outline-0 select-none active:enabled:bg-neutral-200 disabled:border-neutral-500 disabled:text-neutral-500 dark:active:enabled:bg-neutral-700 dark:disabled:border-neutral-400 dark:disabled:text-neutral-400;
     }

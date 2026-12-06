@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DateValue } from '@internationalized/date';
+import { injectId } from '@radix-ng/primitives/core';
 import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng/primitives/date-field';
 
 @Component({
@@ -7,42 +8,41 @@ import { RdxDateFieldInputDirective, RdxDateFieldRootDirective } from '@radix-ng
     selector: 'app-date-field-invalid',
     imports: [RdxDateFieldRootDirective, RdxDateFieldInputDirective],
     template: `
-        <div class="flex flex-col gap-2">
-            <label class="text-foreground text-sm font-medium" for="date-field-invalid">
-                Appointment (unavailable on 19th)
-            </label>
+        <div class="flex flex-col items-start gap-1">
+            <span class="demo-label" [id]="labelId">Appointment (unavailable on 19th)</span>
             <div
-                class="border-input bg-background text-foreground data-[invalid]:border-destructive inline-flex items-center rounded-md border px-3 py-2 text-sm shadow-xs select-none"
-                id="date-field-invalid"
+                class="demo-segmented-field h-8 max-w-full px-2"
                 #root="rdxDateFieldRoot"
+                [attr.aria-labelledby]="labelId"
+                [attr.aria-describedby]="root.isInvalid() ? errorId : null"
                 [isDateUnavailable]="isDateUnavailable"
                 granularity="day"
                 rdxDateFieldRoot
             >
                 @for (item of root.segmentContents(); track $index) {
                     @if (item.part === 'literal') {
-                        <div class="text-muted-foreground px-0.5" [part]="item.part" rdxDateFieldInput>
-                            {{ item.value }}
-                        </div>
-                    } @else {
                         <div
-                            class="hover:bg-muted focus:bg-accent focus:text-accent-foreground data-[placeholder]:text-muted-foreground rounded px-1 tabular-nums focus:outline-none"
+                            class="text-muted-foreground shrink-0 whitespace-pre"
                             [part]="item.part"
+                            [textContent]="item.value"
                             rdxDateFieldInput
-                        >
+                        ></div>
+                    } @else {
+                        <div class="demo-field-segment min-w-[3ch] px-1" [part]="item.part" rdxDateFieldInput>
                             {{ item.value }}
                         </div>
                     }
                 }
-
-                @if (root.isInvalid()) {
-                    <span class="text-destructive pl-2">Invalid Day</span>
-                }
             </div>
+            @if (root.isInvalid()) {
+                <p class="text-destructive text-sm" [id]="errorId">Choose a different day.</p>
+            }
         </div>
     `
 })
 export class DateFieldInvalid {
+    protected readonly labelId = injectId('date-field-invalid-label-');
+    protected readonly errorId = this.labelId + '-error';
     isDateUnavailable(date: DateValue): boolean {
         return date.day === 19;
     }

@@ -1,14 +1,17 @@
 import { computed, Directive, effect, ElementRef, inject, input, signal, WritableSignal } from '@angular/core';
 import { DateValue } from '@internationalized/date';
-import { SegmentPart, useDateField } from '@radix-ng/primitives/core';
+import { isNullish, SegmentPart, useDateField } from '@radix-ng/primitives/core';
 import { injectTimeFieldsRootContext } from './time-field-context.token';
+
+const hostManagedAttrs = new Set(['contenteditable', 'style']);
 
 @Directive({
     selector: '[rdxTimeFieldInput]',
     host: {
         '[attr.contenteditable]': 'disabled() || readonly() ? false : part() !== "literal"',
+        '[style.caret-color]': 'part() !== "literal" ? "transparent" : undefined',
         '[attr.data-rdx-date-field-segment]': 'part()',
-        '[attr.aria-disabled]': 'disabled() ? "" : undefined',
+        '[attr.aria-disabled]': 'disabled() ? "true" : undefined',
         '[attr.data-disabled]': 'disabled() ? "" : undefined',
         '[attr.data-invalid]': 'displayValid() === false ? "" : undefined',
         '[attr.aria-invalid]': 'displayValid() === false ? true : undefined',
@@ -20,7 +23,7 @@ import { injectTimeFieldsRootContext } from './time-field-context.token';
     }
 })
 export class RdxTimeFieldInputDirective {
-    private readonly el = inject(ElementRef);
+    private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 
     /**
      * The host element of this segment. Consumed by the root to collect focusable
@@ -83,6 +86,7 @@ export class RdxTimeFieldInputDirective {
     });
 
     private readonly attributes = computed(() => this.fieldData().attributes());
+    private appliedAttrs = new Set<string>();
 
     /**
      * @ignore
@@ -102,10 +106,17 @@ export class RdxTimeFieldInputDirective {
         });
 
         effect(() => {
-            const attrs = this.attributes();
-            Object.entries(attrs).forEach(([attr, value]) => {
-                this.el.nativeElement.setAttribute(attr, String(value));
-            });
+            const element = this.el.nativeElement;
+            const next = new Set<string>();
+            for (const [attr, value] of Object.entries(this.attributes())) {
+                if (hostManagedAttrs.has(attr) || isNullish(value)) continue;
+                element.setAttribute(attr, String(value));
+                next.add(attr);
+            }
+            for (const attr of this.appliedAttrs) {
+                if (!next.has(attr)) element.removeAttribute(attr);
+            }
+            this.appliedAttrs = next;
         });
     }
 

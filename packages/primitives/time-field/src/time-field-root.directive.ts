@@ -73,7 +73,7 @@ function isSameTimeValue(a: TimeValue | null, b: TimeValue | null): boolean {
     providers: [provideExistingToken(TIME_FIELDS_ROOT_CONTEXT, RdxTimeFieldRootDirective)],
     host: {
         role: 'group',
-        '[attr.aria-disabled]': 'disabled() ? "" : undefined',
+        '[attr.aria-disabled]': 'disabled() ? "true" : undefined',
         '[attr.data-disabled]': 'disabled() ? "" : undefined',
         '[attr.data-readonly]': 'readonly() ? "" : undefined',
         '[attr.aria-invalid]': 'displayValid() === false ? "true" : undefined',
