@@ -12,8 +12,8 @@ import {
 import { BooleanInput, injectId, rdxPlatform } from '@radix-ng/primitives/core';
 import { RdxFloatingInsideElement } from '@radix-ng/primitives/dismissable-layer';
 import { injectFieldRootContext } from '@radix-ng/primitives/field';
+import { injectComboboxSelectionContext } from './combobox-context';
 import { RdxComboboxPositioner } from './combobox-positioner';
-import { injectComboboxRootContext } from './combobox-root';
 
 const attr = (value: boolean) => (value ? '' : undefined);
 
@@ -68,7 +68,7 @@ const attr = (value: boolean) => (value ? '' : undefined);
     }
 })
 export class RdxComboboxInput {
-    protected readonly rootContext = injectComboboxRootContext();
+    protected readonly rootContext = injectComboboxSelectionContext();
     private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
     private readonly injector = inject(Injector);
     private readonly fieldRootContext = injectFieldRootContext(true);
@@ -133,7 +133,8 @@ export class RdxComboboxInput {
         // Report the layout (Base UI's `inputInsidePopup`): a positioner ancestor means the input lives
         // inside the popup (e.g. a command palette), so the Trigger becomes the focusable
         // `role="combobox"`; otherwise the input is the tab stop and the Trigger is a `tabindex="-1"` toggle.
-        this.rootContext.setInputLayout(inject(RdxComboboxPositioner, { optional: true }) ? 'inside' : 'outside');
+        const positioner = inject(RdxComboboxPositioner, { optional: true });
+        this.rootContext.setInputLayout(positioner?.isOwnedBy(this.rootContext) ? 'inside' : 'outside');
 
         afterNextRender(() => {
             this.fieldRootContext?.setControlId(this.id());

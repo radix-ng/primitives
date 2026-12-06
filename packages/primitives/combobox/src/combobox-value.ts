@@ -1,6 +1,6 @@
 import { computed, Directive, input } from '@angular/core';
 import { AcceptableValue, isNullish } from '@radix-ng/primitives/core';
-import { injectComboboxRootContext } from './combobox-root';
+import { injectComboboxSelectionContext } from './combobox-context';
 
 /**
  * Renders the current selection's label(s) — typically inside a {@link RdxComboboxTrigger} for a
@@ -20,7 +20,7 @@ import { injectComboboxRootContext } from './combobox-root';
     }
 })
 export class RdxComboboxValue {
-    private readonly rootContext = injectComboboxRootContext();
+    private readonly rootContext = injectComboboxSelectionContext();
 
     /** Text shown when there is no selection. */
     readonly placeholder = input<string>();

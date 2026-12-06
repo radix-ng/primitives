@@ -24,12 +24,14 @@ import {
     ComboboxInputLayout,
     ComboboxItemHighlightedDetails,
     ComboboxItemRef,
+    createComboboxSharedContext,
+    injectComboboxRootContext,
     provideComboboxRootContext,
+    type RdxAutocompleteRootContext,
     RdxComboboxCollection,
     RdxComboboxGroupData,
     RdxComboboxOpenChange,
     RdxComboboxOpenChangeReason,
-    RdxComboboxRootContext,
     useComboboxEngine
 } from '@radix-ng/primitives/combobox';
 import {
@@ -100,111 +102,13 @@ export type {
     ComboboxItemHighlightedDetails as AutocompleteItemHighlightedDetails
 } from '@radix-ng/primitives/combobox';
 
-// The engine stays private to the root; the context factory (a free function) reads it through this registry.
-const engineRegistry = new WeakMap<object, ComboboxEngine>();
+export type { RdxAutocompleteRootContext } from '@radix-ng/primitives/combobox';
 
-/**
- * Builds the {@link RdxComboboxRootContext} the autocomplete parts consume. Autocomplete reuses the
- * combobox parts (List, Popup, Positioner, Item, …) verbatim, so it provides the exact combobox context
- * shape — configured for a single-value, `selectionMode: 'none'` control whose value **is** the input
- * string. The shared engine supplies registry / filtering / highlight / inline; the root supplies the
- * string-value semantics. Autocomplete-specific parts (mode, inline, grid) inject {@link RdxAutocompleteRoot}.
- */
-const context = (): RdxComboboxRootContext => {
-    const root = inject(RdxAutocompleteRoot);
-    const engine = engineRegistry.get(root)!;
-    return {
-        listId: engine.listId,
-        labelId: engine.labelId,
-        registerLabel: engine.registerLabel,
-        labelControlElement: engine.labelControlElement,
-        setLabelId: (id: string | undefined) => engine.setLabelId(id),
-        dir: root.dir,
-        value: root.value,
-        inputValue: root.displayValue,
-        name: root.name,
-        form: root.form,
-        inputOwnsFormValue: root.inputOwnsFormValue,
-        open: root.open,
-        present: root.present,
-        multiple: root.alwaysFalse,
-        selectionMode: root.noneMode,
-        disabledState: root.disabledState,
-        readonly: root.readOnly,
-        requiredState: root.requiredState,
-        openOnInputClick: root.openOnInputClick,
-        modal: root.modal,
-        virtualized: root.virtualized,
-        grid: root.grid,
-        invalidState: root.invalidState,
-        pendingState: root.formUi.pendingState,
-        validState: root.formUi.validState,
-        touchedState: root.touchedState,
-        dirtyState: root.dirtyState,
-        filteredItems: engine.filteredItems,
-        highlightedItem: engine.highlightedItem,
-        highlightedIndex: engine.highlightedIndex,
-        activeId: engine.activeId,
-        itemId: (index: number) => engine.itemId(index),
-        isKeyboardActive: () => engine.isKeyboardActive(),
-        setKeyboardActive: (value: boolean) => engine.setKeyboardActive(value),
-        renderLifecycle: engine.lifecycle.renderLifecycle,
-        registerPresence: engine.lifecycle.registerPresence,
-        transitionStatus: engine.transitionStatus,
-        registerTransitionElement: engine.registerTransitionElement,
-        visibleCount: engine.visibleCount,
-        isVisible: (item: ComboboxItemRef) => engine.isVisible(item),
-        isSelected: (value: AcceptableValue) => root.isSelectedValue(value),
-        registerItem: (item: ComboboxItemRef) => engine.registerItem(item),
-        unregisterItem: (item: ComboboxItemRef) => engine.unregisterItem(item),
-        highlight: engine.highlight,
-        highlightNext: () => engine.highlightNext('keyboard'),
-        highlightPrevious: () => engine.highlightPrevious('keyboard'),
-        highlightNextColumn: () => engine.highlightNextColumn('keyboard'),
-        highlightPreviousColumn: () => engine.highlightPreviousColumn('keyboard'),
-        highlightFirst: () => engine.highlightFirst('keyboard'),
-        highlightLast: () => engine.highlightLast('keyboard'),
-        highlightIndex: (index: number, reason: ComboboxHighlightReason) => engine.highlightIndex(index, reason),
-        setHighlight: (item: ComboboxItemRef, reason: ComboboxHighlightReason) => engine.setHighlight(item, reason),
-        clearHighlight: (reason?: ComboboxHighlightReason) => engine.clearHighlightState(reason),
-        highlightItemOnHover: root.highlightItemOnHover,
-        keepHighlight: root.keepHighlight,
-        inputGroupElement: engine.inputGroupElement,
-        registerInputGroup: engine.registerInputGroup,
-        inputElement: engine.inputElement,
-        setInputElement: (el: HTMLInputElement | null) => engine.setInputElement(el),
-        inputLayout: engine.inputLayout,
-        setInputLayout: (layout: ComboboxInputLayout) => engine.setInputLayout(layout),
-        openedByTouch: engine.openedByTouch,
-        openInteractionType: engine.openInteractionType,
-        closeInteractionType: engine.closeInteractionType,
-        triggerElement: () => engine.triggerElement,
-        recordTriggerPointerType: engine.recordTriggerPointerType,
-        popupMounted: engine.popupMounted,
-        setPopupMounted: (value: boolean) => engine.setPopupMounted(value),
-        registerTrigger: (el: HTMLElement | null) => engine.setTrigger(el),
-        focusInput: () => engine.focusInput(),
-        openOnInputEdit: (event: Event) => root.openOnInputEdit(event),
-        openForBrowse: (reason?: RdxComboboxOpenChangeReason, event?: Event) => root.openForBrowse(reason, event),
-        closePopup: (_revert = true, reason?: RdxComboboxOpenChangeReason, event?: Event) =>
-            root.closePopup(reason, event),
-        setInputValue: (value: string, event?: Event) => root.setQuery(value, event),
-        openAndHighlight: (edge: 'first' | 'last', reason?: RdxComboboxOpenChangeReason, event?: Event) =>
-            root.openAndHighlight(edge, reason, event),
-        navigateByKeyboard: (direction: 1 | -1, event?: Event) => root.navigateByKeyboard(direction, event),
-        select: (item: ComboboxItemRef, event?: Event) => root.handleSelect(item, event),
-        selectIndex: (index: number, event?: Event) => root.selectIndex(index, event),
-        selectHighlighted: (event?: Event) => root.selectHighlighted(event),
-        clearSelection: () => root.clearValue(),
-        removeValue: () => undefined,
-        removeLastValue: () => undefined,
-        registerChipsNav: () => undefined,
-        focusLastChip: () => false,
-        labelFor: (value: AcceptableValue) => root.labelFor(value),
-        markAsTouched: () => root.markAsTouched()
-        // `value`/`inputValue` are the input string here, not `ComboboxValue`.
-    } as RdxComboboxRootContext;
-};
+export function injectAutocompleteRootContext(): RdxAutocompleteRootContext {
+    const context = injectComboboxRootContext();
+    if (context.family === 'autocomplete') return context;
+    throw new Error('This Autocomplete part requires the nearest Root to be rdxAutocompleteRoot.');
+}
 
 type RdxAutocompleteOpenChangeEventDetails = RdxCancelableChangeEventDetails<RdxComboboxOpenChangeReason>;
 
@@ -234,7 +138,7 @@ function coerceAutoHighlight(value: BooleanInput | 'always'): boolean | 'always'
     selector: '[rdxAutocompleteRoot]',
     exportAs: 'rdxAutocompleteRoot',
     providers: [
-        provideComboboxRootContext(context),
+        provideComboboxRootContext(() => inject(RdxAutocompleteRoot).createPartsContext()),
         { provide: NG_VALUE_ACCESSOR, useExisting: RdxAutocompleteRoot, multi: true },
         // New floating foundation (ADR 0015/0017) — the dismissal capability reads this shared context.
         provideFloatingTree(),
@@ -547,11 +451,30 @@ export class RdxAutocompleteRoot<Item extends AcceptableValue = AcceptableValue>
         if (changes['value']?.currentValue !== undefined) this.hasExplicitValueInput = true;
     }
 
+    /** @internal Supplies the context for parts in this Root's declaring injector tree. */
+    createPartsContext(): RdxAutocompleteRootContext {
+        return {
+            ...createComboboxSharedContext(this, this.engine, {
+                multiple: this.alwaysFalse,
+                selectionMode: this.noneMode,
+                filled: computed(() => this.value() !== ''),
+                isSelected: (value) => this.isSelectedValue(value),
+                closePopup: (_revert, reason, event) => this.closePopup(reason, event)
+            }),
+            family: 'autocomplete',
+            value: this.value,
+            displayValue: this.displayValue,
+            mode: this.mode,
+            inlineMode: this.inlineMode,
+            setQuery: (value, event) => this.setQuery(value, event),
+            clearValue: () => this.clearValue(),
+            moveLeft: () => this.moveLeft(),
+            moveRight: () => this.moveRight()
+        };
+    }
+
     constructor() {
         super();
-
-        // Part directives cross the DI boundary without the template's item type.
-        engineRegistry.set(this, this.engine as unknown as ComboboxEngine);
 
         // Keep the dismissal reference in sync with the input (the anchor) so a press / focus on it counts
         // as "inside" and never dismisses (ADR 0015).

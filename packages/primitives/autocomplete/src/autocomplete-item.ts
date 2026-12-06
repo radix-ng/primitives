@@ -11,13 +11,9 @@ import {
     input,
     signal
 } from '@angular/core';
-import {
-    ComboboxItemRef,
-    injectComboboxGroupContext,
-    injectComboboxRootContext,
-    provideComboboxItemContext
-} from '@radix-ng/primitives/combobox';
+import { ComboboxItemRef, injectComboboxGroupContext, provideComboboxItemContext } from '@radix-ng/primitives/combobox';
 import { AcceptableValue, injectId, isStationaryWebKitPointer } from '@radix-ng/primitives/core';
+import { injectAutocompleteRootContext } from './autocomplete-root';
 import { RdxAutocompleteRow } from './autocomplete-row';
 
 const itemContext = () => {
@@ -63,7 +59,7 @@ const itemContext = () => {
     }
 })
 export class RdxAutocompleteItem implements ComboboxItemRef {
-    private readonly rootContext = injectComboboxRootContext();
+    private readonly rootContext = injectAutocompleteRootContext();
 
     readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -124,10 +120,10 @@ export class RdxAutocompleteItem implements ComboboxItemRef {
             : this.rootContext.highlightedItem() === this
     );
 
-    private readonly group = injectComboboxGroupContext(true);
-
     constructor() {
         const destroyRef = inject(DestroyRef);
+        const groupContext = injectComboboxGroupContext(true);
+        const group = groupContext?.owner === this.rootContext ? groupContext : null;
 
         afterNextRender(() => {
             if (this.virtualized()) {
@@ -139,7 +135,7 @@ export class RdxAutocompleteItem implements ComboboxItemRef {
                 this.autoTextValue.set(clone.textContent?.trim() ?? '');
             }
             this.rootContext.registerItem(this);
-            this.group?.registerItem(this);
+            group?.registerItem(this);
         });
 
         destroyRef.onDestroy(() => {
@@ -147,7 +143,7 @@ export class RdxAutocompleteItem implements ComboboxItemRef {
                 return;
             }
             this.rootContext.unregisterItem(this);
-            this.group?.unregisterItem(this);
+            group?.unregisterItem(this);
         });
 
         // Keep the highlighted option in view while navigating a scrollable popup. `block: 'nearest'`

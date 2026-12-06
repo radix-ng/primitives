@@ -12,7 +12,7 @@ import { BooleanInput, dispatchClickWithModifiers, injectId, rdxPlatform } from 
 import { RdxFloatingInsideElement } from '@radix-ng/primitives/dismissable-layer';
 import { injectFieldRootContext } from '@radix-ng/primitives/field';
 import { RdxAutocompletePositioner } from './autocomplete-positioner';
-import { RdxAutocompleteRoot } from './autocomplete-root';
+import { injectAutocompleteRootContext } from './autocomplete-root';
 
 const attr = (value: boolean) => (value ? '' : undefined);
 
@@ -42,8 +42,8 @@ const attr = (value: boolean) => (value ? '' : undefined);
         '[attr.aria-required]': 'requiredState() ? "true" : undefined',
         '[attr.aria-disabled]': 'disabledState() ? "true" : undefined',
         '[attr.disabled]': 'disabledState() ? "" : undefined',
-        '[attr.aria-readonly]': 'root.readOnly() ? "true" : undefined',
-        '[attr.readonly]': 'root.readOnly() ? "" : undefined',
+        '[attr.aria-readonly]': 'root.readonly() ? "true" : undefined',
+        '[attr.readonly]': 'root.readonly() ? "" : undefined',
         '[attr.required]': 'requiredState() ? "" : undefined',
         '[attr.name]': 'root.inputOwnsFormValue() ? root.name() : undefined',
         '[attr.form]': 'root.form()',
@@ -68,7 +68,7 @@ const attr = (value: boolean) => (value ? '' : undefined);
     }
 })
 export class RdxAutocompleteInput {
-    protected readonly root = inject(RdxAutocompleteRoot);
+    protected readonly root = injectAutocompleteRootContext();
     private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
     private readonly fieldRootContext = injectFieldRootContext(true);
     protected readonly labelledBy = computed(() => this.fieldRootContext?.labelId() ?? this.root.labelId());
@@ -81,7 +81,7 @@ export class RdxAutocompleteInput {
 
     // Mirrors the configured mode (matches Base UI): 'list' | 'both' | 'inline' | 'none' — all valid
     // `aria-autocomplete` tokens. Must reflect the static mechanism, not the transient inline preview.
-    protected readonly ariaAutocomplete = computed(() => (this.root.readOnly() ? 'none' : this.root.mode()));
+    protected readonly ariaAutocomplete = computed(() => (this.root.readonly() ? 'none' : this.root.mode()));
 
     /**
      * Tri-state *displayed* validity: the enclosing Field's gated `validState` when inside a `rdxFieldRoot`
@@ -128,7 +128,8 @@ export class RdxAutocompleteInput {
         // Report the layout (Base UI's `inputInsidePopup`): a positioner ancestor means the input lives
         // inside the popup, so the Trigger becomes the focusable `role="combobox"`; otherwise the input
         // is the tab stop and the Trigger is a `tabindex="-1"` toggle.
-        this.root.setInputLayout(inject(RdxAutocompletePositioner, { optional: true }) ? 'inside' : 'outside');
+        const positioner = inject(RdxAutocompletePositioner, { optional: true });
+        this.root.setInputLayout(positioner?.isOwnedBy(this.root) ? 'inside' : 'outside');
 
         afterNextRender(() => {
             this.fieldRootContext?.setControlId(this.id());
@@ -174,7 +175,7 @@ export class RdxAutocompleteInput {
     }
 
     private commitInput(value: string, event: Event): void {
-        if (this.root.readOnly() || this.root.disabledState()) {
+        if (this.root.readonly() || this.root.disabledState()) {
             return;
         }
         if (!this.root.setQuery(value, event)) {
@@ -182,7 +183,7 @@ export class RdxAutocompleteInput {
             return;
         }
         if (value === '' && !this.root.openOnInputClick() && this.root.inputLayout() === 'outside') {
-            this.root.closePopup('input-clear', event);
+            this.root.closePopup(true, 'input-clear', event);
         } else if (!this.root.open() && value.trim() !== '') {
             this.root.openOnInputEdit(event);
         }
@@ -242,7 +243,7 @@ export class RdxAutocompleteInput {
                 break;
             case 'Home':
             case 'End': {
-                if (this.root.readOnly()) {
+                if (this.root.readonly()) {
                     break;
                 }
                 event.preventDefault();
@@ -257,7 +258,7 @@ export class RdxAutocompleteInput {
                 break;
             }
             case ' ':
-                if (open && !this.root.readOnly() && this.element.value === '') {
+                if (open && !this.root.readonly() && this.element.value === '') {
                     event.preventDefault();
                     event.stopPropagation();
                     this.clickHighlighted(event);
@@ -268,7 +269,7 @@ export class RdxAutocompleteInput {
                     const hasHighlight = this.root.virtualized()
                         ? this.root.highlightedIndex() >= 0
                         : this.root.highlightedItem() !== null;
-                    if (this.root.readOnly()) {
+                    if (this.root.readonly()) {
                         if (hasHighlight) {
                             event.preventDefault();
                             event.stopPropagation();
@@ -281,14 +282,14 @@ export class RdxAutocompleteInput {
                     } else if (!this.root.inlineMode()) {
                         // Non-inline: close and let native form submission proceed. Inline modes keep the
                         // popup open on Enter without a highlight (matches Base UI).
-                        this.root.closePopup('none', event);
+                        this.root.closePopup(true, 'none', event);
                     }
                 }
                 break;
             case 'Escape':
                 if (open) {
                     event.preventDefault();
-                    this.root.closePopup('escape-key', event);
+                    this.root.closePopup(true, 'escape-key', event);
                 } else if (!this.root.popupMounted()) {
                     // Base UI: Escape on a closed autocomplete clears the input value (a no-op while
                     // read-only / disabled). Guard on `popupMounted` so the same Escape that just closed
@@ -299,7 +300,7 @@ export class RdxAutocompleteInput {
             case 'Tab':
                 // Inside the popup, the floating focus manager owns Tab.
                 if (open && this.root.popupMounted() && this.root.inputLayout() === 'outside') {
-                    this.root.closePopup('none', event);
+                    this.root.closePopup(true, 'none', event);
                 }
                 break;
         }

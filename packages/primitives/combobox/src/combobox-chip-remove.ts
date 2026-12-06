@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 import { injectComboboxChipContext } from './combobox-chip';
-import { injectComboboxRootContext } from './combobox-root';
+import { injectComboboxSelectionContext } from './combobox-context';
 
 /**
  * Removes its chip's value from the selection, keeping focus in the input.
@@ -18,7 +18,7 @@ import { injectComboboxRootContext } from './combobox-root';
     }
 })
 export class RdxComboboxChipRemove {
-    private readonly rootContext = injectComboboxRootContext();
+    private readonly rootContext = injectComboboxSelectionContext();
     private readonly chipContext = injectComboboxChipContext();
 
     onClick(): void {

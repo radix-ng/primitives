@@ -1,6 +1,6 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
 import { RdxFloatingInsideElement } from '@radix-ng/primitives/dismissable-layer';
-import { injectComboboxRootContext } from './combobox-root';
+import { injectComboboxSelectionContext } from './combobox-context';
 
 /**
  * Clears the current selection and the input text. Hidden when there is nothing to clear.
@@ -23,7 +23,7 @@ import { injectComboboxRootContext } from './combobox-root';
     }
 })
 export class RdxComboboxClear {
-    protected readonly rootContext = injectComboboxRootContext();
+    protected readonly rootContext = injectComboboxSelectionContext();
 
     /** Disables just this clear button (in addition to the combobox's own disabled / read-only state). */
     readonly disabled = input(false, { transform: booleanAttribute });

@@ -1,6 +1,6 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { RdxFloatingInsideElement } from '@radix-ng/primitives/dismissable-layer';
-import { injectComboboxRootContext } from './combobox-root';
+import { injectComboboxSelectionContext } from './combobox-context';
 
 /**
  * Container for the selected-value chips in `multiple` mode. Sits before the input and coordinates
@@ -20,7 +20,7 @@ import { injectComboboxRootContext } from './combobox-root';
 })
 export class RdxComboboxChips {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    private readonly rootContext = injectComboboxRootContext();
+    private readonly rootContext = injectComboboxSelectionContext();
 
     constructor() {
         this.rootContext.registerChipsNav(() => this.focusLast());

@@ -127,10 +127,10 @@ export class RdxComboboxItem implements ComboboxItemRef {
             : this.rootContext.highlightedItem() === this
     );
 
-    private readonly group = injectComboboxGroupContext(true);
-
     constructor() {
         const destroyRef = inject(DestroyRef);
+        const groupContext = injectComboboxGroupContext(true);
+        const group = groupContext?.owner === this.rootContext ? groupContext : null;
 
         afterNextRender(() => {
             // Virtualized items are not registered: the root navigates over `items` data by index, and
@@ -146,7 +146,7 @@ export class RdxComboboxItem implements ComboboxItemRef {
                 this.autoTextValue.set(clone.textContent?.trim() ?? '');
             }
             this.rootContext.registerItem(this);
-            this.group?.registerItem(this);
+            group?.registerItem(this);
         });
 
         destroyRef.onDestroy(() => {
@@ -154,7 +154,7 @@ export class RdxComboboxItem implements ComboboxItemRef {
                 return;
             }
             this.rootContext.unregisterItem(this);
-            this.group?.unregisterItem(this);
+            group?.unregisterItem(this);
         });
 
         // Auto-highlight may run as soon as the portal mounts. Wait for placement before scrolling,

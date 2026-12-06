@@ -2786,6 +2786,8 @@ in place (non-matching items are hidden, not destroyed).
 </div>
 ```
 
+Custom directives can inject the [Autocomplete context](components/autocomplete.md#custom-parts-and-di).
+
 ## Examples
 
 <a href="guides/styling.md#copy-an-example-into-your-app" target="_top">Example setup</a>
@@ -5108,6 +5110,18 @@ highlights the opening edge and updates the highlight on input changes.
 ## Example files
 
 Install `match-sorter`, `@tanstack/angular-virtual` when an example imports them.
+
+## Custom parts and DI
+
+Use `injectAutocompleteRootContext()` from `@radix-ng/primitives/autocomplete` when migrating
+custom text parts that injected `RdxAutocompleteRoot` directly. The helper resolves the nearest
+logical Root and checks that it is an Autocomplete. Read native input text through `displayValue()`,
+read committed text through `value()`, and request changes with `setQuery(text, event)` or
+`clearValue()`. To close from a part, call `closePopup(true, reason, event)`.
+
+Shared parts use `injectComboboxRootContext()` from `@radix-ng/primitives/combobox` for collection
+and popup operations. Nesting a Combobox inside an Autocomplete creates a separate owner for
+those parts, including when its list is rendered in a Portal.
 
 ## API Reference
 
@@ -8871,6 +8885,8 @@ the input supplies the anchor. Wrap chips and the input in the group to align th
 </div>
 ```
 
+Custom directives that inject the Root context can use the [custom parts contract](components/combobox.md#custom-parts-and-di).
+
 ## Examples
 
 <a href="guides/styling.md#copy-an-example-into-your-app" target="_top">Example setup</a>
@@ -11567,6 +11583,27 @@ via `aria-activedescendant` and `data-highlighted`.
 ## Example files
 
 Install `@lucide/angular`, `@tanstack/angular-virtual` when an example imports them.
+
+## Custom parts and DI
+
+`injectComboboxRootContext()` reads the nearest Combobox or Autocomplete Root in Angular's
+declaring injector tree. Shared parts use it for option registration, keyboard navigation,
+InputGroup and popup lifetime. Parts can live in a child component's template or in a Portal.
+For projected parts, put the Root in their declaring injector tree, for example on the wrapper host.
+
+When migrating a custom Combobox selection, input or Chips directive, use
+`injectComboboxSelectionContext()` from `@radix-ng/primitives/combobox`. It exposes
+`setInputValue`, `clearSelection`, `labelFor` and the Chips operations. Use
+`injectAutocompleteRootContext()` from `@radix-ng/primitives/autocomplete` for text-specific
+parts. Both helpers check the nearest Root. A shared directive can narrow the context with
+`context.family === 'combobox'` before using Combobox-only members.
+
+For other changes to the injected context, use `filled()` to read the committed-value state and
+`registerLabel(id)` with its returned cleanup to register a label. Read the active option through
+`highlightedItem()` or `highlightedIndex()`. Invoke `navigateByKeyboard(1, event)` or
+`navigateByKeyboard(-1, event)` for the Down or Up Arrow policy. Call `openAndHighlight` on
+the Root directive when opening at a specific edge. Custom context providers supply the
+`family` discriminator, and custom group providers supply the owning Root context as `owner`.
 
 ## API Reference
 

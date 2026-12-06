@@ -32,8 +32,10 @@ import {
     popupClass,
     popupLifecycle,
     queryItems,
-    serverResults
+    serverResults,
+    settings
 } from './contract';
+import { AngularNestedPicker } from './nested.angular';
 import { AngularPickerLifecycle } from './popup-lifecycle.angular';
 
 @Component({
@@ -175,6 +177,11 @@ class AngularCombobox {
         this.probe.openings.push({ open: change.open, reason: change.reason });
     }
 }
-void bootstrapApplication(popupLifecycle ? AngularPickerLifecycle : AngularCombobox, {
+const fixture = settings?.startsWith('nested-')
+    ? AngularNestedPicker
+    : popupLifecycle
+      ? AngularPickerLifecycle
+      : AngularCombobox;
+void bootstrapApplication(fixture, {
     providers: [provideZonelessChangeDetection()]
 });

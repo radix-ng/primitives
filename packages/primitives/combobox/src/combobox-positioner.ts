@@ -6,7 +6,7 @@ import {
     provideRdxPopperContentWrapper,
     RdxPopperContentWrapper
 } from '@radix-ng/primitives/popper';
-import { injectComboboxRootContext } from './combobox-root';
+import { injectComboboxRootContext, type RdxComboboxRootContext } from './combobox-context';
 
 /**
  * Positions the combobox popup relative to the input anchor using the popper engine.
@@ -39,6 +39,11 @@ export class RdxComboboxPositioner extends RdxPopperContentWrapper {
     protected override positioningActive = computed(
         () => this.rootContext.open() || this.rootContext.transitionStatus() === 'ending'
     );
+
+    /** @internal Inputs inside a nested Root are outside this owner's popup. */
+    isOwnedBy(context: RdxComboboxRootContext): boolean {
+        return this.rootContext === context;
+    }
 
     constructor() {
         super();

@@ -1,7 +1,7 @@
 import { Directive, ElementRef, inject, input } from '@angular/core';
 import { AcceptableValue, createContext } from '@radix-ng/primitives/core';
 import { RdxComboboxChips } from './combobox-chips';
-import { injectComboboxRootContext } from './combobox-root';
+import { injectComboboxSelectionContext } from './combobox-context';
 
 const chipContext = () => {
     const chip = inject(RdxComboboxChip);
@@ -34,7 +34,7 @@ export const [injectComboboxChipContext, provideComboboxChipContext] = createCon
 export class RdxComboboxChip {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly chips = inject(RdxComboboxChips, { optional: true });
-    private readonly rootContext = injectComboboxRootContext();
+    private readonly rootContext = injectComboboxSelectionContext();
 
     /** The value this chip represents. */
     readonly value = input.required<AcceptableValue>();

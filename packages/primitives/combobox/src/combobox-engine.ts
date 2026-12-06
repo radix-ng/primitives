@@ -161,7 +161,6 @@ export function useComboboxEngine<Item extends AcceptableValue>(config: Combobox
 
     const listId = injectId(config.listIdPrefix);
     const labelRegistry = createLabelRegistry();
-    let unregisterLegacyLabel: (() => void) | undefined;
     const inputElement = signal<HTMLInputElement | null>(null);
     const inputGroupElement = signal<HTMLElement | null>(null);
     // Where the text input lives relative to the popup (Base UI's `inputInsidePopup`), reported by the
@@ -536,10 +535,6 @@ export function useComboboxEngine<Item extends AcceptableValue>(config: Combobox
     return {
         listId,
         ...labelRegistry,
-        setLabelId(id: string | undefined): void {
-            unregisterLegacyLabel?.();
-            unregisterLegacyLabel = id === undefined ? undefined : labelRegistry.registerLabel(id);
-        },
         labelControlElement: () =>
             inputLayout() === 'outside' ? inputElement() : (triggerElement() ?? inputElement()),
         defaultAnchor: computed(() =>

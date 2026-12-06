@@ -1,5 +1,5 @@
-import { Directive, inject } from '@angular/core';
-import { RdxAutocompleteRoot } from './autocomplete-root';
+import { Directive } from '@angular/core';
+import { injectAutocompleteRootContext } from './autocomplete-root';
 
 /**
  * The listbox (or grid) container for suggestions. Carries the id referenced by the input's
@@ -16,19 +16,19 @@ import { RdxAutocompleteRoot } from './autocomplete-root';
         tabindex: '-1',
         '[attr.role]': 'root.grid() ? "grid" : "listbox"',
         '[attr.id]': 'root.listId',
-        '[attr.aria-readonly]': '!root.grid() && root.readOnly() ? "true" : undefined',
+        '[attr.aria-readonly]': '!root.grid() && root.readonly() ? "true" : undefined',
         '(keydown)': 'onKeydown($event)'
     }
 })
 export class RdxAutocompleteList {
-    protected readonly root = inject(RdxAutocompleteRoot);
+    protected readonly root = injectAutocompleteRootContext();
 
     onKeydown(event: KeyboardEvent): void {
         if (event.key !== 'Enter') {
             return;
         }
         // Base UI bails early when disabled / read-only — don't swallow Enter (e.g. a form submit).
-        if (this.root.disabledState() || this.root.readOnly()) {
+        if (this.root.disabledState() || this.root.readonly()) {
             return;
         }
         const hasHighlight = this.root.virtualized()

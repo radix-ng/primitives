@@ -83,6 +83,20 @@ in place (non-matching items are hidden, not destroyed).
 </div>
 ```
 
+Custom directives can inject the [Autocomplete context](#custom-parts-and-di).
+
+## Custom parts and DI
+
+Use `injectAutocompleteRootContext()` from `@radix-ng/primitives/autocomplete` when migrating
+custom text parts that injected `RdxAutocompleteRoot` directly. The helper resolves the nearest
+logical Root and checks that it is an Autocomplete. Read native input text through `displayValue()`,
+read committed text through `value()`, and request changes with `setQuery(text, event)` or
+`clearValue()`. To close from a part, call `closePopup(true, reason, event)`.
+
+Shared parts use `injectComboboxRootContext()` from `@radix-ng/primitives/combobox` for collection
+and popup operations. Nesting a Combobox inside an Autocomplete creates a separate owner for
+those parts, including when its list is rendered in a Portal.
+
 ## Examples
 
 - [Default](../examples/autocomplete--default.md)

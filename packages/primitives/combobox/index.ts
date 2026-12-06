@@ -47,6 +47,9 @@ export * from './src/combobox-popup';
 export * from './src/combobox-portal';
 export * from './src/combobox-positioner';
 export * from './src/combobox-root';
+// Shared by the autocomplete secondary entry point.
+export { createComboboxSharedContext } from './src/combobox-context';
+export type { RdxAutocompleteRootContext } from './src/combobox-context';
 export * from './src/combobox-row';
 export * from './src/combobox-separator';
 // The shared engine factory (ADR 0014). @internal — exported only so the autocomplete entry can build

@@ -69,6 +69,13 @@ codebase's established `use*` convention (`useListHighlight`, `useFilter`, `useT
 `useArrowNavigation`). Both roots become thin: create the engine, map their inputs into its config,
 provide `RdxComboboxRootContext` from it.
 
+Each Root builds its DI context from its own instance and engine. The context carries the family
+discriminator and exposes the common part operations. Combobox adds selection and Chips
+capabilities, and Autocomplete adds its text capabilities. Family-specific parts check the nearest
+context before using those capabilities. The boundary adapter accepts values from independently
+declared directives, then forwards them to the typed owner. Input layout and option group
+registration use the context's identity to keep nested Roots independent.
+
 **Why a hook, not `class AutocompleteRoot extends ComboboxRoot`:** Angular directives don't inherit
 `providers`/`host`/`inputs` cleanly across different selectors (we'd need ADR-0012-style re-wiring),
 and the two input sets genuinely diverge (`itemToStringValue` vs `itemToStringLabel`; `mode`/`grid`/

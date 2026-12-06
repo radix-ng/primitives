@@ -99,6 +99,29 @@ the input supplies the anchor. Wrap chips and the input in the group to align th
 </div>
 ```
 
+Custom directives that inject the Root context can use the [custom parts contract](#custom-parts-and-di).
+
+## Custom parts and DI
+
+`injectComboboxRootContext()` reads the nearest Combobox or Autocomplete Root in Angular's
+declaring injector tree. Shared parts use it for option registration, keyboard navigation,
+InputGroup and popup lifetime. Parts can live in a child component's template or in a Portal.
+For projected parts, put the Root in their declaring injector tree, for example on the wrapper host.
+
+When migrating a custom Combobox selection, input or Chips directive, use
+`injectComboboxSelectionContext()` from `@radix-ng/primitives/combobox`. It exposes
+`setInputValue`, `clearSelection`, `labelFor` and the Chips operations. Use
+`injectAutocompleteRootContext()` from `@radix-ng/primitives/autocomplete` for text-specific
+parts. Both helpers check the nearest Root. A shared directive can narrow the context with
+`context.family === 'combobox'` before using Combobox-only members.
+
+For other changes to the injected context, use `filled()` to read the committed-value state and
+`registerLabel(id)` with its returned cleanup to register a label. Read the active option through
+`highlightedItem()` or `highlightedIndex()`. Invoke `navigateByKeyboard(1, event)` or
+`navigateByKeyboard(-1, event)` for the Down or Up Arrow policy. Call `openAndHighlight` on
+the Root directive when opening at a specific edge. Custom context providers supply the
+`family` discriminator, and custom group providers supply the owning Root context as `owner`.
+
 ## Examples
 
 - [Default](../examples/combobox--default.md)

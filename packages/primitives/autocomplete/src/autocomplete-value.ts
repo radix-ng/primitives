@@ -1,5 +1,5 @@
-import { computed, Directive, inject, input } from '@angular/core';
-import { RdxAutocompleteRoot } from './autocomplete-root';
+import { computed, Directive, input } from '@angular/core';
+import { injectAutocompleteRootContext } from './autocomplete-root';
 
 /**
  * Renders the current input value as text. Includes a temporary inline completion when one is displayed.
@@ -18,7 +18,7 @@ import { RdxAutocompleteRoot } from './autocomplete-root';
     }
 })
 export class RdxAutocompleteValue {
-    private readonly root = inject(RdxAutocompleteRoot);
+    private readonly root = injectAutocompleteRootContext();
 
     /** Text shown when the value is empty. */
     readonly placeholder = input<string>();

@@ -5,6 +5,7 @@ import { ComboboxItemRef, injectComboboxRootContext } from './combobox-root';
 const groupContext = () => {
     const group = inject(RdxComboboxGroup);
     return {
+        owner: injectComboboxRootContext(),
         labelId: group.labelId,
         registerItem: (item: ComboboxItemRef) => group.registerItem(item),
         unregisterItem: (item: ComboboxItemRef) => group.unregisterItem(item)
