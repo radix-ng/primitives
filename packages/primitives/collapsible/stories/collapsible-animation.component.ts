@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { LucideUnfoldVertical, LucideX } from '@lucide/angular';
+import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
     RdxCollapsiblePanelPresenceDirective,
@@ -15,46 +15,40 @@ import {
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
         RdxCollapsiblePanelPresenceDirective,
-        LucideX,
-        LucideUnfoldVertical
+        LucideChevronRight
     ],
     template: `
-        <div class="w-full max-w-sm" [open]="open()" (onOpenChange)="open.set($event.open)" rdxCollapsibleRoot>
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-foreground text-sm font-medium">&#64;peduarte starred 3 repositories</span>
-                <button
-                    class="bg-muted text-primary hover:bg-muted/80 focus-visible:ring-ring border-border inline-flex size-6 items-center justify-center border transition-colors outline-none focus-visible:ring-2"
-                    type="button"
-                    rdxCollapsibleTrigger
-                >
-                    @if (open()) {
-                        <svg class="flex" size="16" lucideX />
-                    } @else {
-                        <svg class="flex" size="16" lucideUnfoldVertical />
-                    }
-                </button>
-            </div>
+        <div
+            class="text-foreground min-h-40 w-64 max-w-full text-sm"
+            [open]="open()"
+            (onOpenChange)="open.set($event.open)"
+            rdxCollapsibleRoot
+        >
+            <p class="text-muted-foreground mb-2">&#64;peduarte starred 3 repositories</p>
+            <button
+                class="demo-button demo-button-outline group h-8 w-full justify-between ps-3 pe-2 leading-none"
+                type="button"
+                rdxCollapsibleTrigger
+            >
+                More starred repositories
+                <svg
+                    class="shrink-0 group-data-panel-open:rotate-90 motion-safe:transition-transform motion-safe:duration-100 rtl:rotate-180 rtl:group-data-panel-open:rotate-90"
+                    lucideChevronRight
+                    size="16"
+                    aria-hidden="true"
+                ></svg>
+            </button>
+            <p class="px-3 py-2">&#64;radix-ui/primitives</p>
 
-            <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
-                <span class="text-sm">&#64;radix-ui/primitives</span>
-            </div>
-
-            <!--
-                The panel animates between 0 and its measured size using the
-                \`--collapsible-panel-height\` variable. \`keepMounted\` leaves it in the DOM after
-                collapse; \`data-starting-style\` / \`data-ending-style\` drive the open and close transitions.
-            -->
             <div
-                class="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-300 ease-out data-[closed]:h-0 data-[closed]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0"
+                class="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 motion-safe:transition-[height,opacity] motion-safe:duration-300 motion-safe:ease-out"
                 *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
-                <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
-                    <span class="text-sm">&#64;radix-ui/colors</span>
-                </div>
-                <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
-                    <span class="text-sm">&#64;stitches/react</span>
-                </div>
+                <ul class="flex flex-col gap-2 px-3 pb-2">
+                    <li>&#64;radix-ui/colors</li>
+                    <li>&#64;stitches/react</li>
+                </ul>
             </div>
         </div>
     `

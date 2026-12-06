@@ -71,13 +71,15 @@ transition. During enter and exit, `data-starting-style` / `data-ending-style` c
 
 ### Animation
 
-The panel exposes `--collapsible-panel-height` so its contents can animate open and closed.
+The panel transitions its height and opacity. `--collapsible-panel-height` provides the measured height
+for the open state. The motion respects the user's reduced-motion preference.
 
 <Canvas sourceState="hidden" of={CollapsibleStories.Animation} />
 
 ### External trigger
 
-The open state can be controlled from outside the collapsible by binding the `open` input.
+The button sits outside the collapsible root. It updates the same signal that supplies the `open`
+input and its own `aria-expanded` state.
 
 <Canvas sourceState="hidden" of={CollapsibleStories.ExternalTrigger} />
 

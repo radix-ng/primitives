@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-
+import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
     RdxCollapsiblePanelPresenceDirective,
@@ -9,35 +9,42 @@ import {
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'rdx-collapsible-external-triggering',
-    imports: [RdxCollapsibleRootDirective, RdxCollapsiblePanelDirective, RdxCollapsiblePanelPresenceDirective],
+    imports: [
+        RdxCollapsibleRootDirective,
+        RdxCollapsiblePanelDirective,
+        RdxCollapsiblePanelPresenceDirective,
+        LucideChevronRight
+    ],
     template: `
-        <button
-            class="bg-muted text-primary hover:bg-muted/80 focus-visible:ring-ring border-border mb-3 inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium shadow-sm transition-colors outline-none focus-visible:ring-2"
-            (click)="open.set(!open())"
-            type="button"
-        >
-            External Trigger
-        </button>
-
-        <div class="w-full max-w-sm" [open]="open()" rdxCollapsibleRoot>
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-foreground text-sm font-medium">&#64;peduarte starred 3 repositories</span>
-            </div>
-
-            <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
-                <span class="text-sm">&#64;radix-ui/primitives</span>
-            </div>
-
-            <div
-                class="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-300 ease-out data-[closed]:h-0 data-[closed]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0"
-                *rdxCollapsiblePanelPresence="{ keepMounted: true }"
-                rdxCollapsiblePanel
+        <div class="text-foreground min-h-40 w-64 max-w-full text-sm">
+            <p class="text-muted-foreground mb-2">&#64;peduarte starred 3 repositories</p>
+            <button
+                class="demo-button demo-button-outline group h-8 w-full justify-between ps-3 pe-2 leading-none"
+                [attr.aria-expanded]="open()"
+                [attr.aria-controls]="collapsible.resolvedPanelId()"
+                (click)="open.set(!open())"
+                type="button"
             >
-                <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
-                    <span class="text-sm">&#64;radix-ui/colors</span>
-                </div>
-                <div class="bg-card text-card-foreground border-border my-3 rounded-md border px-3 py-2 shadow-sm">
-                    <span class="text-sm">&#64;stitches/react</span>
+                More starred repositories
+                <svg
+                    class="shrink-0 group-aria-expanded:rotate-90 motion-safe:transition-transform motion-safe:duration-100 rtl:rotate-180 rtl:group-aria-expanded:rotate-90"
+                    lucideChevronRight
+                    size="16"
+                    aria-hidden="true"
+                ></svg>
+            </button>
+
+            <div #collapsible="rdxCollapsibleRoot" [open]="open()" rdxCollapsibleRoot>
+                <p class="px-3 py-2">&#64;radix-ui/primitives</p>
+                <div
+                    class="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-150"
+                    *rdxCollapsiblePanelPresence="{ keepMounted: true }"
+                    rdxCollapsiblePanel
+                >
+                    <ul class="flex flex-col gap-2 px-3 pb-2">
+                        <li>&#64;radix-ui/colors</li>
+                        <li>&#64;stitches/react</li>
+                    </ul>
                 </div>
             </div>
         </div>

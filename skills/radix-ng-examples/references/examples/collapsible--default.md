@@ -25,26 +25,26 @@ import {
         LucideChevronRight
     ],
     template: `
-        <div class="text-foreground flex min-h-36 w-48 flex-col justify-center" rdxCollapsibleRoot>
+        <div class="text-foreground min-h-36 w-48 max-w-full text-sm" rdxCollapsibleRoot>
             <button
-                class="demo-button demo-button-outline group h-8 justify-between ps-3 pe-2 leading-none"
+                class="demo-button demo-button-outline group h-8 w-full justify-between ps-3 pe-2 leading-none"
                 type="button"
                 rdxCollapsibleTrigger
             >
                 Recovery keys
                 <svg
-                    class="group-data-panel-open:rotate-90 motion-safe:transition-transform motion-safe:duration-100 rtl:rotate-180"
+                    class="shrink-0 group-data-panel-open:rotate-90 motion-safe:transition-transform motion-safe:duration-100 rtl:rotate-180 rtl:group-data-panel-open:rotate-90"
                     lucideChevronRight
                     size="16"
                     aria-hidden="true"
                 ></svg>
             </button>
             <div
-                class="h-(--collapsible-panel-height) overflow-hidden text-sm data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-150"
+                class="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-150"
                 *rdxCollapsiblePanelPresence
                 rdxCollapsiblePanel
             >
-                <ul class="flex flex-col gap-2 px-3.5 py-2">
+                <ul class="flex flex-col gap-2 px-3 py-2">
                     <li>alien-bean-pasta</li>
                     <li>wild-irish-burrito</li>
                     <li>horse-battery-staple</li>

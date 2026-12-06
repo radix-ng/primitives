@@ -50,6 +50,31 @@ const focusCases = [
     { story: 'toolbar--with-menu', control: '[rdxMenuTrigger]' }
 ];
 
+const collapsibleCases = [
+    { name: 'default', trigger: 'Recovery keys', keepMounted: false, initiallyOpen: false, property: 'height' },
+    {
+        name: 'keep-mounted',
+        trigger: 'More starred repositories',
+        keepMounted: true,
+        initiallyOpen: false,
+        property: 'grid-template-rows'
+    },
+    {
+        name: 'animation',
+        trigger: 'More starred repositories',
+        keepMounted: true,
+        initiallyOpen: true,
+        property: 'height'
+    },
+    {
+        name: 'external-trigger',
+        trigger: 'More starred repositories',
+        keepMounted: true,
+        initiallyOpen: true,
+        property: 'height'
+    }
+];
+
 test('Native checkbox labels activate the button in standalone and grouped stories', async ({ page }) => {
     await story(page, 'checkbox--default', 'light');
     const terms = page.getByRole('checkbox', { name: 'Accept terms and conditions.' });
@@ -105,6 +130,72 @@ test('Checkbox keep-mounted fades its indicator and keeps the same element', asy
 });
 
 for (const theme of ['light', 'dark']) {
+    for (const example of collapsibleCases) {
+        test(`Collapsible ${example.name} has consistent focus and panel motion in ${theme}`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+            await story(page, `collapsible--${example.name}`, theme);
+            const trigger = page.getByRole('button', { name: example.trigger, exact: true });
+            const selector = '[rdxCollapsiblePanel]';
+            const panel = page.locator(selector);
+            const chevron = trigger.locator('svg');
+
+            await expect(trigger).toHaveAttribute('aria-expanded', String(example.initiallyOpen));
+            await expect(trigger).toHaveCSS('height', '32px');
+            await expect(trigger).toHaveCSS('border-radius', '0px');
+            await expect(trigger).toHaveCSS('box-shadow', 'none');
+            await page.keyboard.press('Tab');
+            await expect(trigger).toBeFocused();
+            await expect(trigger).toHaveCSS('outline-width', '2px');
+            const triggerTop = await trigger.evaluate((element) => element.getBoundingClientRect().top);
+
+            if (example.initiallyOpen) await trigger.press('Enter');
+            await expect(panel).toBeHidden();
+            await page.evaluate(
+                ({ selector, property }) => {
+                    document.addEventListener('transitionrun', (event) => {
+                        if (
+                            event.target instanceof HTMLElement &&
+                            event.target.matches(`${selector}[data-open]`) &&
+                            event.propertyName === property
+                        ) {
+                            event.target.setAttribute('data-test-entered', '');
+                        }
+                    });
+                },
+                { selector, property: example.property }
+            );
+
+            await trigger.press('Space');
+            await expect(panel).toBeVisible();
+            await expect(panel).toHaveAttribute('data-test-entered', '');
+            await expect(chevron).toHaveCSS('rotate', '90deg');
+            await expect(panel).toHaveAttribute('id', /\S/);
+            expect(await trigger.getAttribute('aria-controls')).toBe(await panel.getAttribute('id'));
+            expect(await trigger.evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(triggerTop);
+            await panel.evaluate((element) => element.setAttribute('data-test-retained', ''));
+
+            const exit = await holdExitAnimations(page, [selector], 'data-ending-style');
+            await trigger.press('Space');
+            await expect(panel).toHaveAttribute('data-ending-style', '');
+            await expect.poll(exit.count).toBeGreaterThan(0);
+            await exit.seek(0.4);
+            await exit.dispose();
+            await trigger.press('Space');
+            await expect(panel).not.toHaveAttribute('data-ending-style');
+            await expect(panel).toHaveAttribute('data-test-retained', '');
+
+            const finalExit = await holdExitAnimations(page, [selector], 'data-ending-style');
+            await trigger.press('Space');
+            await expect.poll(finalExit.count).toBeGreaterThan(0);
+            await finalExit.finish();
+            if (example.keepMounted) {
+                await expect(panel).toHaveAttribute('hidden', '');
+            } else {
+                await expect(panel).toHaveCount(0);
+            }
+        });
+    }
+
     test(`Date Field and Time Field share the focus and placeholder styles in ${theme}`, async ({ page }) => {
         for (const [field, part, digits] of [
             ['date-field', 'day', '20'],

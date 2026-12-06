@@ -9,7 +9,7 @@ transition. During enter and exit, `data-starting-style` / `data-ending-style` c
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideUnfoldVertical, LucideX } from '@lucide/angular';
+import { LucideChevronRight } from '@lucide/angular';
 import {
     RdxCollapsiblePanelDirective,
     RdxCollapsiblePanelPresenceDirective,
@@ -25,43 +25,36 @@ import {
         RdxCollapsibleTriggerDirective,
         RdxCollapsiblePanelDirective,
         RdxCollapsiblePanelPresenceDirective,
-        LucideX,
-        LucideUnfoldVertical
+        LucideChevronRight
     ],
     template: `
-        <div class="w-full max-w-sm" #collapsibleRoot="rdxCollapsibleRoot" rdxCollapsibleRoot>
-            <div class="flex items-center justify-between gap-3">
-                <span class="text-foreground text-sm font-medium">&#64;peduarte starred 3 repositories</span>
-                <button
-                    class="demo-button demo-button-outline size-8"
-                    type="button"
-                    aria-label="More starred repositories"
-                    rdxCollapsibleTrigger
-                >
-                    @if (collapsibleRoot.open()) {
-                        <svg class="flex" size="16" lucideX></svg>
-                    } @else {
-                        <svg class="flex" size="16" lucideUnfoldVertical></svg>
-                    }
-                </button>
-            </div>
-
-            <div class="bg-background text-foreground border-foreground my-2 border px-3 py-2">
-                <span class="text-sm">&#64;radix-ui/primitives</span>
-            </div>
+        <div class="text-foreground min-h-40 w-64 max-w-full text-sm" rdxCollapsibleRoot>
+            <p class="text-muted-foreground mb-2">&#64;peduarte starred 3 repositories</p>
+            <button
+                class="demo-button demo-button-outline group h-8 w-full justify-between ps-3 pe-2 leading-none"
+                type="button"
+                rdxCollapsibleTrigger
+            >
+                More starred repositories
+                <svg
+                    class="shrink-0 group-data-panel-open:rotate-90 motion-safe:transition-transform motion-safe:duration-100 rtl:rotate-180 rtl:group-data-panel-open:rotate-90"
+                    lucideChevronRight
+                    size="16"
+                    aria-hidden="true"
+                ></svg>
+            </button>
+            <p class="px-3 py-2">&#64;radix-ui/primitives</p>
 
             <div
-                class="grid transition-[grid-template-rows] duration-300 ease-out data-[closed]:grid-rows-[0fr] data-[open]:grid-rows-[1fr]"
+                class="grid grid-rows-[1fr] data-ending-style:grid-rows-[0fr] data-starting-style:grid-rows-[0fr] motion-safe:transition-[grid-template-rows] motion-safe:duration-300 motion-safe:ease-out"
                 *rdxCollapsiblePanelPresence="{ keepMounted: true }"
                 rdxCollapsiblePanel
             >
                 <div class="overflow-hidden">
-                    <div class="bg-background text-foreground border-foreground my-2 border px-3 py-2">
-                        <span class="text-sm">&#64;radix-ui/colors</span>
-                    </div>
-                    <div class="bg-background text-foreground border-foreground my-2 border px-3 py-2">
-                        <span class="text-sm">&#64;stitches/react</span>
-                    </div>
+                    <ul class="flex flex-col gap-2 px-3 pb-2">
+                        <li>&#64;radix-ui/colors</li>
+                        <li>&#64;stitches/react</li>
+                    </ul>
                 </div>
             </div>
         </div>
