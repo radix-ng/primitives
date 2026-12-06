@@ -52,6 +52,24 @@ test.describe('Autocomplete — new floating engine migration', () => {
 });
 
 test.describe('Autocomplete auto highlight', () => {
+    test('typing in the Docs example keeps the input and popup in view', async ({ page }) => {
+        await page.goto('/iframe.html?id=primitives-autocomplete--docs&viewMode=docs#auto-highlight');
+
+        const search = page.getByRole('combobox', { name: 'Auto highlight on type' });
+        await search.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await search.click();
+        const scrollY = await page.evaluate(() => window.scrollY);
+
+        await page.keyboard.type('f');
+
+        const option = page.getByRole('option', { name: 'feature', exact: true });
+        await expect(option).toHaveAttribute('data-highlighted', '');
+        await expect(option).toBeInViewport();
+        await expect(search).toBeInViewport({ ratio: 1 });
+        await expect(search).toBeFocused();
+        expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(scrollY, 0);
+    });
+
     test('typing a full match highlights the item so Enter selects it', async ({ page }) => {
         await gotoStory(page, 'primitives-autocomplete--auto-highlight');
 

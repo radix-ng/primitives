@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { ComboboxItemRef, injectComboboxGroupContext, provideComboboxItemContext } from '@radix-ng/primitives/combobox';
 import { AcceptableValue, injectId, isStationaryWebKitPointer } from '@radix-ng/primitives/core';
+import { RdxPopperContentWrapper } from '@radix-ng/primitives/popper';
 import { injectAutocompleteRootContext } from './autocomplete-root';
 import { RdxAutocompleteRow } from './autocomplete-row';
 
@@ -60,6 +61,7 @@ const itemContext = () => {
 })
 export class RdxAutocompleteItem implements ComboboxItemRef {
     private readonly rootContext = injectAutocompleteRootContext();
+    private readonly positioner = inject(RdxPopperContentWrapper, { optional: true });
 
     readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -146,11 +148,16 @@ export class RdxAutocompleteItem implements ComboboxItemRef {
             group?.unregisterItem(this);
         });
 
-        // Keep the highlighted option in view while navigating a scrollable popup. `block: 'nearest'`
-        // makes hover a no-op (the item is already visible) and only scrolls on keyboard navigation.
+        // Auto-highlight may run while the portal is still at its measurement position at the end of the body.
+        // Wait for placement before scrolling the highlighted option into view.
         afterRenderEffect(() => {
-            if (!this.virtualized() && this.isHighlighted()) {
-                this.element.scrollIntoView({ block: 'nearest' });
+            if (
+                !this.virtualized() &&
+                this.rootContext.open() &&
+                this.isHighlighted() &&
+                this.positioner?.isPositioned() !== false
+            ) {
+                this.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             }
         });
 
