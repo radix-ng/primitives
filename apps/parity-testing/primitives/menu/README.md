@@ -34,8 +34,9 @@ The nested CSS case also uses the shared paused exit on both popups. It verifies
 completion has fired while both exits are pending, then finishes the captured animations through
 native WAAPI before checking disposal and actual callbacks. Recording the pending phase therefore
 does not depend on observing a 400 ms window under CI load. The root CSS-exit checkpoint uses a long natural animation and finishes it through native WAAPI
-after recording the intermediate phase, avoiding a 400ms observation window. The retained CSS-close
-case still exercises natural completion.
+after recording the intermediate phase, avoiding a 400 ms observation window. The retained CSS-close
+case starts its 400 ms animation paused, records the pending exit, then resumes it and waits for
+natural completion.
 
 Nineteen pointer scenarios compare root hover delays/cancellation/re-entry, click promotion before
 and after the delay, LTR/RTL diagonal submenu travel, disabled submenus and parent-item ownership.

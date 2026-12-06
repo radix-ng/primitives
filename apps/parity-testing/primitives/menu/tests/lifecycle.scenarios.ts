@@ -17,11 +17,20 @@ async function finishExit(popup: Locator) {
     });
 }
 
+async function playExit(popup: Locator) {
+    await popup.evaluate(async (el) => {
+        const animations = el.getAnimations();
+        animations.forEach((animation) => animation.play());
+        await Promise.all(animations.map((animation) => animation.finished));
+    });
+}
+
 const rootScenarios = lifecycleCases.map((name) => ({
     name,
     async run(d: MenuDriver) {
         const config = lifecycleConfig(name)!;
         const interruptsCss = name === 'lifecycle-reopen-css';
+        const retainsAfterCss = name === 'lifecycle-css-keep';
         await d.open();
         await d.navigateTo('check');
         await d.page.keyboard.press('Space');
@@ -36,7 +45,7 @@ const rootScenarios = lifecycleCases.map((name) => ({
             });
             await d.page.keyboard.press('F8');
         } else if (config.animated || config.deferred) {
-            if (interruptsCss) await expectPausedExit(d.popup);
+            if (interruptsCss || retainsAfterCss) await expectPausedExit(d.popup);
             else if (config.animated)
                 await expect.poll(() => d.popup.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
             await d.checkpoint('exit pending', {
@@ -93,6 +102,7 @@ const rootScenarios = lifecycleCases.map((name) => ({
         }
 
         if (name === 'lifecycle-css-exit') await finishExit(d.popup);
+        if (retainsAfterCss) await playExit(d.popup);
         if (config.deferred || config.late) await d.page.keyboard.press('F9');
         await d.closed();
         await expect(d.trigger).toBeFocused();
@@ -124,7 +134,10 @@ const rootScenarios = lifecycleCases.map((name) => ({
             completions: { main: [true, false, true], sub: [] }
         });
         await d.page.keyboard.press('F8');
-        if (config.late || name === 'lifecycle-css-exit') {
+        if (retainsAfterCss) {
+            await expectPausedExit(d.popup);
+            await playExit(d.popup);
+        } else if (config.late || name === 'lifecycle-css-exit') {
             await expect(d.popup).toHaveAttribute('data-ending-style', '');
             await d.popup.evaluate((el) => el.getAnimations().forEach((animation) => animation.finish()));
         }

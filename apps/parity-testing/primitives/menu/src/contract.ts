@@ -235,6 +235,7 @@ export function config() {
     };
 }
 export function menuExitClass({ name, lifecycle, removal }: ReturnType<typeof config>) {
+    if (name === 'lifecycle-css-keep') return exitClass + ' data-[ending-style]:[animation-play-state:paused]';
     if (name === 'lifecycle-reopen-css' || name === 'lifecycle-submenu-css' || lifecycle?.late || removal?.animated) {
         return heldExitClass;
     }
