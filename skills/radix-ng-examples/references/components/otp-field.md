@@ -44,13 +44,17 @@ Apply `rdxOtpFieldRoot` to a wrapper, then add one `rdxOtpFieldInput` native inp
 </div>
 ```
 
-The root's `length` is required and should match the number of slot inputs. Slot indices follow DOM order, including inputs nested in layout wrappers. The first slot receives the root `id`; later slots receive numbered ids.
+The root's `length` is required and should match the number of slot inputs. A slot uses its
+nearest root, including when a child Angular component renders the input. Characters and slot IDs
+follow DOM order after a reorder. The first slot receives the root `id`; later slots receive
+numbered IDs.
 
 ## Examples
 
 - [Default](../examples/otp-field--default.md)
 - [Basic numeric code](../examples/otp-field--basic-numeric-code.md)
 - [Groups and separator](../examples/otp-field--groups-and-separator.md)
+- [Wrapped slots](../examples/otp-field--wrapped-slots.md)
 - [Character validation](../examples/otp-field--character-validation.md)
 - [Uppercase normalization](../examples/otp-field--uppercase-normalization.md)
 - [Placeholders](../examples/otp-field--placeholders.md)

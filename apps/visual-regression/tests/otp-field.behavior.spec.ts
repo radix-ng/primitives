@@ -29,6 +29,53 @@ async function pasteText(input: Locator, text: string): Promise<void> {
 }
 
 test.describe('OTP Field behavior', () => {
+    test('registers wrapped slots in DOM order while keeping each root independent', async ({ page }) => {
+        const errors = await gotoStory(page, 'primitives-otp-field--wrapped-slots');
+        const wrappedSlots = page.getByRole('group', { name: 'Wrapped code' }).locator(slot);
+        const directSlots = page.getByRole('group', { name: 'Direct code' }).locator(slot);
+        const slotA = page.locator('[data-slot="a"]').locator(slot);
+        const slotB = page.locator('[data-slot="b"]').locator(slot);
+
+        await expect(slotA).toHaveValue('4');
+        await expect(slotB).toHaveValue('2');
+        await expect(directSlots.first()).toHaveValue('7');
+        await expect(directSlots.last()).toHaveValue('3');
+        const originalA = await slotA.elementHandle();
+        const originalB = await slotB.elementHandle();
+
+        await page.getByRole('button', { name: 'Reverse slots' }).click();
+        await expect(wrappedSlots.first()).toHaveAttribute('id', 'wrapped-code');
+        await expect(slotB).toHaveValue('4');
+        await expect(slotA).toHaveValue('2');
+        expect(await slotA.evaluate((element, original) => element === original, originalA)).toBe(true);
+        expect(await slotB.evaluate((element, original) => element === original, originalB)).toBe(true);
+
+        await slotB.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(slotA).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(slotB).toBeFocused();
+
+        const toggle = page.getByRole('button', { name: 'Toggle second slot' });
+        await toggle.click();
+        await expect(wrappedSlots).toHaveCount(1);
+        await expect(slotA).toHaveValue('4');
+        await expect(slotA).toHaveAttribute('id', 'wrapped-code');
+        await toggle.click();
+        await expect(slotB).toHaveValue('2');
+        await expect(slotB).toHaveAttribute('id', 'wrapped-code-2');
+        await slotA.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(slotB).toBeFocused();
+        await page.keyboard.type('8');
+        await expect(slotB).toHaveValue('8');
+
+        await expect(directSlots.first()).toHaveValue('7');
+        await expect(directSlots.last()).toHaveValue('3');
+        await expect(directSlots.first()).toHaveAttribute('id', 'direct-code');
+        expect(errors).toEqual([]);
+    });
+
     test('moves focus while typing and rejects characters outside numeric validation', async ({ page }) => {
         const errors = await gotoStory(page, 'primitives-otp-field--default');
         const slots = page.locator(slot);

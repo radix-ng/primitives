@@ -1,4 +1,4 @@
-import { computed, Directive, ElementRef, inject, input } from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import { rdxPlatform } from '@radix-ng/primitives/core';
 import { injectOtpFieldRootContext } from './otp-field-context';
 
@@ -47,7 +47,7 @@ export class RdxOtpFieldInput {
     private readonly elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
 
     /** Slot index in DOM order, including inputs nested in consumer wrappers. */
-    readonly index = computed(() => this.rootContext.inputs().indexOf(this));
+    readonly index = computed(() => this.rootContext.inputIndex(this.hostElement()));
 
     /** Value of this slot. */
     readonly value = computed(() => this.rootContext.characterAt(this.index()));
@@ -63,6 +63,10 @@ export class RdxOtpFieldInput {
 
     private composing = false;
     private skipNextInputValue: string | undefined;
+
+    constructor() {
+        inject(DestroyRef).onDestroy(this.rootContext.registerInput(this));
+    }
 
     /** @ignore Native element used by the root for focus management. */
     hostElement(): HTMLInputElement {

@@ -1,4 +1,5 @@
 import defaultExampleSource from './otp-field-default?raw';
+import slotSource from './otp-field-slot?raw';
 import { Source, ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as Stories from './otp-field.stories';
 import { RdxOtpFieldInput, RdxOtpFieldRoot, RdxOtpFieldSeparator } from '../index';
@@ -49,7 +50,10 @@ Apply `rdxOtpFieldRoot` to a wrapper, then add one `rdxOtpFieldInput` native inp
 </div>
 ```
 
-The root's `length` is required and should match the number of slot inputs. Slot indices follow DOM order, including inputs nested in layout wrappers. The first slot receives the root `id`; later slots receive numbered ids.
+The root's `length` is required and should match the number of slot inputs. A slot uses its
+nearest root, including when a child Angular component renders the input. Characters and slot IDs
+follow DOM order after a reorder. The first slot receives the root `id`; later slots receive
+numbered IDs.
 
 ## Examples
 
@@ -72,6 +76,12 @@ The first slot uses one-time-code autocomplete and a numeric input mode for mobi
 Plain wrapper elements group slots visually. The separator part is optional and does not change character indexing.
 
 <Canvas of={Stories.GroupsAndSeparator} />
+
+### Wrapped slots
+
+The inputs rendered by `OtpFieldSlot` use the same DOM ordering and keyboard navigation as direct inputs.
+
+<Canvas of={Stories.WrappedSlots} />
 
 ### Character validation
 
@@ -139,6 +149,13 @@ Use `[(ngModel)]` on the root to bind the complete string value.
 Bind `[formField]` to the root to connect the multi-slot control to Angular Signal Forms. `rdxSignalField` is only needed when an enclosing `rdxFieldRoot` should receive field state.
 
 <Canvas of={Stories.SignalForms} />
+
+## Example files
+
+Save this wrapper as `otp-field-slot.ts` alongside the Wrapped slots example. Both files use the
+shared [Styling guide](?path=/docs/guides-styling--docs) for the demo CSS.
+
+<Source code={slotSource} language="typescript" />
 
 ## API Reference
 

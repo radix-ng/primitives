@@ -67,6 +67,12 @@ are permitted; changed observable behavior needs evidence or an explicitly revie
 
 ## Evidence inventory and next checks
 
+A composition probe passed in Chromium, Firefox and WebKit for rendering values through a child
+component, reordering tracked segments without recreating their nodes, and removing a segment.
+With two direct segments, `ArrowRight` moves from hour to minute and follows the new order after
+reordering. With the same segments rendered by child components, focus stays on the current
+segment. The Root's content query cannot see directives in a child component's view.
+
 - [Local unit files](__tests__): **1 file discovered**; not a passing-test count.
 - No same-family named browser behavior file was found. Cross-family consumer or shared-mechanism checks may exist; locate them before claiming absence or coverage.
 - No dedicated `suite.json` was found for this entry. Check shared suites for partial consumer evidence; this page claims no new paired comparisons.

@@ -20,6 +20,8 @@ import { OtpFieldSignalFormsExample } from './otp-field-signal-forms';
 import signalFormsSource from './otp-field-signal-forms?raw';
 import { OtpFieldValidationExample } from './otp-field-validation';
 import validationSource from './otp-field-validation?raw';
+import { OtpFieldWrappedExample } from './otp-field-wrapped';
+import wrappedSource from './otp-field-wrapped?raw';
 
 const html = String.raw;
 const source = (code: string) => ({ docs: { source: { code: code.trim(), language: 'typescript', type: 'code' } } });
@@ -31,6 +33,7 @@ export default {
             imports: [
                 OtpFieldDefaultExample,
                 OtpFieldGroupsExample,
+                OtpFieldWrappedExample,
                 OtpFieldValidationExample,
                 OtpFieldNormalizeExample,
                 OtpFieldPlaceholderExample,
@@ -61,6 +64,16 @@ export const GroupsAndSeparator: Story = {
     render: () => ({
         template: html`
             <rdx-otp-field-groups-example />
+        `
+    })
+};
+
+export const WrappedSlots: Story = {
+    tags: ['!visual'],
+    parameters: source(wrappedSource),
+    render: () => ({
+        template: html`
+            <rdx-otp-field-wrapped-example />
         `
     })
 };

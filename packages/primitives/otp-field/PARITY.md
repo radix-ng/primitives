@@ -63,6 +63,10 @@ describe the target work, not a certificate or a reproduced defect count.
 
 ## Evidence and next checks
 
+- The Root registers each slot through DI and orders slots by their DOM position, like the pinned
+  Base UI composite list. The [wrapped slots scenario](../../../apps/visual-regression/tests/otp-field.behavior.spec.ts)
+  checks defaults, retained nodes after reordering, removal, independent roots and arrow navigation
+  in Chromium, Firefox and WebKit.
 - The [unit tests](__tests__/otp-field.spec.ts) cover initial ownership, late defaults, reset, the
   editable Angular form adapters, controlled focus and completion, and inherited native form
   names. Other coverage includes paste, composition, RTL and cancellation.

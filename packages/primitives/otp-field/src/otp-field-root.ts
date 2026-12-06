@@ -3,7 +3,6 @@ import {
     afterNextRender,
     booleanAttribute,
     computed,
-    contentChildren,
     DestroyRef,
     Directive,
     effect,
@@ -30,13 +29,14 @@ import {
     RdxFormUiTouchTarget,
     RdxFormValueControl,
     serializeNativeFormValue,
+    useElementRegistry,
     useNativeFormControl,
     watch
 } from '@radix-ng/primitives/core';
 import { injectDirection } from '@radix-ng/primitives/direction-provider';
 import { injectFieldRootContext } from '@radix-ng/primitives/field';
 import { provideOtpFieldRootContext } from './otp-field-context';
-import { RdxOtpFieldInput } from './otp-field-input';
+import type { RdxOtpFieldInput } from './otp-field-input';
 import {
     RdxOtpFieldChangeReason,
     RdxOtpFieldInputMode,
@@ -165,8 +165,10 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
     /** Emitted after a user edit fills every slot. */
     readonly onValueComplete = output<RdxOtpFieldValueCompleteEvent>();
 
+    private readonly slots = useElementRegistry<{ element: HTMLInputElement; input: RdxOtpFieldInput }>();
+
     /** @ignore Inputs in DOM order, including those inside consumer wrappers. */
-    readonly inputs = contentChildren(RdxOtpFieldInput, { descendants: true });
+    readonly inputs = computed(() => this.slots.items().map(({ input }) => input));
 
     /** @ignore Native input used for autofill and browser form semantics. */
     readonly nativeInput = signal<HTMLInputElement | null>(null);
@@ -185,8 +187,10 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
     /** @ignore True when the current value occupies every slot. */
     readonly isComplete = computed(() => codePoints(this.currentValue()).length === this.length());
 
+    private readonly focusedInput = signal<HTMLInputElement | null>(null);
+
     /** @ignore Index of the focused slot, or -1 when focus is outside the root. */
-    readonly focusedIndex = signal(-1);
+    readonly focusedIndex = computed(() => this.inputIndex(this.focusedInput()));
 
     /** @ignore Whether any slot currently has focus. */
     readonly isFocused = computed(() => this.focusedIndex() >= 0);
@@ -255,7 +259,7 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
             if (this.parentValue() === undefined && !this.resetNgControl(undefined)) {
                 this.value.set(this.initialValue());
             }
-            this.focusedIndex.set(-1);
+            this.focusedInput.set(null);
             // Native reset clears each slot's DOM value. The model may not change for slots whose
             // characters already match, so sync every slot after the reset and the next render.
             afterNextRender(() => this.syncSlots(), { injector: this.injector });
@@ -287,8 +291,7 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
                     filled: this.isFilled,
                     blurred: this.formUi.touchedState,
                     changed: this.formUi.dirtyState,
-                    ownsNativeEdit: (target) =>
-                        target === this.nativeInput() || this.inputs().some((slot) => slot.hostElement() === target)
+                    ownsNativeEdit: (target) => target === this.nativeInput() || this.inputIndex(target) >= 0
                 })
             );
         }
@@ -312,6 +315,16 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
         if (isPlatformBrowser(this.platformId)) {
             afterNextRender(() => this.mountNativeInput());
         }
+    }
+
+    /** @ignore Registers a slot with its nearest root, including slots authored inside child views. */
+    registerInput(input: RdxOtpFieldInput): () => void {
+        return this.slots.register({ element: input.hostElement(), input });
+    }
+
+    /** @ignore Returns the slot's current DOM index. */
+    inputIndex(element: EventTarget | null): number {
+        return this.slots.indexOf(element as HTMLElement);
     }
 
     /** @ignore Attribute helper used by host bindings. */
@@ -451,7 +464,8 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
 
     /** @ignore Focus-in is delegated from the root so wrapped slots count as one field. */
     onFocusIn(event: FocusEvent): void {
-        const index = this.inputs().findIndex((input) => input.hostElement() === event.target);
+        const input = event.target as HTMLInputElement;
+        const index = this.inputIndex(input);
         if (index < 0) {
             return;
         }
@@ -462,24 +476,22 @@ export class RdxOtpFieldRoot extends RdxFormUiControlBase implements RdxFormValu
             return;
         }
 
-        this.focusedIndex.set(index);
+        this.focusedInput.set(input);
         this.fieldRootContext?.setFocused(true);
-        this.inputs()[index]?.hostElement().select();
+        input.select();
     }
 
     /** @ignore Focus between slots does not touch the field. */
     onFocusOut(event: FocusEvent): void {
-        const host = this.host.nativeElement;
-        const next = event.relatedTarget;
-        if (next instanceof Node && host.contains(next)) {
+        if (event.target !== this.focusedInput() || this.inputIndex(event.relatedTarget) >= 0) {
             return;
         }
 
         queueMicrotask(() => {
-            if (host.contains(host.ownerDocument.activeElement)) {
+            if (this.inputIndex(this.host.nativeElement.ownerDocument.activeElement) >= 0) {
                 return;
             }
-            this.focusedIndex.set(-1);
+            this.focusedInput.set(null);
             this.fieldRootContext?.setFocused(false);
             this.fieldRootContext?.setTouched(true);
             this.formUi.markAsTouched();

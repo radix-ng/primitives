@@ -71,3 +71,22 @@ export class OtpFieldControlledExample {
 ```
 
 [Example setup](../guides/styling.md#copy-an-example-into-your-app)
+
+## Example files
+
+Save this wrapper as `otp-field-slot.ts` alongside the Wrapped slots example. Both files use the
+shared [Styling guide](../guides/styling.md) for the demo CSS.
+
+```typescript
+import { Component } from '@angular/core';
+import { RdxOtpFieldInput } from '@radix-ng/primitives/otp-field';
+
+@Component({
+    selector: 'demo-otp-slot',
+    imports: [RdxOtpFieldInput],
+    template: `
+        <input class="demo-otp-field-slot size-10 shrink-0" rdxOtpFieldInput />
+    `
+})
+export class OtpFieldSlot {}
+```
