@@ -399,7 +399,7 @@
     }
 
     .demo-editable-preview {
-        @apply text-foreground hover:bg-muted cursor-text rounded-md border border-transparent text-sm;
+        @apply hover:not-data-disabled:not-data-readonly:bg-muted data-placeholder-shown:text-muted-foreground cursor-text data-disabled:cursor-default data-disabled:opacity-50 data-readonly:cursor-default;
     }
 
     .demo-calendar-head-cell {

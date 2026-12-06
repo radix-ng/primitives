@@ -1,53 +1,71 @@
-import { afterNextRender, computed, Directive, ElementRef, inject } from '@angular/core';
+import { computed, DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 import { injectEditableRootContext } from './editable-root';
 
 @Directive({
     selector: 'span[rdxEditablePreview]',
     exportAs: 'rdxEditablePreview',
     host: {
-        tabindex: '0',
-        '[attr.data-placeholder-shown]': 'rootContext.isEditing() ? undefined : ""',
+        '[attr.role]': 'interactive() ? "button" : undefined',
+        '[attr.tabindex]': 'interactive() && !rootContext.isEditing() ? 0 : undefined',
+        '[attr.data-disabled]': 'rootContext.disabled() ? "" : undefined',
+        '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
+        '[attr.data-placeholder-shown]': 'rootContext.placeholderShown() ? "" : undefined',
         '[attr.data-auto-resize]': 'rootContext.autoResize() ? "" : undefined',
-        '[attr.hidden]': '!rootContext.autoResize() && rootContext.isEditing() ? "" : undefined',
-
-        // Auto-resize overlay mechanism (see RdxEditableArea): share the grid cell with the input
-        // and stay measurable so the area keeps the preview's width while editing. `white-space: pre`
-        // keeps that measured width stable. Cosmetics (overflow, ellipsis, user-select) are left to
-        // the consumer via [data-auto-resize].
-        '[style.grid-area]': 'rootContext.autoResize() ? "1 / 1 / auto / auto" : undefined',
+        '[hidden]': '!rootContext.autoResize() && rootContext.isEditing()',
+        '[style.grid-area]': 'rootContext.autoResize() ? "1 / 1" : undefined',
         '[style.white-space]': 'rootContext.autoResize() ? "pre" : undefined',
         '[style.visibility]': 'rootContext.autoResize() && rootContext.isEditing() ? "hidden" : undefined',
-
-        '(focusin)': 'handleFocus()',
-        '(dblclick)': 'handleDoubleClick()'
+        '(focus)': 'handleFocus($event)',
+        '(click)': 'handleClick($event)',
+        '(dblclick)': 'handleDoubleClick($event)',
+        '(keydown)': 'handleKeyDown($event)',
+        '(keyup)': 'handleKeyUp($event)'
     }
 })
 export class RdxEditablePreview {
-    private readonly elementRef = inject(ElementRef);
-
     protected readonly rootContext = injectEditableRootContext();
+    protected readonly interactive = computed(
+        () => this.rootContext.canEdit() && this.rootContext.activationMode() !== 'none'
+    );
 
-    readonly placeholder = computed(() => {
-        return this.rootContext.placeholder().preview;
-    });
+    readonly placeholder = this.rootContext.placeholder;
+    /** Bind the visible preview and the hidden sizing content to this signal. */
+    readonly text = this.rootContext.previewText;
 
     constructor() {
-        afterNextRender(() => {
-            this.rootContext.previewRef.set(this.elementRef.nativeElement);
-        });
+        const element = inject<ElementRef<HTMLSpanElement>>(ElementRef).nativeElement;
+        inject(DestroyRef).onDestroy(this.rootContext.registerFocusTarget('preview', element));
     }
 
-    handleFocus() {
-        // Ignore focus that we restored programmatically after leaving edit mode,
-        // otherwise focus-mode activation would immediately re-open the editor.
+    protected handleFocus(event: FocusEvent): void {
         if (this.rootContext.activationMode() === 'focus' && this.rootContext.canActivateOnFocus()) {
-            this.rootContext.edit();
+            this.rootContext.edit(event);
         }
     }
 
-    handleDoubleClick() {
-        if (this.rootContext.activationMode() === 'dblclick') {
-            this.rootContext.edit();
+    protected handleClick(event: MouseEvent): void {
+        if (this.interactive() && (this.rootContext.activationMode() === 'focus' || event.detail === 0)) {
+            this.rootContext.edit(event);
         }
+    }
+
+    protected handleDoubleClick(event: MouseEvent): void {
+        if (this.rootContext.activationMode() === 'dblclick') this.rootContext.edit(event);
+    }
+
+    protected handleKeyDown(event: KeyboardEvent): void {
+        if (event.key === 'Enter') this.activateWithKey(event);
+        if (event.key === ' ' && this.interactive()) event.preventDefault();
+    }
+
+    protected handleKeyUp(event: KeyboardEvent): void {
+        if (event.key === ' ') this.activateWithKey(event);
+    }
+
+    private activateWithKey(event: KeyboardEvent): void {
+        if (!this.interactive() || event.defaultPrevented || event.isComposing || event.repeat) return;
+        this.rootContext.edit(event);
+        event.preventDefault();
+        event.stopPropagation();
     }
 }

@@ -21,35 +21,28 @@ import {
     ],
     template: `
         <div
-            class="flex w-[260px] flex-col gap-3"
-            #root="rdxEditableRoot"
+            class="flex w-64 max-w-full flex-col gap-3"
             rdxEditableRoot
-            value="Double-click to edit"
+            defaultValue="Double-click to edit"
             placeholder="Enter text…"
             activationMode="dblclick"
             submitMode="both"
         >
             <div rdxEditableArea>
                 <span
-                    class="demo-editable-preview data-[placeholder-shown]:text-muted-foreground demo-focus inline-block min-h-9 w-full px-3 py-1.5"
+                    class="demo-input demo-editable-preview block h-8 w-full truncate px-2 leading-[30px]"
                     #preview="rdxEditablePreview"
                     rdxEditablePreview
                 >
-                    {{ root.value() || preview.placeholder() }}
+                    {{ preview.text() }}
                 </span>
-                <input class="demo-input h-9 w-full px-3" rdxEditableInput aria-label="Inline value" />
+                <input class="demo-input h-8 w-full px-2" rdxEditableInput aria-label="Inline value" />
             </div>
 
-            @if (root.isEditing()) {
-                <div class="flex gap-2">
-                    <button class="demo-button demo-button-primary h-8 px-3 text-xs" rdxEditableSubmitTrigger>
-                        Save
-                    </button>
-                    <button class="demo-button demo-button-ghost h-8 px-3 text-xs" rdxEditableCancelTrigger>
-                        Cancel
-                    </button>
-                </div>
-            }
+            <div class="flex h-8 gap-2">
+                <button class="demo-button demo-button-primary h-8 px-3" rdxEditableSubmitTrigger>Save</button>
+                <button class="demo-button demo-button-outline h-8 px-3" rdxEditableCancelTrigger>Cancel</button>
+            </div>
         </div>
     `
 })

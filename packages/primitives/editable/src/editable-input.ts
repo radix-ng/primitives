@@ -1,79 +1,70 @@
-import { afterNextRender, afterRenderEffect, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import { ENTER } from '@radix-ng/primitives/core';
+import { afterRenderEffect, Directive, ElementRef, inject, input, untracked } from '@angular/core';
 import { injectEditableRootContext } from './editable-root';
 
 @Directive({
     selector: 'input[rdxEditableInput]',
     host: {
         '[attr.aria-label]': 'ariaLabel()',
-        '[attr.aria-required]': 'rootContext.required() ? "true" : undefined',
         '[attr.aria-invalid]': 'rootContext.displayValid() === false ? "true" : undefined',
-        '[attr.data-disabled]': 'disabled() ? "" : undefined',
+        '[attr.data-disabled]': 'rootContext.disabled() ? "" : undefined',
         '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
         '[readonly]': 'rootContext.readonly()',
         '[required]': 'rootContext.required()',
-        '[attr.disabled]': 'disabled() ? "" : undefined',
+        '[disabled]': 'rootContext.disabled()',
         '[attr.maxlength]': 'rootContext.maxLength()',
-        '[attr.value]': 'rootContext.inputValue()',
-        '[attr.placeholder]': 'placeholder()',
+        '[value]': 'rootContext.inputValue()',
+        '[attr.placeholder]': 'rootContext.placeholder()',
         '[attr.data-auto-resize]': 'rootContext.autoResize() ? "" : undefined',
-        '[attr.hidden]': 'rootContext.autoResize() || rootContext.isEditing() ? undefined : ""',
+        '[hidden]': '!rootContext.autoResize() && !rootContext.isEditing()',
 
-        // Auto-resize overlay mechanism (see RdxEditableArea): strip native chrome with `all: unset`
-        // and share the preview's grid cell so the input inherits its measured width.
-        '[style.all]': 'rootContext.autoResize() ? "unset" : undefined',
-        '[style.grid-area]': 'rootContext.autoResize() ? "1 / 1 / auto / auto" : undefined',
+        // The preview sizes the track. Position the input independently of its intrinsic width.
+        '[style.position]': 'rootContext.autoResize() ? "absolute" : undefined',
+        '[style.inset]': 'rootContext.autoResize() ? "0" : undefined',
+        '[style.width]': 'rootContext.autoResize() ? "100%" : undefined',
+        '[style.height]': 'rootContext.autoResize() ? "100%" : undefined',
+        '[style.box-sizing]': 'rootContext.autoResize() ? "border-box" : undefined',
         '[style.visibility]': 'rootContext.autoResize() && !rootContext.isEditing() ? "hidden" : undefined',
 
-        '(input)': 'handleInput($event)',
-        '(keydown.escape)': 'rootContext.cancel()',
-        '(keydown.enter)': 'handleSubmitKeyDown($event)'
+        '(input)': 'handleInput()',
+        '(keydown)': 'handleEnter($event)'
     }
 })
 export class RdxEditableInput {
-    private readonly inputRef = inject(ElementRef).nativeElement as HTMLInputElement;
-
+    private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
     protected readonly rootContext = injectEditableRootContext();
 
-    /** Accessible label for the input. Override to localize. */
-    readonly ariaLabel = input<string>('editable input', { alias: 'aria-label' });
-
-    readonly placeholder = computed(() => this.rootContext.placeholder().edit);
-
-    readonly disabled = computed(() => this.rootContext.disabled());
+    /** Accessible label when the input is not associated with a native label. */
+    readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
 
     constructor() {
-        afterNextRender(() => {
-            this.rootContext.inputRef.set(this.inputRef);
-        });
-
-        // Focus (and optionally select) the input whenever it enters edit mode.
-        // Runs after render so the input is no longer hidden, and is browser-only (SSR-safe).
         afterRenderEffect(() => {
-            const editing = this.rootContext.isEditing();
-            const el = this.rootContext.inputRef();
-            if (editing && el) {
-                el.focus({ preventScroll: true });
-                if (this.rootContext.selectOnFocus()) {
-                    el.select();
-                }
-            }
+            if (!this.rootContext.isEditing()) return;
+            this.element.focus({ preventScroll: true });
+            if (untracked(this.rootContext.selectOnFocus)) this.element.select();
         });
     }
 
-    handleInput(event: Event) {
-        this.rootContext.inputValue.set((event.target as HTMLInputElement).value);
+    protected handleInput(): void {
+        this.rootContext.setDraft(this.element.value);
     }
 
-    handleSubmitKeyDown(event: Event) {
-        const keyEvent = event as KeyboardEvent;
+    protected handleEnter(event: KeyboardEvent): void {
         if (
-            (this.rootContext.submitMode() === 'enter' || this.rootContext.submitMode() === 'both') &&
-            keyEvent.key === ENTER &&
-            !keyEvent.shiftKey &&
-            !keyEvent.metaKey
-        ) {
-            this.rootContext.submit(event);
-        }
+            event.key !== 'Enter' ||
+            !this.rootContext.isEditing() ||
+            event.defaultPrevented ||
+            event.isComposing ||
+            event.keyCode === 229 ||
+            event.shiftKey ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey
+        )
+            return;
+        const mode = this.rootContext.submitMode();
+        if (mode === 'enter' || mode === 'both') this.rootContext.submit(event);
+        // Enter belongs to the active editor, including when a submit request was canceled.
+        event.preventDefault();
+        event.stopPropagation();
     }
 }

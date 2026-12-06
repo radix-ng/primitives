@@ -36,13 +36,14 @@ import { RdxEditableSubmitTrigger } from '../src/editable-submit-trigger';
             [submitMode]="submitMode()"
             [activationMode]="activationMode()"
             [disabled]="disabled()"
+            [readonly]="readonly()"
             [startWithEditMode]="startWithEditMode()"
             (onValueChange)="onValueChange($event)"
             rdxEditableRoot
         >
             <div rdxEditableArea>
                 <span rdxEditablePreview>{{ root.value() }}</span>
-                <input rdxEditableInput />
+                <input rdxEditableInput aria-label="Inline value" />
             </div>
             @if (!root.isEditing()) {
                 <button rdxEditableEditTrigger>Edit</button>
@@ -51,6 +52,7 @@ import { RdxEditableSubmitTrigger } from '../src/editable-submit-trigger';
                 <button rdxEditableCancelTrigger>Cancel</button>
             }
         </div>
+        <button type="button" data-outside>Outside</button>
     `
 })
 class TestComponent {
@@ -59,6 +61,7 @@ class TestComponent {
     readonly submitMode = signal<EditableSubmitMode>('blur');
     readonly activationMode = signal<EditableActivationMode>('focus');
     readonly disabled = signal(false);
+    readonly readonly = signal(false);
     readonly startWithEditMode = signal(false);
 
     onValueChange = vi.fn<(change: RdxEditableValueChangeEvent) => void>();
@@ -83,16 +86,24 @@ describe('RdxEditable', () => {
         fixture.detectChanges();
     };
 
-    const key = (key: string) => {
-        input().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const key = (key: string, init?: KeyboardEventInit) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+        input().dispatchEvent(event);
         fixture.detectChanges();
+        return event;
     };
+
+    function initialize(configure?: (host: TestComponent) => void): void {
+        fixture?.destroy();
+        fixture = TestBed.createComponent(TestComponent);
+        component = fixture.componentInstance;
+        configure?.(component);
+        fixture.detectChanges();
+    }
 
     beforeEach(() => {
         TestBed.configureTestingModule({ imports: [TestComponent] });
-        fixture = TestBed.createComponent(TestComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        initialize();
     });
 
     it('renders the preview (focusable) and edit trigger, hides the input', () => {
@@ -104,11 +115,34 @@ describe('RdxEditable', () => {
     });
 
     it('seeds the value from defaultValue', () => {
-        component.value.set(undefined);
-        component.defaultValue.set('Default');
-        fixture.detectChanges();
+        initialize((host) => {
+            host.value.set(undefined);
+            host.defaultValue.set('Default');
+        });
         expect(component.value()).toBe('Default');
         expect(preview().textContent?.trim()).toBe('Default');
+        expect(component.onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('keeps an explicit empty value and ignores later default changes', () => {
+        initialize((host) => {
+            host.value.set('');
+            host.defaultValue.set('Default');
+        });
+        expect(component.value()).toBe('');
+        expect(preview()).toHaveAttribute('data-placeholder-shown');
+        component.value.set('Saved');
+        component.defaultValue.set('Another default');
+        fixture.detectChanges();
+        expect(component.value()).toBe('Saved');
+        expect(preview()).not.toHaveAttribute('data-placeholder-shown');
+    });
+
+    it('consumes an omitted default on initial render', () => {
+        initialize((host) => host.value.set(undefined));
+        component.defaultValue.set('Late');
+        fixture.detectChanges();
+        expect(component.value()).toBeUndefined();
     });
 
     it('enters edit mode when the edit trigger is clicked', () => {
@@ -121,7 +155,7 @@ describe('RdxEditable', () => {
     });
 
     it('enters edit mode on focus when activationMode is "focus"', () => {
-        preview().dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        preview().focus();
         fixture.detectChanges();
         expect(submitTrigger()).toBeTruthy();
     });
@@ -130,7 +164,7 @@ describe('RdxEditable', () => {
         component.activationMode.set('dblclick');
         fixture.detectChanges();
 
-        preview().dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        preview().focus();
         fixture.detectChanges();
         expect(submitTrigger()).toBeFalsy();
 
@@ -192,7 +226,7 @@ describe('RdxEditable', () => {
         fixture.detectChanges();
         type('Entered');
 
-        key('Enter');
+        expect(key('Enter').defaultPrevented).toBe(true);
 
         expect(component.value()).toBe('Entered');
         expect(component.onValueChange).toHaveBeenCalledWith(expect.objectContaining({ value: 'Entered' }));
@@ -203,9 +237,21 @@ describe('RdxEditable', () => {
         fixture.detectChanges();
         type('Typed');
 
-        key('Enter');
+        expect(key('Enter').defaultPrevented).toBe(true);
 
         expect(component.value()).toBe('Hello');
+    });
+
+    it('lets Enter and Escape through during IME composition', () => {
+        component.submitMode.set('both');
+        fixture.detectChanges();
+        editTrigger()!.click();
+        fixture.detectChanges();
+        type('編集中');
+        expect(key('Enter', { isComposing: true }).defaultPrevented).toBe(false);
+        expect(key('Escape', { isComposing: true }).defaultPrevented).toBe(false);
+        expect(component.value()).toBe('Hello');
+        expect(submitTrigger()).toBeTruthy();
     });
 
     it('cancels on Escape', () => {
@@ -213,17 +259,34 @@ describe('RdxEditable', () => {
         fixture.detectChanges();
         type('Typed');
 
-        key('Escape');
+        expect(key('Escape').defaultPrevented).toBe(true);
 
         expect(component.value()).toBe('Hello');
         expect(editTrigger()).toBeTruthy();
+        editTrigger()!.click();
+        fixture.detectChanges();
+        expect(input()).toHaveValue('Hello');
     });
 
     it('starts in edit mode when startWithEditMode is set', () => {
-        component.startWithEditMode.set(true);
-        fixture.detectChanges();
+        initialize((host) => host.startWithEditMode.set(true));
         expect(submitTrigger()).toBeTruthy();
         expect(editTrigger()).toBeFalsy();
+    });
+
+    it('consumes startWithEditMode once and leaves disabled and readonly previews inactive', () => {
+        component.startWithEditMode.set(true);
+        component.readonly.set(true);
+        fixture.detectChanges();
+        preview().dispatchEvent(new FocusEvent('focus'));
+        preview().dispatchEvent(new MouseEvent('dblclick'));
+        fixture.detectChanges();
+        expect(preview()).not.toHaveAttribute('tabindex');
+        expect(editTrigger()).toBeDisabled();
+        expect(submitTrigger()).toBeFalsy();
+        component.readonly.set(false);
+        fixture.detectChanges();
+        expect(submitTrigger()).toBeFalsy();
     });
 
     describe('disabled', () => {
@@ -237,22 +300,21 @@ describe('RdxEditable', () => {
             expect(trigger.hasAttribute('disabled')).toBe(true);
             expect(trigger.getAttribute('data-disabled')).toBe('');
             expect(trigger.hasAttribute('aria-disabled')).toBe(false);
+            expect(preview()).not.toHaveAttribute('tabindex');
         });
     });
 
-    describe('aria-label', () => {
-        it('applies default labels to the input and triggers', () => {
-            expect(input().getAttribute('aria-label')).toBe('editable input');
-            expect(editTrigger()!.getAttribute('aria-label')).toBe('edit');
+    it('uses the native button text and preserves an authored input label', () => {
+        expect(editTrigger()).toHaveAccessibleName('Edit');
 
-            editTrigger()!.click();
-            fixture.detectChanges();
-            expect(submitTrigger()!.getAttribute('aria-label')).toBe('submit');
-            expect(cancelTrigger()!.getAttribute('aria-label')).toBe('cancel');
-        });
+        editTrigger()!.click();
+        fixture.detectChanges();
+        expect(input()).toHaveAccessibleName('Inline value');
+        expect(submitTrigger()).toHaveAccessibleName('Submit');
+        expect(cancelTrigger()).toHaveAccessibleName('Cancel');
     });
 
-    it('restores focus to the preview after submit without re-entering edit mode', async () => {
+    it('restores focus to the edit button after an explicit submit', async () => {
         editTrigger()!.click();
         fixture.detectChanges();
         await fixture.whenStable();
@@ -262,9 +324,25 @@ describe('RdxEditable', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        expect(document.activeElement).toBe(preview());
-        // Restoring focus must not re-open the editor.
+        expect(editTrigger()).toHaveFocus();
         expect(submitTrigger()).toBeFalsy();
+    });
+
+    it('commits on focus leaving the editor without taking focus back', async () => {
+        preview().focus();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        type('World');
+
+        const outside = q<HTMLButtonElement>('[data-outside]')!;
+        outside.focus();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component.value()).toBe('World');
+        expect(component.onValueChange).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ eventDetails: expect.objectContaining({ reason: 'blur' }) })
+        );
+        expect(outside).toHaveFocus();
     });
 
     it('has no accessibility violations', async () => {
@@ -389,7 +467,7 @@ describe('RdxEditable validation state', () => {
         FormField
     ],
     template: `
-        <div #root="rdxEditableRoot" [formField]="name" rdxEditableRoot>
+        <div #root="rdxEditableRoot" [formField]="name" defaultValue="Fallback" rdxEditableRoot>
             <div rdxEditableArea>
                 <span rdxEditablePreview>{{ root.value() }}</span>
                 <input rdxEditableInput />
@@ -435,6 +513,21 @@ describe('RdxEditable with Signal Forms', () => {
         host.model.update((value) => ({ ...value, name: 'Grace' }));
         fixture.detectChanges();
         expect(rootValue()).toBe('Grace');
+    });
+
+    it('closes an active draft on reset even if the committed value stays the same', () => {
+        editTrigger().click();
+        fixture.detectChanges();
+        input().value = 'Uncommitted';
+        input().dispatchEvent(new Event('input'));
+        fixture.detectChanges();
+        host.formTree().reset({ name: 'Ada' });
+        fixture.detectChanges();
+        expect(rootValue()).toBe('Ada');
+        expect(input()).toHaveValue('Ada');
+        expect(input()).toHaveAttribute('hidden');
+        expect(host.name().dirty()).toBe(false);
+        expect(host.name().touched()).toBe(false);
     });
 
     it('updates the bound field on submit', () => {

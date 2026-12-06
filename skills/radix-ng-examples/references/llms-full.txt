@@ -16911,36 +16911,28 @@ import {
     ],
     template: `
         <div
-            class="flex w-[260px] flex-col gap-3"
-            #root="rdxEditableRoot"
+            class="flex w-64 max-w-full flex-col gap-3"
             rdxEditableRoot
-            value="Click to edit"
+            defaultValue="Click to edit"
             placeholder="Enter text…"
             submitMode="both"
         >
             <div rdxEditableArea>
                 <span
-                    class="demo-editable-preview data-[placeholder-shown]:text-muted-foreground demo-focus inline-block min-h-9 w-full px-3 py-1.5"
+                    class="demo-input demo-editable-preview block h-8 w-full truncate px-2 leading-[30px]"
                     #preview="rdxEditablePreview"
                     rdxEditablePreview
                 >
-                    {{ root.value() || preview.placeholder() }}
+                    {{ preview.text() }}
                 </span>
-                <input class="demo-input h-9 w-full px-3" rdxEditableInput aria-label="Inline value" />
+                <input class="demo-input h-8 w-full px-2" rdxEditableInput aria-label="Inline value" />
             </div>
 
-            @if (!root.isEditing()) {
-                <button class="demo-button demo-button-outline h-8 px-3 text-xs" rdxEditableEditTrigger>Edit</button>
-            } @else {
-                <div class="flex gap-2">
-                    <button class="demo-button demo-button-primary h-8 px-3 text-xs" rdxEditableSubmitTrigger>
-                        Save
-                    </button>
-                    <button class="demo-button demo-button-ghost h-8 px-3 text-xs" rdxEditableCancelTrigger>
-                        Cancel
-                    </button>
-                </div>
-            }
+            <div class="flex gap-2">
+                <button class="demo-button demo-button-outline h-8 px-3" rdxEditableEditTrigger>Edit</button>
+                <button class="demo-button demo-button-primary h-8 px-3" rdxEditableSubmitTrigger>Save</button>
+                <button class="demo-button demo-button-outline h-8 px-3" rdxEditableCancelTrigger>Cancel</button>
+            </div>
         </div>
     `
 })
@@ -16949,10 +16941,10 @@ export class EditableDefaultExample {}
 
 ## Features
 
-- ✅ Can be controlled (`value`) or uncontrolled (`defaultValue`).
+- ✅ Binds committed text through `[(value)]` or Angular Signal Forms.
 - ✅ Activate by focus, double-click, or a dedicated edit trigger.
 - ✅ Submit on blur, `Enter`, or both; cancel on `Escape`.
-- ✅ Restores focus to the preview after submit/cancel.
+- ✅ Returns focus to the editing control after an explicit submit or cancel.
 - ✅ Optional auto-resizing input that grows with its content.
 - ✅ Headless state exposed via `data-*` attributes.
 
@@ -16975,40 +16967,39 @@ All parts are also bundled in `RdxEditableModule`.
 ## Anatomy
 
 ```html
-<div rdxEditableRoot>
+<div rdxEditableRoot defaultValue="Alex Morgan">
     <div rdxEditableArea>
-        <span rdxEditablePreview></span>
-        <input rdxEditableInput />
+        <span #preview="rdxEditablePreview" rdxEditablePreview>{{ preview.text() }}</span>
+        <input rdxEditableInput aria-label="Display name" />
     </div>
 
-    <button rdxEditableEditTrigger></button>
-    <button rdxEditableSubmitTrigger></button>
-    <button rdxEditableCancelTrigger></button>
+    <button rdxEditableEditTrigger>Edit</button>
+    <button rdxEditableSubmitTrigger>Save</button>
+    <button rdxEditableCancelTrigger>Cancel</button>
 </div>
 ```
 
-The `Preview` is focusable (`tabindex="0"`); the `Input` is hidden until edit mode is active. The triggers
-are optional — `activationMode` and `submitMode` can drive the whole interaction without them.
+In focus and double-click modes, the preview is a keyboard-activatable button. With `activationMode="none"`,
+use an explicit Edit trigger. The Input and action buttons follow the current edit session.
 
 ## Change events
 
 `onValueChange` emits `{ value, eventDetails }` when the edited value is submitted. Call
 `eventDetails.cancel()` to keep the editor open and preserve the previous committed value.
+`eventDetails.reason` is `blur` when focus leaves the editor or the user presses outside, and
+`submit` for an explicit button or keyboard submission.
 
 ```html
-<div [value]="value()" (onValueChange)="submitValue($event)" rdxEditableRoot>
+<div [(value)]="value" (onValueChange)="validateSubmission($event)" rdxEditableRoot>
     ...
 </div>
 ```
 
 ```ts
-submitValue(change: RdxEditableValueChangeEvent) {
+validateSubmission(change: RdxEditableValueChangeEvent) {
     if (change.value.trim() === '') {
         change.eventDetails.cancel();
-        return;
     }
-
-    this.value.set(change.value);
 }
 ```
 
@@ -17046,36 +17037,28 @@ import {
     ],
     template: `
         <div
-            class="flex w-[260px] flex-col gap-3"
-            #root="rdxEditableRoot"
+            class="flex w-64 max-w-full flex-col gap-3"
             rdxEditableRoot
-            value="Click to edit"
+            defaultValue="Click to edit"
             placeholder="Enter text…"
             submitMode="both"
         >
             <div rdxEditableArea>
                 <span
-                    class="demo-editable-preview data-[placeholder-shown]:text-muted-foreground demo-focus inline-block min-h-9 w-full px-3 py-1.5"
+                    class="demo-input demo-editable-preview block h-8 w-full truncate px-2 leading-[30px]"
                     #preview="rdxEditablePreview"
                     rdxEditablePreview
                 >
-                    {{ root.value() || preview.placeholder() }}
+                    {{ preview.text() }}
                 </span>
-                <input class="demo-input h-9 w-full px-3" rdxEditableInput aria-label="Inline value" />
+                <input class="demo-input h-8 w-full px-2" rdxEditableInput aria-label="Inline value" />
             </div>
 
-            @if (!root.isEditing()) {
-                <button class="demo-button demo-button-outline h-8 px-3 text-xs" rdxEditableEditTrigger>Edit</button>
-            } @else {
-                <div class="flex gap-2">
-                    <button class="demo-button demo-button-primary h-8 px-3 text-xs" rdxEditableSubmitTrigger>
-                        Save
-                    </button>
-                    <button class="demo-button demo-button-ghost h-8 px-3 text-xs" rdxEditableCancelTrigger>
-                        Cancel
-                    </button>
-                </div>
-            }
+            <div class="flex gap-2">
+                <button class="demo-button demo-button-outline h-8 px-3" rdxEditableEditTrigger>Edit</button>
+                <button class="demo-button demo-button-primary h-8 px-3" rdxEditableSubmitTrigger>Save</button>
+                <button class="demo-button demo-button-outline h-8 px-3" rdxEditableCancelTrigger>Cancel</button>
+            </div>
         </div>
     `
 })
@@ -17084,7 +17067,8 @@ export class EditableDefaultExample {}
 
 ### Double-click to edit
 
-Set `activationMode="dblclick"` so the preview only enters edit mode on double-click instead of on focus.
+Use `activationMode="dblclick"` to edit by double-clicking the preview. From the keyboard,
+focus the preview and press `Enter` or `Space`.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -17110,35 +17094,28 @@ import {
     ],
     template: `
         <div
-            class="flex w-[260px] flex-col gap-3"
-            #root="rdxEditableRoot"
+            class="flex w-64 max-w-full flex-col gap-3"
             rdxEditableRoot
-            value="Double-click to edit"
+            defaultValue="Double-click to edit"
             placeholder="Enter text…"
             activationMode="dblclick"
             submitMode="both"
         >
             <div rdxEditableArea>
                 <span
-                    class="demo-editable-preview data-[placeholder-shown]:text-muted-foreground demo-focus inline-block min-h-9 w-full px-3 py-1.5"
+                    class="demo-input demo-editable-preview block h-8 w-full truncate px-2 leading-[30px]"
                     #preview="rdxEditablePreview"
                     rdxEditablePreview
                 >
-                    {{ root.value() || preview.placeholder() }}
+                    {{ preview.text() }}
                 </span>
-                <input class="demo-input h-9 w-full px-3" rdxEditableInput aria-label="Inline value" />
+                <input class="demo-input h-8 w-full px-2" rdxEditableInput aria-label="Inline value" />
             </div>
 
-            @if (root.isEditing()) {
-                <div class="flex gap-2">
-                    <button class="demo-button demo-button-primary h-8 px-3 text-xs" rdxEditableSubmitTrigger>
-                        Save
-                    </button>
-                    <button class="demo-button demo-button-ghost h-8 px-3 text-xs" rdxEditableCancelTrigger>
-                        Cancel
-                    </button>
-                </div>
-            }
+            <div class="flex h-8 gap-2">
+                <button class="demo-button demo-button-primary h-8 px-3" rdxEditableSubmitTrigger>Save</button>
+                <button class="demo-button demo-button-outline h-8 px-3" rdxEditableCancelTrigger>Cancel</button>
+            </div>
         </div>
     `
 })
@@ -17147,74 +17124,71 @@ export class EditableDoubleClickExample {}
 
 ### Auto-resize
 
-With `autoResize`, the preview and input overlay in a single grid cell, so the field grows to fit its
-content. The parts carry `[data-auto-resize]` for styling.
+With `autoResize`, the input overlays the preview. Render `preview.text()` so the preview
+sizes the field from the draft while editing, and from the committed text after closing.
 
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RdxEditableArea, RdxEditableInput, RdxEditablePreview, RdxEditableRoot } from '@radix-ng/primitives/editable';
 
 @Component({
+    host: { class: 'min-w-0 max-w-full' },
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'editable-auto-resize-example',
     imports: [RdxEditableRoot, RdxEditableArea, RdxEditablePreview, RdxEditableInput],
     template: `
-        <div
-            #root="rdxEditableRoot"
-            rdxEditableRoot
-            value="Type to grow"
-            placeholder="Enter text…"
-            autoResize
-            submitMode="both"
-        >
-            <div [class]="area" rdxEditableArea>
-                <span #preview="rdxEditablePreview" rdxEditablePreview>
-                    {{ root.value() || preview.placeholder() }}
+        <div rdxEditableRoot defaultValue="Type to grow" placeholder="Enter text…" autoResize submitMode="both">
+            <div class="max-w-full min-w-20" rdxEditableArea>
+                <span
+                    class="demo-input demo-editable-preview h-8 truncate px-2 leading-[30px]"
+                    #preview="rdxEditablePreview"
+                    rdxEditablePreview
+                >
+                    {{ preview.text() }}
                 </span>
-                <input rdxEditableInput aria-label="Inline value" />
+                <input class="demo-input h-8 px-2" rdxEditableInput aria-label="Inline value" />
             </div>
         </div>
     `
 })
-export class EditableAutoResizeExample {
-    // Auto-resize strips the input's native chrome, so the frame lives on the area.
-    protected readonly area = [
-        'rounded-md border border-border px-3 py-1.5 text-sm text-foreground',
-        'focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background'
-    ].join(' ');
-}
+export class EditableAutoResizeExample {}
 ```
 
 ## API Reference
 
 ### Root
 
-`RdxEditableRoot`
+`RdxEditableRoot` owns the committed Angular model and the edit session. Apply it to a container such
+as a `<div>`. `defaultValue` seeds an initially undefined value once. A supplied empty string takes
+precedence. `startWithEditMode` is also read once when initializing the session.
+
+The draft is written to the model after an accepted submit. A form reset discards the draft and
+resets touched and dirty state.
 
 | Data attribute             | Present on        | Value                              |
 | -------------------------- | ----------------- | ---------------------------------- |
-| `[data-placeholder-shown]` | Area, Preview     | When not editing.                  |
-| `[data-focus]`             | Area              | While editing.                     |
+| `[data-placeholder-shown]` | Area, Preview     | When the closed preview shows the placeholder. |
+| `[data-editing]`           | Area              | While editing.                     |
 | `[data-empty]`             | Area              | When the value is empty.           |
-| `[data-disabled]`          | Area, Input       | When disabled.                     |
-| `[data-readonly]`          | Area, Input       | When read-only.                    |
+| `[data-disabled]`          | Area, Preview, Input, Triggers | When disabled.                  |
+| `[data-readonly]`          | Area, Preview, Input | When read-only.                 |
 | `[data-auto-resize]`       | Area, Preview, Input | When `autoResize` is enabled.   |
 
 ### Area / Preview
 
-`RdxEditableArea`, `RdxEditablePreview` — read everything from context; no inputs. The preview is the
-focusable label that swaps to the input.
+`RdxEditableArea` groups the preview and input. Apply it to a container such as a `<div>`.
+`RdxEditablePreview` applies to a `<span>`. Use its `text()` signal to render the preview.
 
 ### Input
 
-`RdxEditableInput` — the text field. Accepts `aria-label` (defaults to `"editable input"`); all other
-state (value, disabled, readonly, required, maxlength) comes from the root.
+`RdxEditableInput` applies to an `<input>`. Associate it with a native label or supply
+`aria-label`. The value and form metadata come from the Root.
 
 ### Triggers
 
 `RdxEditableEditTrigger`, `RdxEditableSubmitTrigger`, `RdxEditableCancelTrigger` — `<button>` parts that
-call `edit` / `submit` / `cancel`. Each accepts `aria-label` (defaults to `"edit"` / `"submit"` /
-`"cancel"`).
+open, save or cancel the current session. Visible button text supplies the accessible name. Set
+`aria-label` on icon-only buttons.
 
 ## Accessibility
 
@@ -17222,8 +17196,10 @@ call `edit` / `submit` / `cancel`. Each accepts `aria-label` (defaults to `"edit
 
 | Key      | Description                                          |
 | -------- | --------------------------------------------------- |
-| `Enter`  | Submits when `submitMode` is `enter` or `both`.     |
-| `Escape` | Cancels the edit and restores the previous value.   |
+| `Enter` / `Space` | Activates the focused preview or action button. |
+| `Enter`  | Submits from the input when `submitMode` is `enter` or `both`. |
+| `Escape` | Discards the draft and restores focus within the editor. |
+| `Tab`    | Moves focus through the editor and continues to the next control on blur. |
 
 ---
 

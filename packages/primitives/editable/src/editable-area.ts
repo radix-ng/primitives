@@ -4,8 +4,8 @@ import { injectEditableRootContext } from './editable-root';
 @Directive({
     selector: '[rdxEditableArea]',
     host: {
-        '[attr.data-placeholder-shown]': 'rootContext.isEditing() ? undefined : ""',
-        '[attr.data-focus]': 'rootContext.isEditing() ? "" : undefined',
+        '[attr.data-placeholder-shown]': 'rootContext.placeholderShown() ? "" : undefined',
+        '[attr.data-editing]': 'rootContext.isEditing() ? "" : undefined',
         '[attr.data-empty]': 'rootContext.isEmpty() ? "" : undefined',
         '[attr.data-readonly]': 'rootContext.readonly() ? "" : undefined',
         '[attr.data-disabled]': 'rootContext.disabled() ? "" : undefined',
@@ -14,10 +14,9 @@ import { injectEditableRootContext } from './editable-root';
         '[attr.data-touched]': 'rootContext.touchedState() ? "" : undefined',
         '[attr.data-dirty]': 'rootContext.dirtyState() ? "" : undefined',
         '[attr.data-auto-resize]': 'rootContext.autoResize() ? "" : undefined',
-        // Auto-resize overlays the preview and input in a single grid cell so the area
-        // sizes to the larger of the two. This is the layout mechanism for the feature,
-        // not theming; consumers style everything else via the data-* attributes above.
-        '[style.display]': 'rootContext.autoResize() ? "inline-grid" : undefined'
+        // The preview sizes the area and the input overlays it during editing.
+        '[style.display]': 'rootContext.autoResize() ? "inline-grid" : undefined',
+        '[style.position]': 'rootContext.autoResize() ? "relative" : undefined'
     }
 })
 export class RdxEditableArea {

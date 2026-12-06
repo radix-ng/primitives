@@ -6,15 +6,15 @@
   "description": "An inline text field that swaps a read-only preview for an editable input.",
   "doc": "radix-ng-examples/references/components/editable.md",
   "storybook": "https://radix-ng.com/docs/?path=/docs/primitives-editable--docs",
-  "anatomy": "<div rdxEditableRoot>\n    <div rdxEditableArea>\n        <span rdxEditablePreview></span>\n        <input rdxEditableInput />\n    </div>\n\n    <button rdxEditableEditTrigger></button>\n    <button rdxEditableSubmitTrigger></button>\n    <button rdxEditableCancelTrigger></button>\n</div>",
+  "anatomy": "<div rdxEditableRoot defaultValue=\"Alex Morgan\">\n    <div rdxEditableArea>\n        <span #preview=\"rdxEditablePreview\" rdxEditablePreview>{{ preview.text() }}</span>\n        <input rdxEditableInput aria-label=\"Display name\" />\n    </div>\n\n    <button rdxEditableEditTrigger>Edit</button>\n    <button rdxEditableSubmitTrigger>Save</button>\n    <button rdxEditableCancelTrigger>Cancel</button>\n</div>",
   "dataAttributes": [
     {
       "attribute": "data-placeholder-shown",
       "parts": "Area, Preview",
-      "values": "When not editing."
+      "values": "When the closed preview shows the placeholder."
     },
     {
-      "attribute": "data-focus",
+      "attribute": "data-editing",
       "parts": "Area",
       "values": "While editing."
     },
@@ -25,12 +25,12 @@
     },
     {
       "attribute": "data-disabled",
-      "parts": "Area, Input",
+      "parts": "Area, Preview, Input, Triggers",
       "values": "When disabled."
     },
     {
       "attribute": "data-readonly",
-      "parts": "Area, Input",
+      "parts": "Area, Preview, Input",
       "values": "When read-only."
     },
     {

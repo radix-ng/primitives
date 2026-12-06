@@ -8,10 +8,10 @@ An inline text field that swaps a read-only preview for an editable input.
 
 ## Features
 
-- ✅ Can be controlled (`value`) or uncontrolled (`defaultValue`).
+- ✅ Binds committed text through `[(value)]` or Angular Signal Forms.
 - ✅ Activate by focus, double-click, or a dedicated edit trigger.
 - ✅ Submit on blur, `Enter`, or both; cancel on `Escape`.
-- ✅ Restores focus to the preview after submit/cancel.
+- ✅ Returns focus to the editing control after an explicit submit or cancel.
 - ✅ Optional auto-resizing input that grows with its content.
 - ✅ Headless state exposed via `data-*` attributes.
 
@@ -34,20 +34,20 @@ All parts are also bundled in `RdxEditableModule`.
 ## Anatomy
 
 ```html
-<div rdxEditableRoot>
+<div rdxEditableRoot defaultValue="Alex Morgan">
     <div rdxEditableArea>
-        <span rdxEditablePreview></span>
-        <input rdxEditableInput />
+        <span #preview="rdxEditablePreview" rdxEditablePreview>{{ preview.text() }}</span>
+        <input rdxEditableInput aria-label="Display name" />
     </div>
 
-    <button rdxEditableEditTrigger></button>
-    <button rdxEditableSubmitTrigger></button>
-    <button rdxEditableCancelTrigger></button>
+    <button rdxEditableEditTrigger>Edit</button>
+    <button rdxEditableSubmitTrigger>Save</button>
+    <button rdxEditableCancelTrigger>Cancel</button>
 </div>
 ```
 
-The `Preview` is focusable (`tabindex="0"`); the `Input` is hidden until edit mode is active. The triggers
-are optional — `activationMode` and `submitMode` can drive the whole interaction without them.
+In focus and double-click modes, the preview is a keyboard-activatable button. With `activationMode="none"`,
+use an explicit Edit trigger. The Input and action buttons follow the current edit session.
 
 ## Examples
 

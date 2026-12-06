@@ -16,8 +16,8 @@
         {
           "name": "aria-label",
           "type": "string",
-          "default": "'cancel'",
-          "description": "Accessible label for the trigger. Override to localize."
+          "default": "undefined",
+          "description": "Accessible label for an icon-only trigger."
         }
       ],
       "outputs": []
@@ -29,8 +29,8 @@
         {
           "name": "aria-label",
           "type": "string",
-          "default": "'edit'",
-          "description": "Accessible label for the trigger. Override to localize."
+          "default": "undefined",
+          "description": "Accessible label for an icon-only trigger."
         }
       ],
       "outputs": []
@@ -42,8 +42,8 @@
         {
           "name": "aria-label",
           "type": "string",
-          "default": "'editable input'",
-          "description": "Accessible label for the input. Override to localize."
+          "default": "undefined",
+          "description": "Accessible label when the input is not associated with a native label."
         }
       ],
       "outputs": []
@@ -59,8 +59,8 @@
       "directive": "RdxEditableRoot",
       "selector": "[rdxEditableRoot]",
       "exportAs": "rdxEditableRoot",
+      "description": "Owns an inline editing session and its committed Angular form value.",
       "hostDirectives": [
-        "RdxFocusOutside",
         "RdxPointerDownOutside"
       ],
       "inputs": [
@@ -77,7 +77,7 @@
         {
           "name": "defaultValue",
           "type": "string",
-          "description": "Uncontrolled initial value."
+          "description": "One-time seed when the initial value is undefined."
         },
         {
           "name": "disabled",
@@ -91,7 +91,6 @@
         },
         {
           "name": "placeholder",
-          "type": "string",
           "default": "'Enter text...'"
         },
         {
@@ -113,7 +112,7 @@
           "name": "startWithEditMode",
           "type": "boolean",
           "default": "false",
-          "description": "Whether to start with the edit mode active"
+          "description": "Start editing on initial render when the editor is enabled and writable."
         },
         {
           "name": "submitMode",
@@ -122,7 +121,8 @@
         },
         {
           "name": "value",
-          "type": "string"
+          "type": "string",
+          "description": "The committed text. Supports [(value)] and Angular Signal Forms."
         },
         {
           "name": "dirty",
@@ -159,7 +159,7 @@
         {
           "name": "onValueChange",
           "type": "RdxEditableValueChangeEvent",
-          "description": "Emitted when the value is committed (on submit)."
+          "description": "Cancelable request emitted before a submitted draft is committed."
         },
         {
           "name": "touch",
@@ -179,8 +179,8 @@
         {
           "name": "aria-label",
           "type": "string",
-          "default": "'submit'",
-          "description": "Accessible label for the trigger. Override to localize."
+          "default": "undefined",
+          "description": "Accessible label for an icon-only trigger."
         }
       ],
       "outputs": []
