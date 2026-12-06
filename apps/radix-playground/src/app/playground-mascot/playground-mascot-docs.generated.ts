@@ -343,28 +343,6 @@ export const MASCOT_DOCS_INDEX: readonly MascotDocsEntry[] = [
         source: 'Docs'
     },
     {
-        id: 'component-aspect-ratio',
-        primitive: 'aspect-ratio',
-        title: 'Aspect Ratio',
-        summary: 'Displays content within a desired ratio.',
-        bullets: ['Covers API & styling contract.'],
-        keywords: [
-            'aspect-ratio',
-            'aspect',
-            'ratio',
-            'displays',
-            'content',
-            'within',
-            'desired',
-            'covers',
-            'api',
-            'styling',
-            'contract'
-        ],
-        href: '/docs/?path=/docs/primitives-aspect-ratio--docs',
-        source: 'Docs'
-    },
-    {
         id: 'component-autocomplete',
         primitive: 'autocomplete',
         title: 'Autocomplete',

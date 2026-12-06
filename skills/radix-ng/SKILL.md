@@ -132,7 +132,7 @@ menu (compound), menubar (compound), navigation-menu (compound).
 **Form controls:** field, fieldset, input, label, checkbox, radio, switch, toggle, toggle-group,
 slider, select (compound), number-field, otp-field, date-field, time-field, calendar, editable, stepper.
 
-**Display & layout:** avatar, aspect-ratio, separator, progress, meter, tabs (compound), toolbar,
+**Display & layout:** avatar, separator, progress, meter, tabs (compound), toolbar,
 pagination, cropper, toast.
 
 **Headless utilities** (composition building blocks): composite, focus-scope, dismissable-layer,

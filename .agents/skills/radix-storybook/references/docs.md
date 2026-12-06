@@ -71,7 +71,7 @@ restate the manifesto.
 - **Lead sentence.** One line stating what native semantics the primitive reuses and that ARIA is added
   only where the platform doesn't provide the widget — then name + link the specific
   [APG pattern](https://www.w3.org/WAI/ARIA/apg/patterns/) it's built against (Dialog, Menu, Tabs,
-  Tooltip, Switch, Radio Group, …). If the primitive is purely native (e.g. Label, Aspect Ratio), say so
+  Tooltip, Switch, Radio Group, …). If the primitive is purely native (e.g. Label), say so
   and skip the APG link.
 - **Standards-mapping table.** `| Area | Implementation | Reference |`, rows in this order where they
   apply: **Semantics** (roles, `aria-modal`, labelling), **Keyboard** (one-line summary), **Focus**

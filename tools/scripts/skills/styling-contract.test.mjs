@@ -175,6 +175,6 @@ test('all existing MDX attribute-table rows survive extraction, including repeat
 });
 
 test('a primitive with no documented hooks keeps an empty list', () => {
-    assert.deepEqual(parseDataAttributes(doc('aspect-ratio')), []);
+    assert.deepEqual(parseDataAttributes(doc('label')), []);
     assert.deepEqual(parseDataAttributes('## API Reference\nNo inputs or state attributes.'), []);
 });

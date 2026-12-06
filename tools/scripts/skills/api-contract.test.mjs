@@ -1,6 +1,34 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { cleanDefault, cleanType, twoWayBindings } from './api-contract.mjs';
+import { cleanDefault, cleanType, generateApiContract, twoWayBindings } from './api-contract.mjs';
+
+test('cached metadata cannot restore the API contract for a deleted primitive', (t) => {
+    const workspaceRoot = mkdtempSync(join(tmpdir(), 'radix-api-contract-'));
+    t.after(() => rmSync(workspaceRoot, { recursive: true, force: true }));
+    const primitivesRoot = join(workspaceRoot, 'packages/primitives');
+    const existing = { file: 'packages/primitives/label/src/label.ts', selector: '[rdxLabel]', name: 'Label' };
+    const removed = { file: 'packages/primitives/removed/src/removed.ts', selector: '[rdxRemoved]', name: 'Removed' };
+    const sourceFile = join(workspaceRoot, existing.file);
+    mkdirSync(dirname(sourceFile), { recursive: true });
+    writeFileSync(sourceFile, '');
+    utimesSync(sourceFile, 0, 0);
+
+    const metadataFile = join(workspaceRoot, 'apps/radix-storybook/.storybook/documentation.json');
+    mkdirSync(dirname(metadataFile), { recursive: true });
+    writeFileSync(metadataFile, JSON.stringify({ directives: [existing, removed] }));
+
+    const skillsRoot = join(workspaceRoot, 'skills');
+    const files = new Map();
+    const write = (file, content) => files.set(file, JSON.parse(content));
+    const result = generateApiContract({ workspaceRoot, primitivesRoot, skillsRoot, version: '1.0.0', write });
+
+    assert.deepEqual(result.slugs, ['label']);
+    assert.ok(files.has(join(skillsRoot, 'radix-ng/references/api-contract/label.json')));
+    assert.ok(!files.has(join(skillsRoot, 'radix-ng/references/api-contract/removed.json')));
+});
 
 test('model and ordinary aliased input-output pairs publish two-way bindings', () => {
     assert.deepEqual(twoWayBindings([{ name: 'checked' }], [{ name: 'checked' }]), ['checked']);

@@ -36,7 +36,6 @@ Generated from `@radix-ng/primitives@1.4.3` — if the installed version differs
 
 - [Accordion](https://radix-ng.com/docs/components/accordion.md): A vertically stacked set of interactive headings that each reveal an associated section of content.
 - [Alert Dialog](https://radix-ng.com/docs/components/alert-dialog.md): A modal dialog that interrupts the user with important content and expects a response.
-- [Aspect Ratio](https://radix-ng.com/docs/components/aspect-ratio.md): Displays content within a desired ratio.
 - [Autocomplete](https://radix-ng.com/docs/components/autocomplete.md): A text input with a list of suggestions: free-form text whose value **is** the input string, with the active option tracked via `aria-activedescendant`.
 - [Avatar](https://radix-ng.com/docs/components/avatar.md): An image element with a fallback for representing the user.
 - [Button](https://radix-ng.com/docs/components/button.md): A button, or any element that should behave like one.

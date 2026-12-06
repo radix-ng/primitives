@@ -2583,20 +2583,6 @@ Alert Dialog composes the corresponding Dialog parts. These hooks are inherited 
 
 ---
 
-# Aspect Ratio
-
-#### Displays content within a desired ratio.
-
-```html
-<div class="border-border w-[300px] overflow-hidden rounded-md border shadow-sm">
-    <div rdxAspectRatio [ratio]="16 / 9">
-        <img class="size-full object-cover" src="${IMG_SRC}" alt="${IMG_ALT}" />
-    </div>
-</div>
-```
-
----
-
 # Autocomplete
 
 #### A text input with a list of suggestions: free-form text whose value **is** the input string, with the active option tracked via `aria-activedescendant`.

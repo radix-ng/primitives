@@ -164,8 +164,12 @@ const compact = (obj) => Object.fromEntries(Object.entries(obj).filter(([, value
 
 export function generateApiContract({ workspaceRoot, primitivesRoot, skillsRoot, version, write }) {
     const doc = ensureCompodocJson(workspaceRoot, primitivesRoot);
+    // Deleting a source file can leave the cached metadata newer than all remaining sources.
+    const entries = [...(doc.directives ?? []), ...(doc.components ?? [])].filter(
+        (entry) => entry.file && fs.existsSync(path.resolve(workspaceRoot, entry.file))
+    );
 
-    const parts = composeHostDirectives([...(doc.directives ?? []), ...(doc.components ?? [])])
+    const parts = composeHostDirectives(entries)
         .filter((entry) => /^packages\/primitives\/(?!storybook\/)[^/]+\/src\//.test(entry.file) && entry.selector)
         .map((entry) => {
             const pkg = entry.file.match(/^packages\/primitives\/([^/]+)\//)[1];
