@@ -28,15 +28,27 @@ export function clamp(
  * @returns the `roundedValue` after rounding it to the precision specified by the `step`.
  */
 export function roundToStepPrecision(value: number, step: number) {
-    let roundedValue = value;
-    const stepString = step.toString();
-    const pointIndex = stepString.indexOf('.');
-    const precision = pointIndex >= 0 ? stepString.length - pointIndex : 0;
-    if (precision > 0) {
-        const pow = 10 ** precision;
-        roundedValue = Math.round(roundedValue * pow) / pow;
-    }
-    return roundedValue;
+    return roundToPrecision(value, getStepPrecision(step));
+}
+
+/** Number of decimal places in `num`, including numbers that print in exponential notation (`1e-7`). */
+function getDecimalCount(num: number): number {
+    if (!Number.isFinite(num)) return 0;
+    const [mantissa, exponent] = num.toString().split('e');
+    const decimals = mantissa.split('.')[1]?.length ?? 0;
+    return Math.max(0, decimals - Number(exponent ?? 0));
+}
+
+/** Rounding precision for a step: one digit more than the step has, or none for an integer step. */
+function getStepPrecision(step: number): number {
+    const decimals = getDecimalCount(step);
+    return decimals > 0 ? decimals + 1 : 0;
+}
+
+function roundToPrecision(value: number, precision: number): number {
+    if (precision <= 0) return value;
+    const pow = 10 ** precision;
+    return Math.round(value * pow) / pow;
 }
 
 /**
@@ -57,11 +69,14 @@ export function snapValueToStep(value: number, min: number | undefined, max: num
     min = Number(min);
     max = Number(max);
     const remainder = (value - (Number.isNaN(min) ? 0 : min)) % step;
-    let snappedValue = roundToStepPrecision(
+    // The step grid starts at `min`, so its values can carry more decimals than the step itself
+    // (min 0.125, step 0.5 gives 0.625, 1.125, ...).
+    const precision = Math.max(getStepPrecision(step), Number.isNaN(min) ? 0 : getDecimalCount(min));
+    let snappedValue = roundToPrecision(
         Math.abs(remainder) * 2 >= step
             ? value + Math.sign(remainder) * (step - Math.abs(remainder))
             : value - remainder,
-        step
+        precision
     );
 
     if (!Number.isNaN(min)) {
@@ -72,8 +87,8 @@ export function snapValueToStep(value: number, min: number | undefined, max: num
         snappedValue = Math.floor(roundToStepPrecision(max / step, step)) * step;
     }
 
-    // correct floating point behavior by rounding to step precision
-    snappedValue = roundToStepPrecision(snappedValue, step);
+    // correct floating point behavior by rounding to the grid's precision
+    snappedValue = roundToPrecision(snappedValue, precision);
 
     return snappedValue;
 }
