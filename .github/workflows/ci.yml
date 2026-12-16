@@ -53,7 +53,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Derive affected SHAs
-        uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       # Scope to the primitives library plus the SSR app's render specs (radix-storybook and the
       # deprecated radix-docs stay out). `affected` has no project allow-list (only --exclude), so
@@ -73,7 +73,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Derive affected SHAs
-        uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
+        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
 
       # Scope to the primitives library plus the SSR app (radix-storybook is built separately;
       # radix-docs is deprecated and its build is broken). `affected` has no project allow-list, so
@@ -120,7 +120,7 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      - uses: nrwl/nx-set-shas@afb73a62d26e41464e9254689e1fd6122ee683c1 # v5.0.1
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
       - name: Check parity tooling and affected selection
         run: |
           pnpm parity:typecheck
