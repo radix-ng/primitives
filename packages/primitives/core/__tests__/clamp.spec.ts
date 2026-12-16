@@ -39,6 +39,11 @@ describe('roundToStepPrecision', () => {
         expect(roundToStepPrecision(2.345, 0.01)).toBe(2.345);
     });
 
+    it('handles steps that print in exponential notation', () => {
+        expect(roundToStepPrecision(0.0000013, 1e-7)).toBe(0.0000013);
+        expect(roundToStepPrecision(0.1 + 0.2, 1e-7)).toBe(0.3);
+    });
+
     it('corrects floating point drift', () => {
         expect(roundToStepPrecision(0.1 + 0.2, 0.1)).toBe(0.3);
     });
@@ -57,6 +62,16 @@ describe('snapValueToStep', () => {
 
     it('snaps relative to an offset min, with no bounds', () => {
         expect(snapValueToStep(-3, undefined, undefined, 5)).toBe(-5);
+    });
+
+    it('keeps the decimals of an offset min', () => {
+        expect(snapValueToStep(0.6, 0.125, 10, 0.5)).toBe(0.625);
+        expect(snapValueToStep(1.1, 0.125, 10, 0.5)).toBe(1.125);
+        expect(snapValueToStep(10, 0.125, 10, 0.5)).toBe(9.625);
+    });
+
+    it('snaps to a step that prints in exponential notation', () => {
+        expect(snapValueToStep(0.00000126, 0, 1, 1e-7)).toBe(0.0000013);
     });
 
     it('clamps the snapped value to min', () => {
