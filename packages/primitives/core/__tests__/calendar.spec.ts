@@ -23,4 +23,27 @@ describe('getWeekNumber (en-US, week starts Sunday)', () => {
         expect(getWeekNumber(new CalendarDate(2024, 1, 13))).toBe(2); // last day of week 2
         expect(getWeekNumber(new CalendarDate(2024, 1, 14))).toBe(3); // start of week 3
     });
+
+    it('numbers the days of late December in the week of January 1 as week 1 of the next year', () => {
+        expect(getWeekNumber(new CalendarDate(2024, 12, 28))).toBe(52); // Saturday, last day of week 52
+        expect(getWeekNumber(new CalendarDate(2024, 12, 29))).toBe(1); // Sunday, the week of 2025-01-01
+        expect(getWeekNumber(new CalendarDate(2024, 12, 31))).toBe(1);
+        expect(getWeekNumber(new CalendarDate(2025, 1, 4))).toBe(1);
+        expect(getWeekNumber(new CalendarDate(2025, 1, 5))).toBe(2);
+    });
+
+    it('keeps the last week of a year whose next year starts on the first day of the week', () => {
+        // 2023-01-01 is a Sunday, so 2022-12-31 is still in the last week of 2022
+        expect(getWeekNumber(new CalendarDate(2022, 12, 31))).toBe(53);
+        expect(getWeekNumber(new CalendarDate(2023, 1, 1))).toBe(1);
+    });
+});
+
+describe('getWeekNumber (en-GB, week starts Monday)', () => {
+    it('numbers the days of late December in the week of January 1 as week 1 of the next year', () => {
+        expect(getWeekNumber(new CalendarDate(2025, 12, 28), 'en-GB')).toBe(52); // Sunday
+        expect(getWeekNumber(new CalendarDate(2025, 12, 29), 'en-GB')).toBe(1); // Monday, the week of 2026-01-01
+        expect(getWeekNumber(new CalendarDate(2026, 1, 4), 'en-GB')).toBe(1);
+        expect(getWeekNumber(new CalendarDate(2026, 1, 5), 'en-GB')).toBe(2);
+    });
 });
