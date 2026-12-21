@@ -131,14 +131,24 @@ export function createMonths(props: SetMonthProps) {
 }
 
 /**
+ * Returns the first day of the week that holds January 1 of the given year
+ */
+function getFirstWeekStart(year: number, locale: string, firstDayOfWeek?: DayOfWeek): CalendarDate {
+    const firstDayOfYear = new CalendarDate(year, 1, 1);
+    return firstDayOfYear.subtract({ days: getDayOfWeek(firstDayOfYear, locale, firstDayOfWeek) });
+}
+
+/**
  * Returns the locale-specific week number
  */
 export function getWeekNumber(date: DateValue, locale: string = 'en-US', firstDayOfWeek?: DayOfWeek): number {
-    const firstDayOfYear = new CalendarDate(date.year, 1, 1);
+    const firstWeekStart = getFirstWeekStart(date.year, locale, firstDayOfWeek);
 
-    const firstDayOfYearWeekday = getDayOfWeek(firstDayOfYear, locale, firstDayOfWeek);
-
-    const firstWeekStart = firstDayOfYear.subtract({ days: firstDayOfYearWeekday });
+    // The week that holds January 1 of the next year is week 1 of that year, also for its days
+    // in late December (in en-US, Sunday 2024-12-29 to Tuesday 2024-12-31 are in week 1 of 2025)
+    if (date.compare(getFirstWeekStart(date.year + 1, locale, firstDayOfWeek)) >= 0) {
+        return 1;
+    }
 
     // If date is before the first week start It belongs to the last week of the previous year
     if (date.compare(firstWeekStart) < 0) {
