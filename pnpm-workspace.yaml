@@ -56,7 +56,3 @@ minimumReleaseAgeExclude:
 
 overrides:
   '@verdaccio/hooks>handlebars': 4.7.10
-
-patchedDependencies:
-  # Backport nrwl/nx#37951 for Angular DevKit 22.3.
-  nx@24.0.6: patches/nx@24.0.6.patch
