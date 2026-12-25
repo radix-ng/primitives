@@ -44,6 +44,11 @@ describe('roundToStepPrecision', () => {
         expect(roundToStepPrecision(0.1 + 0.2, 1e-7)).toBe(0.3);
     });
 
+    it('rounds subnormal values without overflowing the scale', () => {
+        expect(roundToStepPrecision(2e-308, 1e-308)).toBe(2e-308);
+        expect(roundToStepPrecision(1.24e-308, 1e-308)).toBe(1.2e-308);
+    });
+
     it('corrects floating point drift', () => {
         expect(roundToStepPrecision(0.1 + 0.2, 0.1)).toBe(0.3);
     });
@@ -74,6 +79,10 @@ describe('snapValueToStep', () => {
         expect(snapValueToStep(0.00000126, 0, 1, 1e-7)).toBe(0.0000013);
     });
 
+    it('snaps with a subnormal step', () => {
+        expect(snapValueToStep(2.4e-308, 0, 1, 1e-308)).toBe(2e-308);
+    });
+
     it('clamps the snapped value to min', () => {
         expect(snapValueToStep(-10, 0, 100, 5)).toBe(0);
     });
@@ -82,5 +91,14 @@ describe('snapValueToStep', () => {
         expect(snapValueToStep(1000, 0, 10, 3)).toBe(9);
         // same behavior when only a max is provided
         expect(snapValueToStep(1000, undefined, 10, 3)).toBe(9);
+    });
+
+    it('stays on the step grid when max is just below a grid point', () => {
+        expect(snapValueToStep(1e-6, 0, 2.999999999e-7, 1e-7)).toBe(2e-7);
+        expect(snapValueToStep(1, 0.125, 0.624, 0.5)).toBe(0.125);
+    });
+
+    it('keeps max when it is on the decimal step grid', () => {
+        expect(snapValueToStep(1, 0.1, 0.3, 0.1)).toBe(0.3);
     });
 });

@@ -46,9 +46,15 @@ function getStepPrecision(step: number): number {
 }
 
 function roundToPrecision(value: number, precision: number): number {
-    if (precision <= 0) return value;
-    const pow = 10 ** precision;
-    return Math.round(value * pow) / pow;
+    if (precision <= 0 || !Number.isFinite(value) || value === 0) return value;
+
+    // Shift the exponent directly so fine precision can still round values near zero.
+    const [significand, exponent] = value.toExponential().split('e');
+    const scaled = Number(`${significand}e${Number(exponent) + precision}`);
+    if (Math.abs(scaled) >= Number.MAX_SAFE_INTEGER) return value;
+
+    const rounded = Math.round(scaled);
+    return rounded === 0 ? rounded : Number(`${rounded}e-${precision}`);
 }
 
 /**
@@ -68,27 +74,28 @@ function roundToPrecision(value: number, precision: number): number {
 export function snapValueToStep(value: number, min: number | undefined, max: number | undefined, step: number): number {
     min = Number(min);
     max = Number(max);
-    const remainder = (value - (Number.isNaN(min) ? 0 : min)) % step;
+    const base = Number.isNaN(min) ? 0 : min;
+    const remainder = (value - base) % step;
     // The step grid starts at `min`, so its values can carry more decimals than the step itself
     // (min 0.125, step 0.5 gives 0.625, 1.125, ...).
-    const precision = Math.max(getStepPrecision(step), Number.isNaN(min) ? 0 : getDecimalCount(min));
-    let snappedValue = roundToPrecision(
+    const precision = Math.max(getStepPrecision(step), getDecimalCount(base));
+    const snappedValue = roundToPrecision(
         Math.abs(remainder) * 2 >= step
             ? value + Math.sign(remainder) * (step - Math.abs(remainder))
             : value - remainder,
         precision
     );
 
-    if (!Number.isNaN(min)) {
-        if (snappedValue < min) snappedValue = min;
-        else if (!Number.isNaN(max) && snappedValue > max)
-            snappedValue = min + Math.floor(roundToStepPrecision((max - min) / step, step)) * step;
-    } else if (!Number.isNaN(max) && snappedValue > max) {
-        snappedValue = Math.floor(roundToStepPrecision(max / step, step)) * step;
-    }
+    if (snappedValue < min) return min;
+    if (snappedValue > max) {
+        const candidate = max - ((max - base) % step);
+        const roundedCandidate = roundToPrecision(candidate, precision);
+        if (roundedCandidate > max) return roundToPrecision(candidate - step, precision);
 
-    // correct floating point behavior by rounding to the grid's precision
-    snappedValue = roundToPrecision(snappedValue, precision);
+        // Floating-point remainder can place an exact bound one step below its grid point.
+        const nextCandidate = roundToPrecision(candidate + step, precision);
+        return nextCandidate <= max ? nextCandidate : roundedCandidate;
+    }
 
     return snappedValue;
 }

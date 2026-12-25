@@ -2,7 +2,14 @@
  * Implementation ported from from from https://github.com/melt-ui/melt-ui/blob/develop/src/lib/builders/calendar/create.ts
  */
 
-import { CalendarDate, DateValue, endOfMonth, getDayOfWeek, startOfMonth } from '@internationalized/date';
+import {
+    DateValue,
+    endOfMonth,
+    getDayOfWeek,
+    GregorianCalendar,
+    startOfMonth,
+    toCalendar
+} from '@internationalized/date';
 import { chunk } from '../chunk';
 import { getDaysInMonth, getLastFirstDayOfWeek, getNextLastDayOfWeek } from './comparators';
 import { Month } from './types';
@@ -130,37 +137,48 @@ export function createMonths(props: SetMonthProps) {
     return months;
 }
 
-/**
- * Returns the first day of the week that holds January 1 of the given year
- */
-function getFirstWeekStart(year: number, locale: string, firstDayOfWeek?: DayOfWeek): CalendarDate {
-    const firstDayOfYear = new CalendarDate(year, 1, 1);
-    return firstDayOfYear.subtract({ days: getDayOfWeek(firstDayOfYear, locale, firstDayOfWeek) });
+const gregorianCalendar = new GregorianCalendar();
+
+// CLDR weekData uses four days for these territories and one day by default.
+// https://github.com/unicode-org/cldr/blob/main/common/supplemental/supplementalData.xml
+const fourDayWeekRegions = new Set(
+    'AD AN AT AX BE BG CH CZ DE DK EE ES FI FJ FO FR GB GF GG GI GP GR HU IE IM IS IT JE LI LT LU MC MQ NL NO PL PT RE RU SE SJ SK SM VA'.split(
+        ' '
+    )
+);
+
+function getMinimumDaysInFirstWeek(locale: string): number {
+    const localeInfo = new Intl.Locale(locale);
+    if (localeInfo.calendar === 'iso8601') return 4;
+    return fourDayWeekRegions.has(localeInfo.maximize().region ?? '') ? 4 : 1;
+}
+
+function getUtcDayNumber(year: number, month: number, day: number): number {
+    // setUTCFullYear also accepts years below 100 and above CalendarDate's limit of 9999.
+    return new Date(0).setUTCFullYear(year, month - 1, day) / 86_400_000;
+}
+
+function getFirstWeekStart(year: number, referenceWeekStart: number, minimumDays: number): number {
+    const januaryFirst = getUtcDayNumber(year, 1, 1);
+    const weekday = (((januaryFirst - referenceWeekStart) % 7) + 7) % 7;
+    const weekStart = januaryFirst - weekday;
+    return 7 - weekday < minimumDays ? weekStart + 7 : weekStart;
 }
 
 /**
- * Returns the locale-specific week number
+ * Returns the locale-specific week number within the Gregorian week-numbering year.
  */
 export function getWeekNumber(date: DateValue, locale: string = 'en-US', firstDayOfWeek?: DayOfWeek): number {
-    const firstWeekStart = getFirstWeekStart(date.year, locale, firstDayOfWeek);
+    const gregorianDate = toCalendar(date, gregorianCalendar);
+    const year = gregorianDate.era === 'BC' ? 1 - gregorianDate.year : gregorianDate.year;
+    const day = getUtcDayNumber(year, gregorianDate.month, gregorianDate.day);
+    const weekStart = day - getDayOfWeek(date, locale, firstDayOfWeek);
+    const minimumDays = getMinimumDaysInFirstWeek(locale);
 
-    // The week that holds January 1 of the next year is week 1 of that year, also for its days
-    // in late December (in en-US, Sunday 2024-12-29 to Tuesday 2024-12-31 are in week 1 of 2025)
-    if (date.compare(getFirstWeekStart(date.year + 1, locale, firstDayOfWeek)) >= 0) {
-        return 1;
-    }
+    if (weekStart >= getFirstWeekStart(year + 1, weekStart, minimumDays)) return 1;
 
-    // If date is before the first week start It belongs to the last week of the previous year
-    if (date.compare(firstWeekStart) < 0) {
-        const prevYearDate = new CalendarDate(date.year - 1, 12, 31);
-        return getWeekNumber(prevYearDate, locale, firstDayOfWeek);
-    }
-
-    // `getDaysBetween` is exclusive of both ends, so extend the end by a day to count the
-    // full span from `firstWeekStart` through `date` (otherwise every 7-day boundary is
-    // under-counted by one and the week number lags).
-    const days = getDaysBetween(firstWeekStart, date.add({ days: 1 }));
-
-    // Week number is days divided by 7 plus 1
-    return Math.floor(days.length / 7) + 1;
+    const currentYearStart = getFirstWeekStart(year, weekStart, minimumDays);
+    const weekYearStart =
+        weekStart < currentYearStart ? getFirstWeekStart(year - 1, weekStart, minimumDays) : currentYearStart;
+    return (weekStart - weekYearStart) / 7 + 1;
 }

@@ -37,6 +37,12 @@ describe('getWeekNumber (en-US, week starts Sunday)', () => {
         expect(getWeekNumber(new CalendarDate(2022, 12, 31))).toBe(53);
         expect(getWeekNumber(new CalendarDate(2023, 1, 1))).toBe(1);
     });
+
+    it('counts weeks up to the end of CalendarDate’s last representable year', () => {
+        expect(getWeekNumber(new CalendarDate(9999, 1, 3))).toBe(2);
+        expect(getWeekNumber(new CalendarDate(9999, 12, 25))).toBe(52);
+        expect(getWeekNumber(new CalendarDate(9999, 12, 26))).toBe(1);
+    });
 });
 
 describe('getWeekNumber (en-GB, week starts Monday)', () => {
@@ -45,5 +51,11 @@ describe('getWeekNumber (en-GB, week starts Monday)', () => {
         expect(getWeekNumber(new CalendarDate(2025, 12, 29), 'en-GB')).toBe(1); // Monday, the week of 2026-01-01
         expect(getWeekNumber(new CalendarDate(2026, 1, 4), 'en-GB')).toBe(1);
         expect(getWeekNumber(new CalendarDate(2026, 1, 5), 'en-GB')).toBe(2);
+    });
+
+    it('keeps a week with only three days in January in the previous week-numbering year', () => {
+        expect(getWeekNumber(new CalendarDate(2020, 12, 28), 'en-GB')).toBe(53);
+        expect(getWeekNumber(new CalendarDate(2021, 1, 1), 'en-GB')).toBe(53);
+        expect(getWeekNumber(new CalendarDate(2021, 1, 4), 'en-GB')).toBe(1);
     });
 });
